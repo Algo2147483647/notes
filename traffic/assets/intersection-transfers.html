@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intersection Routes</title>
+<style>
+:root{color-scheme:light;--ink:#25384f;--blue:#2563eb;--line:#e0e5ec}*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.6 Georgia,'Times New Roman','Microsoft YaHei',serif}header{padding:25px 32px 15px;border-bottom:1px solid var(--line)}h1{font-size:26px;font-weight:500;margin:0}header p{margin:5px 0 0;color:#64748b;font-size:14px}main{display:grid;grid-template-columns:minmax(0,1fr) 410px;align-items:start;gap:24px;padding:22px 30px}figure{margin:0;min-width:0}select,button,input[type=number]{font:inherit;color:inherit;border:1px solid #cbd5e1;background:white;border-radius:4px;padding:5px 9px}button{cursor:pointer}button:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}#diagram{width:100%;max-height:calc(100vh - 235px);min-height:400px;display:block}figcaption{border-top:1px solid var(--line);padding-top:12px;font-size:14px}#status{color:var(--blue);min-height:25px}aside{border-left:1px solid var(--line);padding-left:22px}h2{font-size:18px;font-weight:500;margin:0 0 10px}section{margin-bottom:22px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}small,.hint{font-size:13px;color:#64748b}.hint{margin:7px 0}.lanes{display:grid;grid-template-columns:1fr 85px 85px;gap:6px;align-items:center;font-size:14px}.lanes input{width:100%;min-width:0}.swatch{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:8px}.matrix{overflow:auto}table{border-collapse:separate;border-spacing:3px;margin:3px auto;font-size:14px}th{font-weight:400;white-space:nowrap}td button{width:31px;height:29px;padding:0;border-color:#e0e5ec;font-family:'Times New Roman',serif}td button.on{color:#2563eb;background:#eff6ff;border-color:#adc8fa}td button.mixed{color:#996713;background:#fff8e7}td button.pick{outline:2px solid #25384f;outline-offset:0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;font-size:13px}.formula{font-family:'Times New Roman',serif;font-size:19px;color:#25384f;margin:12px 0}.explain{font-size:14px;border-top:1px solid var(--line);padding-top:12px}.count{font:28px 'Times New Roman',serif;color:#2563eb}.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:7px}#detail{padding:10px;background:#fafbfd;border:1px solid var(--line);margin-top:10px}.route{cursor:pointer;stroke-width:1px;vector-effect:non-scaling-stroke}.route:hover{opacity:1!important}@media(max-width:900px){main{grid-template-columns:1fr;padding:16px}aside{border-left:0;border-top:1px solid var(--line);padding:18px 0}header{padding:20px 16px}#diagram{min-height:320px;max-height:none}aside section{max-width:600px}h1{font-size:23px}}@media print{main{grid-template-columns:1fr 360px;padding:0;gap:10px}header{padding:10px}#diagram{max-height:none}button,select{color:#25384f}}
+main{height:100vh;grid-template-columns:minmax(0,1fr) 380px;padding:16px;gap:18px}figure{height:100%;display:flex;flex-direction:column;overflow:hidden}#diagram{flex:1;min-height:0;max-height:none;touch-action:none;cursor:grab;user-select:none}#diagram:active{cursor:grabbing}aside{height:100%;overflow:auto;min-width:0;padding-right:5px}#roads,#laneWidth{width:95px}.matrix{max-height:38vh}#lanes{max-height:28vh;overflow:auto}#detail{background:white}@media(max-width:900px){main{grid-template-columns:1fr;height:auto}figure{height:75vh}aside{height:auto}#diagram{min-height:0}}
+.matrix input{width:64px;padding:5px;color:#2563eb}.matrix input.zero{color:#94a3b8}input:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+.road{cursor:grab}.road:active{cursor:grabbing}.road-handle{fill:white;stroke-width:1.2}.road:hover .road-handle{stroke-width:2.5}#lanes{max-height:40vh}
+</style></head>
+<body><main><figure><svg id="diagram" viewBox="0 0 800 800" role="img" aria-label="Intersection lane connections"></svg></figure>
+<aside><section><div class="row"><label for="roads">Road count</label><input id="roads" type="number" min="2" step="1" value="4"></div><div class="row"><label for="laneWidth">Lane width (m)</label><input id="laneWidth" type="number" min="0.1" step="any" value="3.5"></div><div id="lanes" class="lanes"></div></section><section><h2>Transfer matrix</h2><div id="roadMatrix" class="matrix"></div><div class="actions"><button id="generate">Reset weights</button><button id="all">All: 1</button><button id="noU">Non-U-turns: 1</button><button id="none">All: 0</button></div></section></aside></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),colors=['#2563eb','#169969','#dc2626','#9263bf','#c08020','#0891b2','#c34c8c','#596675'];
+let n=4,counts=Array.from({length:4},()=>({in:2,out:2})),M=new Map(),weights=[],angles=Array.from({length:4},(_,i)=>-Math.PI/2+i*Math.PI/2),laneWidthMeters=3.5;
+const color=i=>colors[i]||`hsl(${(i*137.508)%360} 65% 42%)`;
+const name=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s;},key=(i,a,j,b)=>`${i}:${a}:${j}:${b}`;
+function each(fn){for(let i=0;i<n;i++)for(let a=0;a<counts[i].in;a++)for(let j=0;j<n;j++)for(let b=0;b<counts[j].out;b++)fn(i,a,j,b,key(i,a,j,b));}
+// Targets follow the driver's left-to-right order. Distances count circular steps.
+function resizeWeights(){weights=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>weights[i]?.[j]??+(i!==j)));}
+const tau=2*Math.PI;
+function positiveAngle(a){return ((a%tau)+tau)%tau;}
+function movementAngle(i,j){return positiveAngle(angles[j]-angles[i])-Math.PI;}
+function resizeGeometry(){
+ angles=angles.slice(0,n);
+ while(angles.length<n){
+  const sorted=angles.map(positiveAngle).sort((a,b)=>a-b);let start=sorted[0],gap=-1;
+  for(let k=0;k<sorted.length;k++){const next=k+1<sorted.length?sorted[k+1]:sorted[0]+tau;if(next-sorted[k]>gap){gap=next-sorted[k];start=sorted[k];}}
+  angles.push(positiveAngle(start+gap/2));
+ }
+}
+function laneWidth(){return laneWidthMeters*(15/3.5);}
+function halfRoadWidth(i){return (counts[i].in+counts[i].out)*laneWidth(i)/2;}
+function lanePoint(i,r,offset){return point(i,r,offset+(counts[i].in-counts[i].out)*laneWidth(i)/2);}
+function orderedTargets(i){
+ const result=Array.from({length:n},(_,j)=>j).filter(j=>j!==i).sort((a,b)=>movementAngle(i,a)-movementAngle(i,b)||a-b)
+ .map((j,k)=>({road:j,distance:Math.min(k+1,n-k-1),weight:weights[i][j]})).filter(t=>t.weight>0&&counts[t.road].out>0);
+ if(weights[i][i]>0&&counts[i].out>0)result.unshift({road:i,distance:0,weight:weights[i][i]});return result;
+}
+function allocateLanes(targets,laneCount){
+ const assignments=targets.map(()=>[]),m=targets.length;if(!m||!laneCount)return assignments;
+ const scale=Math.max(...targets.map(t=>t.weight)),w=targets.map(t=>t.weight/scale),sum=w.reduce((a,b)=>a+b,0);
+ if(laneCount>=m){
+  // Keep every enabled direction; apportion remaining lanes by relative demand.
+  const shares=w.map(v=>(laneCount-m)*v/sum),quotas=shares.map(v=>1+Math.floor(v));
+  const priority=targets.map((_,k)=>k).sort((a,b)=>{
+   const delta=(shares[b]%1)-(shares[a]%1);return Math.abs(delta)>1e-12?delta:targets[b].distance-targets[a].distance||a-b;
+  });
+  const extra=laneCount-quotas.reduce((a,b)=>a+b,0);for(let k=0;k<extra;k++)quotas[priority[k]]++;
+  let lane=0;quotas.forEach((q,k)=>{for(let c=0;c<q;c++)assignments[k].push(lane++);});return assignments;
+ }
+ // Partition adjacent directions to balance per-lane demand. Equal-demand ties
+ // retain the original preference for keeping distant directions independent.
+ const prefix=[0];for(const v of w)prefix.push(prefix[prefix.length-1]+v);
+ const memo=new Map();
+ function solve(group,start){
+  if(group===laneCount)return start===m?{cost:0,tie:0,sizes:[]}:null;
+  const key=group+':'+start;if(memo.has(key))return memo.get(key);let best=null;
+  for(let end=start+1;end<=m-(laneCount-group-1);end++){
+   const tail=solve(group+1,end);if(!tail)continue;const size=end-start,demand=prefix[end]-prefix[start];
+   const cost=tail.cost+demand*demand;let tie=tail.tie;for(let k=start;k<end;k++)tie+=(size-1)*targets[k].distance;
+   if(!best||cost<best.cost-1e-12||(Math.abs(cost-best.cost)<=1e-12&&tie<best.tie))best={cost,tie,sizes:[size,...tail.sizes]};
+  }
+  memo.set(key,best);return best;
+ }
+ let target=0;solve(0,0).sizes.forEach((size,lane)=>{for(let k=0;k<size;k++)assignments[target++].push(lane);});return assignments;
+}
+// Monotone lane matching, matching traffic's ConnectLaneSets.
+function connectLanes(from,toCount){
+ if(!from.length||toCount<=0)return [];
+ const pairs=[];from.forEach((lane,k)=>{
+  const start=Math.round(k*toCount/from.length),end=Math.round((k+1)*toCount/from.length);
+  if(start===end){pairs.push([lane,from.length>1&&toCount>1?Math.round(k*(toCount-1)/(from.length-1)):0]);return;}
+  for(let b=start;b<end;b++)pairs.push([lane,b]);
+ });return pairs;
+}
+function reconcile(){
+ M=new Map();resizeWeights();
+ for(let i=0;i<n;i++){
+  const targets=orderedTargets(i),allocation=allocateLanes(targets,counts[i].in);
+  targets.forEach((target,k)=>{for(const [a,b]of connectLanes(allocation[k],counts[target.road].out))M.set(key(i,a,target.road,b),1);});
+ }
+
+}
+function controls(){ $('lanes').innerHTML='<span>Road</span><span>Inbound</span><span>Outbound</span>'+counts.map((c,i)=>`<span><span class="swatch" style="background:${color(i)}"></span>${name(i)}</span><input type="number" min="0" step="1" value="${c.in}" aria-label="${name(i)} inbound lane count" data-i="${i}" data-dir="in"><input type="number" min="0" step="1" value="${c.out}" aria-label="${name(i)} outbound lane count" data-i="${i}" data-dir="out">`).join('');}
+
+function matrices(){
+ let html='<table><tr><th>From / To</th>'+counts.map((_,j)=>`<th>${name(j)}</th>`).join('')+'</tr>';
+ for(let i=0;i<n;i++){html+=`<tr><th>${name(i)}</th>`;for(let j=0;j<n;j++)html+=`<td><input type="number" min="0" step="any" value="${weights[i][j]}" data-i="${i}" data-j="${j}" class="${weights[i][j]===0?'zero':''}" aria-label="Demand weight from ${name(i)} to ${name(j)}" title="${name(i)} → ${name(j)}: demand weight; 0 disables this movement"></td>`;html+='</tr>';}
+ $('roadMatrix').innerHTML=html+'</table>';
+}
+const ns='http://www.w3.org/2000/svg';function el(tag,attrs,parent,text){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;parent.appendChild(e);return e;}
+function vec(i){const t=angles[i];return [Math.cos(t),Math.sin(t)];}
+function point(i,r,offset){const [x,y]=vec(i);return [400+x*r-y*offset,400+y*r+x*offset];}
+function radius(){return Math.max(205,Math.max(...counts.map((c,i)=>halfRoadWidth(i)))/Math.tan(Math.PI/Math.max(n,3))+30);}
+function turns(i,a){const result=new Set();for(let j=0;j<n;j++){let enabled=false;for(let b=0;b<counts[j].out;b++)if(M.get(key(i,a,j,b)))enabled=true;if(!enabled)continue;if(i===j){result.add('uturn');continue;}const angle=movementAngle(i,j);result.add(Math.abs(angle)<Math.PI/12?'straight':angle<0?'left':'right');}return result;}
+function laneMark(svg,i,a,R,w,dir='in'){
+ const types=dir==='in'?turns(i,a):new Set(['straight']);
+ const p=lanePoint(i,R+70,(a+.5)*w*(dir==='in'?-1:1));
+ const rotation=angles[i]*180/Math.PI+(dir==='in'?-90:90);
+ const g=el('g',{transform:`translate(${p}) rotate(${rotation}) scale(${Math.min(1,w/16)},1)`,fill:'none',stroke:'#000','stroke-width':dir==='in'?1.3:1,'stroke-linecap':'round','stroke-linejoin':'round','data-lane':`${i}:${a}`,'data-direction':dir},svg);
+ // A single centered stem with branches at a common longitudinal position.
+ const stroke=d=>el('path',{d},g);
+ if(!types.size){stroke('M-3 -3 L3 3 M3 -3 L-3 3');return;}
+ stroke('M0 15 V-6');
+ if(types.has('straight'))stroke('M0 -6 V-15 M-3 -11 L0 -15 L3 -11');
+ if(types.has('left'))stroke(types.has('straight')?'M0 6 Q0 0 -4 0 H-6 M-3 -3 L-6 0 L-3 3':'M0 -6 Q0 -12 -4 -12 H-6 M-3 -15 L-6 -12 L-3 -9');
+ if(types.has('right'))stroke(types.has('straight')?'M0 6 Q0 0 4 0 H6 M3 -3 L6 0 L3 3':'M0 -6 Q0 -12 4 -12 H6 M3 -15 L6 -12 L3 -9');
+ if(types.has('uturn'))stroke('M0 -6 V-10 Q0 -15 -3 -15 Q-6 -15 -6 -10 V-1 M-8 -4 L-6 -1 L-4 -4');
+}
+let view={x:0,y:0,size:800};
+function applyView(){$('diagram').setAttribute('viewBox',`${view.x} ${view.y} ${view.size} ${view.size}`);}
+function fit(){const halfWidth=Math.max(...counts.map((c,i)=>halfRoadWidth(i)));view.size=2*Math.max(radius()+190,Math.hypot(radius()+120,halfWidth)+30);view.x=view.y=400-view.size/2;applyView();}
+function zoom(factor,cx=0.5,cy=0.5){const size=view.size*factor;if(!Number.isFinite(size)||size<10)return;view.x+=(view.size-size)*cx;view.y+=(view.size-size)*cy;view.size=size;applyView();}
+// One closed outline: outer road edges, end caps, and tangent-continuous corners.
+function roadOutline(R,end){
+ const roads=Array.from({length:n},(_,i)=>i).filter(i=>counts[i].in+counts[i].out>0).sort((a,b)=>positiveAngle(angles[a])-positiveAngle(angles[b])||a-b);
+ if(!roads.length)return '';
+ const first=roads[0];let d=`M${point(first,R,-halfRoadWidth(first))}`;
+ for(let k=0;k<roads.length;k++){
+  const i=roads[k],j=roads[(k+1)%roads.length],h=halfRoadWidth(i),p=point(i,R,h),q=point(j,R,-halfRoadWidth(j)),u=vec(i),v=vec(j);
+  d+=` L${point(i,end,-h)} L${point(i,end,h)} L${p}`;
+  const gap=roads.length===1?tau:positiveAngle(angles[j]-angles[i]);
+  if(gap>Math.PI+1e-6){
+   // Carry the boundary around the empty side of a T-junction or dead end.
+   const middle=angles[i]+gap/2,r=R*.65,m=[400+Math.cos(middle)*r,400+Math.sin(middle)*r],t=[-Math.sin(middle),Math.cos(middle)],a=Math.min(R*.6,Math.hypot(m[0]-p[0],m[1]-p[1])*.45),b=Math.min(R*.6,Math.hypot(q[0]-m[0],q[1]-m[1])*.45);
+   d+=` C${[p[0]-u[0]*a,p[1]-u[1]*a]} ${[m[0]-t[0]*a,m[1]-t[1]*a]} ${m}`;
+   d+=` C${[m[0]+t[0]*b,m[1]+t[1]*b]} ${[q[0]-v[0]*b,q[1]-v[1]*b]} ${q}`;
+  }else{
+   const reach=Math.min(R*.72,Math.hypot(q[0]-p[0],q[1]-p[1])*.45);
+   d+=` C${[p[0]-u[0]*reach,p[1]-u[1]*reach]} ${[q[0]-v[0]*reach,q[1]-v[1]*reach]} ${q}`;
+  }
+ }
+ return d+' Z';
+}
+function draw(){const svg=$('diagram');svg.replaceChildren();const defs=el('defs',{},svg);for(let i=0;i<n;i++){const m=el('marker',{id:'arrow'+i,viewBox:'0 0 9 9',refX:8,refY:4.5,markerWidth:7,markerHeight:7,markerUnits:'userSpaceOnUse',orient:'auto'},defs);el('path',{d:'M1 1 L8 4.5 L1 8',fill:'none',stroke:color(i),'stroke-width':1.3},m);}const m=el('marker',{id:'direction',viewBox:'0 0 9 9',refX:8,refY:4.5,markerWidth:7,markerHeight:7,orient:'auto'},defs);el('path',{d:'M1 1 L8 4.5 L1 8',fill:'none',stroke:'#000','stroke-width':1.2},m);
+const R=radius(),end=R+120;el('circle',{cx:400,cy:400,r:R,fill:'none',stroke:'#999','stroke-dasharray':'4 6'},svg);
+for(let i=0;i<n;i++){const w=laneWidth(i),road=el('g',{class:'road','data-road':i},svg);let c=counts[i],p=[lanePoint(i,R,-c.in*w),lanePoint(i,end,-c.in*w),lanePoint(i,end,c.out*w),lanePoint(i,R,c.out*w)];if(c.in+c.out>0)el('polygon',{points:p.map(v=>v.join(',')).join(' '),fill:'#fff'},road);for(let l=-c.in;c.in+c.out>0&&l<=c.out;l++){const a=lanePoint(i,R,l*w),b=lanePoint(i,end,l*w);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#000','stroke-width':l===0?1.4:1,'stroke-dasharray':l===-c.in||l===c.out||l===0?'none':'5 6'},road);}for(const dir of ['in','out'])for(let l=0;l<c[dir];l++){let off=(l+.5)*w*(dir==='in'?-1:1),p=lanePoint(i,R,off),s=lanePoint(i,dir==='in'?R+85:R+55,off),t=lanePoint(i,dir==='in'?R+55:R+85,off);laneMark(road,i,l,R,w,dir);el('circle',{cx:p[0],cy:p[1],r:3,fill:dir==='in'?color(i):'white',stroke:color(i)},road);const q=lanePoint(i,R+105,off);el('text',{x:q[0],y:q[1],'text-anchor':'middle','dominant-baseline':'central','font-size':11,fill:'#506174'},road,l+1);}const t=point(i,R+155,0);const handle=el('circle',{cx:t[0],cy:t[1],r:21,class:'road-handle',stroke:color(i)},road);el('title',{},handle,`Drag road ${name(i)} to rotate`);el('text',{x:t[0],y:t[1],'text-anchor':'middle','dominant-baseline':'middle','font-size':24,fill:color(i),'font-family':'Times New Roman'},road,name(i));}
+const outline=roadOutline(R,end);if(outline)el('path',{d:outline,fill:'none',stroke:'#000','stroke-width':1,'stroke-linejoin':'round','pointer-events':'none',class:'road-outline'},svg);
+let total=0;const paths=el('g',{fill:'none'},svg);each((i,a,j,b,k)=>{if(!M.get(k))return;total++;let s=lanePoint(i,R,-(a+.5)*laneWidth(i)),t=lanePoint(j,R,(b+.5)*laneWidth(j)),u=vec(i),v=vec(j),d=i===j?65+10*(a+b):R*0.8;const c1=[s[0]-u[0]*d,s[1]-u[1]*d],c2=[t[0]-v[0]*d,t[1]-v[1]*d];let p=el('path',{d:`M${s} C${c1} ${c2} ${t}`,stroke:color(i),'stroke-width':1,'vector-effect':'non-scaling-stroke',opacity:.36,class:'route','marker-end':`url(#arrow${i})`},paths);const label=`${name(i)} · Inbound ${a+1} → ${name(j)} · Outbound ${b+1}${i===j?' (U-turn)':''}`;el('title',{},p,label);});if(total===0)el('text',{x:400,y:400,'text-anchor':'middle',fill:'#64748b','font-size':17},svg,'No permitted routes');}
+function render(){matrices();draw();}
+$('generate').onclick=()=>{weights=[];reconcile();render();};
+$('laneWidth').onchange=()=>{const value=Number($('laneWidth').value);if(!Number.isFinite(value)||value<0.1){$('laneWidth').value=laneWidthMeters;return;}laneWidthMeters=value;draw();fit();};
+$('roads').onchange=()=>{const value=Number($('roads').value);if(!Number.isSafeInteger(value)||value<2){$('roads').value=n;return;}n=value;counts=Array.from({length:n},(_,i)=>counts[i]||{in:2,out:2});resizeGeometry();reconcile();controls();render();fit();};$('lanes').onchange=e=>{const i=+e.target.dataset.i,dir=e.target.dataset.dir,value=Number(e.target.value);if(!counts[i]||!['in','out'].includes(dir))return;if(e.target.value.trim()===''||!Number.isSafeInteger(value)||value<0){e.target.value=counts[i][dir];return;}counts[i][dir]=value;reconcile();render();fit();};$('roadMatrix').oninput=e=>{const input=e.target;if(!input.dataset||input.dataset.i===undefined)return;const value=Number(input.value),i=+input.dataset.i,j=+input.dataset.j;if(input.value.trim()===''||!Number.isFinite(value)||value<0){input.setCustomValidity('Enter a non-negative number.');return;}input.setCustomValidity('');weights[i][j]=value;input.classList.toggle('zero',value===0);reconcile();draw();};
+$('roadMatrix').onchange=e=>{const input=e.target;if(input.dataset?.i===undefined)return;if(input.value.trim()===''||!Number.isFinite(Number(input.value))||Number(input.value)<0){input.value=weights[+input.dataset.i][+input.dataset.j];input.setCustomValidity('');}};
+for(const id of ['all','none','noU'])$(id).onclick=()=>{weights=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>id==='all'?1:id==='none'?0:+(i!==j)));reconcile();render();};reconcile();controls();render();fit();
+$('diagram').addEventListener('wheel',e=>{e.preventDefault();const r=$('diagram').getBoundingClientRect(),side=Math.min(r.width,r.height),left=r.left+(r.width-side)/2,top=r.top+(r.height-side)/2;zoom(Math.exp(Math.max(-1,Math.min(1,e.deltaY*.001))),(e.clientX-left)/side,(e.clientY-top)/side);},{passive:false});
+function svgPoint(e){const p=$('diagram').createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform($('diagram').getScreenCTM().inverse());}
+let drag=null;
+$('diagram').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ const road=e.target.closest('[data-road]');
+ if(road){const i=Number(road.getAttribute('data-road')),p=svgPoint(e);drag={kind:'road',i,offset:angles[i]-Math.atan2(p.y-400,p.x-400)};}
+ else drag={kind:'pan',x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+ e.preventDefault();$('diagram').setPointerCapture(e.pointerId);
+});
+$('diagram').addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(drag.kind==='road'){
+  const p=svgPoint(e);if(Math.hypot(p.x-400,p.y-400)<1)return;
+  angles[drag.i]=positiveAngle(Math.atan2(p.y-400,p.x-400)+drag.offset);reconcile();draw();return;
+ }
+ const r=$('diagram').getBoundingClientRect(),scale=view.size/Math.min(r.width,r.height);view.x=drag.vx-(e.clientX-drag.x)*scale;view.y=drag.vy-(e.clientY-drag.y)*scale;applyView();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('diagram').addEventListener(event,()=>{drag=null;});
+</script></body></html>
