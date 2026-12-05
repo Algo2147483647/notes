@@ -1,5 +1,11 @@
 # Mindset
 
+我是生命的载体，蓬勃的生命力便是我最核心的衡量指标
+
+
+
+
+
 Detached at heart, devoted in action.
 
 以出世的心态，尽入世的责任。

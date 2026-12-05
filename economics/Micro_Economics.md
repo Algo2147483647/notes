@@ -156,7 +156,11 @@ Consumer Equilibrium is a state in which a consumer achieves the maximum satisfa
 
 ## Producer
 
-### Supply Quantity
+### Supply Quantity - Capital, Labor 
+
+$$
+Q = f(K, L)
+$$
 
 The production curve illustrates how output changes as more of an input (such as labor or capital) is employed, while other inputs are held constant.
 
