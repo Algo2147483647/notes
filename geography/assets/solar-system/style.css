@@ -27,3 +27,9 @@ aside label>i{flex:0 0 auto;font-size:13px}
 #toggles label,.orbitBodies label{white-space:nowrap}.legend{flex-wrap:nowrap}.orbitBodies{gap:16px}
 @media(max-width:1100px){main{grid-template-columns:280px minmax(100px,1fr) 360px}main.collapsed{grid-template-columns:280px minmax(100px,1fr) 48px}#bodyForm label>input,#bodyForm label>select{min-width:120px;flex-basis:140px}}
 @media(max-width:740px){main{min-width:740px;grid-template-columns:280px minmax(100px,1fr) 360px}main.collapsed{min-width:428px;grid-template-columns:280px minmax(100px,1fr) 48px}}
+/* Borderless buttons and underline-only fields. */
+button,button:hover,button.active,#observation button{border:0;box-shadow:none}
+button:focus-visible{outline:none;background:#e8e8e8}
+input:not([type=checkbox]):not([type=range]):not([type=hidden]),select,#observation input:not([type=checkbox]):not([type=range]):not([type=hidden]),#observation select{border:0;border-bottom:1px solid #aaa;border-radius:0;background:transparent;box-shadow:none}
+input:not([type=checkbox]):not([type=range]):focus,select:focus{outline:none;border-bottom-color:#222;box-shadow:0 1px 0 #222}
+.iconButton:focus-visible{outline:none;background:#e8e8e8!important}
