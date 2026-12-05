@@ -8,6 +8,8 @@ const defaults=[
 // Initial UTC clock converted to TT: TAI-UTC=37 s (IERS Bulletin C 72); TT-TAI=32.184 s.
 let bodies=structuredClone(defaults), edit='earth', time=(Date.now()+69184-Date.UTC(2000,0,1,12))/1000, dirty=true;
 const colors=[0xff0000,0x00ff00,0x0000ff];
+const visibleRegions={sun:true,earth:true,moon:true};
+document.querySelectorAll('[data-visible]').forEach(input=>input.onchange=()=>{visibleRegions[input.dataset.visible]=input.checked;dirty=true;});
 function validate(bs){
  if(bs.length!==3||bs.some((b,i)=>b.id!==defaults[i].id))throw Error('IDs must be sun, earth, and moon');
  for(const b of bs){for(const k of ['radius','spin','tilt','az','phase','orbit','period','inc','node','angle'])if(!Number.isFinite(b[k]))throw Error('Enter a finite number.');
@@ -75,9 +77,17 @@ function saveGroundPose(){groundPose={yaw,pitch,fov};}
 function changeFrame(){const mode=$('frame').value;if(previousFrame==='surface')saveGroundPose();pan.set(0,0,0);fov=45;$('surfaceFields').hidden=mode!=='surface';distance=mode==='global'?Math.max(...bodies.map(x=>x.orbit))*2.8:bodies.find(x=>x.id===$('target').value).radius*4.5;if(mode==='surface'){({yaw,pitch,fov}=groundPose);}else if(previousFrame==='surface'){yaw=-1.1;pitch=.65;}previousFrame=mode;document.querySelectorAll('[data-frame]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.frame===mode)));dirty=true;}
 document.querySelectorAll('[data-frame]').forEach(button=>button.onclick=()=>{if($('frame').value===button.dataset.frame)return;$('frame').value=button.dataset.frame;changeFrame();});$('target').onchange=changeFrame;
 for(const id of ['lon','lat'])$(id).onchange=()=>{let n=Number($(id).value);if(!Number.isFinite(n))n=0;$(id).value=Math.max(Number($(id).min),Math.min(Number($(id).max),n));dirty=true;};
-// Use UTC date arithmetic as a timezone-independent calendar for model TT.
-// These fields are TT labels, not a conversion between UTC and TT.
+// Internal time remains TT; civil calendars convert using the leap-second table.
 const epochMilliseconds=Date.UTC(2000,0,1,12);
+// IANA leap-seconds.list / IERS C72; NTP epochs, TAI-UTC begins at 10 s.
+const leapEpochs=[2272060800,2287785600,2303683200,2335219200,2366755200,2398291200,2429913600,2461449600,2492985600,2524521600,2571782400,2603318400,2634854400,2698012800,2776982400,2840140800,2871676800,2918937600,2950473600,2982009600,3029443200,3076704000,3124137600,3345062400,3439756800,3550089600,3644697600,3692217600].map(n=>(n-2208988800)*1000);
+function utcToTT(ms){let i=leapEpochs.length-1;while(i>=0&&ms<leapEpochs[i])i--;if(i<0)throw Error('Use TT for dates before 1972.');return ms+Math.round((42.184+i)*1000);}
+function ttToUTC(ms){for(let i=leapEpochs.length-1;i>=0;i--){const utc=ms-Math.round((42.184+i)*1000);if(utc>=leapEpochs[i]){if(i<leapEpochs.length-1&&utc>=leapEpochs[i+1])throw Error('This instant is a leap second. Select TT to display it.');return utc;}}throw Error('Use TT for dates before 1972.');}
+function calendarMilliseconds(){const tt=epochMilliseconds+Math.round(time*1000),zone=$('timeZone').value;if(zone==='tt')return tt;const utc=ttToUTC(tt);return utc+Number(zone)*3600000;}
+try{let zone=localStorage.getItem('solar-time-zone');zone=zone==='beijing'?'8':zone==='utc'?'0':zone;if([...$('timeZone').options].some(o=>o.value===zone))$('timeZone').value=zone;localStorage.setItem('solar-time-zone',$('timeZone').value);}catch(e){}
+$('timeZone').onchange=()=>{try{localStorage.setItem('solar-time-zone',$('timeZone').value);}catch(e){}$('timeError').textContent='';syncTime(true);};
+
+document.querySelectorAll('[data-now]').forEach(button=>button.onclick=()=>{setTime((utcToTT(Date.now())-epochMilliseconds)/1000);syncTime(true);});
 function setTime(n){if(Number.isFinite(n)){time=Math.max(-1e12,Math.min(1e12,n));$('timeError').textContent='';dirty=true;}}
 $('time').onchange=()=>{if($('time').value===''||!Number.isFinite($('time').valueAsNumber)){$('timeError').textContent='Enter a finite number of seconds.';return;}setTime($('time').valueAsNumber);syncTime(true);};$('scrub').oninput=()=>setTime(Number($('scrub').value));
 $('timeFormat').onchange=()=>{$('secondsFields').hidden=$('timeFormat').value!=='seconds';$('calendarFields').hidden=$('timeFormat').value!=='calendar';$('timeError').textContent='';syncTime(true);};
@@ -87,7 +97,11 @@ function calendarChanged(){
  if(!match||!parts||Number(match[1])<1){$('timeError').textContent='Enter a valid date and time (years 0001–9999).';return;}
  const d=new Date(0);d.setUTCFullYear(Number(match[1]),Number(match[2])-1,Number(match[3]));d.setUTCHours(Number(parts[1]),Number(parts[2]),Number(parts[3]||0),Number((parts[4]||'').padEnd(3,'0')));
  if(d.toISOString().slice(0,10)!==date||Number(parts[1])>23||Number(parts[2])>59||Number(parts[3]||0)>59){$('timeError').textContent='Enter a valid date and time.';return;}
- setTime((d.getTime()-epochMilliseconds)/1000);syncTime(true);
+ try{
+  const zone=$('timeZone').value;let ms=d.getTime();
+  if(zone!=='tt')ms-=Number(zone)*3600000;
+  setTime(((zone==='tt'?ms:utcToTT(ms))-epochMilliseconds)/1000);syncTime(true);
+ }catch(e){$('timeError').textContent=e.message;}
 }
 $('calendarDate').onchange=calendarChanged;$('calendarClock').onchange=calendarChanged;
 $('lighting').onchange=()=>dirty=true;
@@ -98,9 +112,10 @@ canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-
 canvas.addEventListener('wheel',e=>{e.preventDefault();if($('frame').value==='surface')fov=Math.max(1,Math.min(300,fov*Math.exp(e.deltaY*.001)));else{const min=$('frame').value==='global'?1:bodies.find(x=>x.id===$('target').value).radius*1.01;distance=Math.max(min,Math.min(1e13,distance*Math.exp(e.deltaY*.001)));}dirty=true;},{passive:false});
 function syncTime(force=false){
  if(document.activeElement!==$('time')||force)$('time').value=time;
- const date=new Date(epochMilliseconds+Math.round(time*1000)),year=date.getUTCFullYear();
+ let ms;try{ms=calendarMilliseconds();}catch(e){if($('timeFormat').value==='calendar')$('timeError').textContent=e.message;ms=NaN;}
+ const date=new Date(ms),year=date.getUTCFullYear();
  if(year>=1&&year<=9999){const iso=date.toISOString();if(force||![ $('calendarDate'),$('calendarClock') ].includes(document.activeElement)){$('calendarDate').value=iso.slice(0,10);$('calendarClock').value=iso.slice(11,23);}}
- else{$('calendarDate').value='';$('calendarClock').value='';if($('timeFormat').value==='calendar')$('timeError').textContent='Calendar supports years 0001–9999. Use Seconds for this time.';}
+ else{$('calendarDate').value='';$('calendarClock').value='';if(Number.isFinite(ms)&&$('timeFormat').value==='calendar')$('timeError').textContent='Calendar supports years 0001–9999. Use Seconds for this time.';}
  if(document.activeElement!==$('scrub')||force){if(time<Number($('scrub').min)||time>Number($('scrub').max)||force){$('scrub').min=time-31557600;$('scrub').max=time+31557600;}$('scrub').value=time;}$('rangeLabel').textContent=`J2000 ${time>=0?'+':''}${(time/DAY).toFixed(3)} days`;
 }
 $('collapse').onclick=()=>{const closed=$('layout').classList.toggle('collapsed');$('collapse').textContent=closed?'‹':'›';$('collapse').setAttribute('aria-expanded',String(!closed));$('collapse').title=closed?'Expand configuration':'Collapse configuration';$('configContent').inert=closed;dirty=true;};
@@ -181,7 +196,7 @@ function draw(){requestAnimationFrame(draw);if(!dirty)return;dirty=false;
  $('groundOverlay').hidden=!surface;
  camera.aspect=w/h;camera.fov=surface?Math.min(fov,110):fov;camera.near=surface?.0001:Math.max(.001,distance*1e-7);camera.far=1e14;camera.updateProjectionMatrix();
  const direction=V(Math.cos(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch));if(surface){camera.position.set(0,0,0);camera.lookAt(direction);}else{camera.position.copy(direction.multiplyScalar(distance).add(pan));camera.lookAt(pan);}camera.updateMatrixWorld();
- for(let i=0;i<3;i++){const b=bodies[i],q=spinQ(b,time),m=meshes[i];m.position.copy(local(ps[b.id]));m.quaternion.copy(ref.inv).multiply(q);m.scale.setScalar(b.radius);m.visible=!(surface&&b.id===$('target').value);const u=m.material.uniforms,others=bodies.map((x,j)=>({x,j})).filter(o=>o.j!==i);for(let j=0;j<2;j++){const {x,j:idx}=others[j],key=j?'B':'A';u['target'+key].value.copy(ps[x.id]).sub(ps[b.id]).applyQuaternion(q.clone().invert()).divideScalar(b.radius);u['radius'+key].value=x.radius/b.radius;u['color'+key].value.setHex(colors[idx]);}u.showGrid.value=flags.grid?1:0;u.visibility.value=$('lighting').value==='visibility'?1:0;
+ for(let i=0;i<3;i++){const b=bodies[i],q=spinQ(b,time),m=meshes[i];m.position.copy(local(ps[b.id]));m.quaternion.copy(ref.inv).multiply(q);m.scale.setScalar(b.radius);m.visible=!(surface&&b.id===$('target').value);const u=m.material.uniforms,others=bodies.map((x,j)=>({x,j})).filter(o=>o.j!==i);for(let j=0;j<2;j++){const {x,j:idx}=others[j],key=j?'B':'A';u['target'+key].value.copy(ps[x.id]).sub(ps[b.id]).applyQuaternion(q.clone().invert()).divideScalar(b.radius);u['radius'+key].value=x.radius/b.radius;u['color'+key].value.setHex(visibleRegions[x.id]?colors[idx]:0);}u.showGrid.value=flags.grid?1:0;u.visibility.value=$('lighting').value==='visibility'?1:0;
  const projected=surface?projectGround(m.position):m.position.clone().project(camera),label=labels[i];label.hidden=!m.visible||(surface&&m.position.z < 0)||projected.z>1||projected.z< -1||Math.abs(projected.x)>1||Math.abs(projected.y)>1;if(!label.hidden){label.style.left=`${(projected.x+1)*w/2+8}px`;label.style.top=`${(1-projected.y)*h/2}px`;}
 
  const sl=spinLines[i];sl.visible=flags.spinAxes&&m.visible;if(sl.visible){const axis=Z.clone().applyQuaternion(m.quaternion).multiplyScalar(b.radius*1.5);points(sl,[m.position.clone().sub(axis),m.position.clone().add(axis)]);}

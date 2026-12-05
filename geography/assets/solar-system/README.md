@@ -67,3 +67,10 @@ Validation covered a stationary Sun in the global frame, a stationary Earth and 
 The page opens at the current instant and does not advance automatically. Initialization converts the computer UTC clock to TT using TAI-UTC = 37 seconds (IERS Bulletin C 72) plus TT-TAI = 32.184 seconds. See https://datacenter.iers.org/data/html/bulletinc-072.html ; update the initialization offset if a future leap second changes TAI-UTC. Calendar editing still uses TT, as labeled.
 
 The English date/time text fields use YYYY-MM-DD and HH:mm:ss.SSS independently of the browser language. Look shortcuts and all Reset controls are removed. The left observation sidebar and its controls are transparent and borderless over the scene. The former upper-left scene caption is removed.
+
+
+## Calendar time zones
+
+The selector beside Time offers TT and every whole-hour offset from UTC-12 through UTC+14. The default is UTC+8 and the selected zone is remembered in this browser. Switching zones leaves the underlying TT instant and celestial positions unchanged; editing date/time interprets the fields in the chosen zone. Now selects the current instant in either calendar or seconds mode.
+
+UTC/TT conversion uses the post-1972 leap-second history from https://data.iana.org/time-zones/tzdb/leap-seconds.list (IERS Bulletin C 72). For future dates the last known offset is retained. Dates before 1972 and the leap-second instant itself require TT display. Fixed UTC offsets do not apply daylight-saving adjustments. Internal seconds remain relative to J2000 TT.
