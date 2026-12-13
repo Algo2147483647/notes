@@ -37,8 +37,8 @@
 | nodes[id].type      | string                           |
 | edges          | array                            |
 | edges[]        | object                           |
-| edges[].source | string                           |
-| edges[].target | string                           |
+| edges[].from | string                           |
+| edges[].to | string                           |
 | edges[].value       | string \|number \| bool |
 
 ### Nested Nodes-Edges
@@ -52,13 +52,13 @@
 | nodes[id].type                | string                           |
 | edges                    | array                            |
 | edges[]                  | object                           |
-| edges[].source           | string                           |
-| edges[].target           | string                           |
+| edges[].from           | string                           |
+| edges[].to           | string                           |
 | edges[].value                 | string \| number \| bool |
 | hierarchy_edges               | array                            |
 | hierarchy_edges[]        | object                           |
-| hierarchy_edges[].source | string                           |
-| hierarchy_edges[].target | string                           |
+| hierarchy_edges[].from | string                           |
+| hierarchy_edges[].to | string                           |
 
 ### Timeline
 
@@ -75,13 +75,11 @@
 | nodes[id].space | integer ≥ 1 |
 | edges                    | array                            |
 | edges[]                  | object                           |
-| edges[].source           | string                           |
-| edges[].target           | string                           |
+| edges[].from           | string                           |
+| edges[].to           | string                           |
 | edges[].value                 | string \| number \| bool |
-| edges[].timeline | object |
-| edges[].timeline.kind | sequence \| dependency \| reference \| rendezvous \| part-of |
-| edges[].timeline.source_time | string \| number |
-| edges[].timeline.target_time | string \| number |
+| edges[].from_time | string \| number |
+| edges[].to_time | string \| number |
 
 ### Spatial
 
@@ -95,7 +93,7 @@
 | nodes[id].space | object |
 | edges | array |
 | edges[] | object |
-| edges[].source | string |
-| edges[].target | string |
+| edges[].from | string |
+| edges[].to | string |
 | edges[].value | string \| number \| boolean |
 
