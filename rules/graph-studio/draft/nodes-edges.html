@@ -81,30 +81,30 @@
       dashboard: { title: "Dashboard" }
     },
     edges: [
-      { source: "catalog", target: "reconcile" },
-      { source: "catalog", target: "normalize" },
-      { source: "events", target: "normalize" },
-      { source: "events", target: "validate" },
-      { source: "archive", target: "reconcile" },
-      { source: "archive", target: "snapshot" },
-      { source: "normalize", target: "index" },
-      { source: "normalize", target: "aggregate" },
-      { source: "reconcile", target: "aggregate" },
-      { source: "reconcile", target: "snapshot" },
-      { source: "validate", target: "index" },
-      { source: "validate", target: "snapshot" },
-      { source: "index", target: "publish" },
-      { source: "aggregate", target: "publish" },
-      { source: "aggregate", target: "audit" },
-      { source: "snapshot", target: "audit" },
-      { source: "snapshot", target: "report" },
-      { source: "publish", target: "dashboard" },
-      { source: "audit", target: "monitor" },
-      { source: "report", target: "dashboard" },
-      { source: "events", target: "monitor" },
-      { source: "validate", target: "report" },
-      { source: "index", target: "monitor" },
-      { source: "audit", target: "reconcile" }
+      { from: "catalog", to: "reconcile" },
+      { from: "catalog", to: "normalize" },
+      { from: "events", to: "normalize" },
+      { from: "events", to: "validate" },
+      { from: "archive", to: "reconcile" },
+      { from: "archive", to: "snapshot" },
+      { from: "normalize", to: "index" },
+      { from: "normalize", to: "aggregate" },
+      { from: "reconcile", to: "aggregate" },
+      { from: "reconcile", to: "snapshot" },
+      { from: "validate", to: "index" },
+      { from: "validate", to: "snapshot" },
+      { from: "index", to: "publish" },
+      { from: "aggregate", to: "publish" },
+      { from: "aggregate", to: "audit" },
+      { from: "snapshot", to: "audit" },
+      { from: "snapshot", to: "report" },
+      { from: "publish", to: "dashboard" },
+      { from: "audit", to: "monitor" },
+      { from: "report", to: "dashboard" },
+      { from: "events", to: "monitor" },
+      { from: "validate", to: "report" },
+      { from: "index", to: "monitor" },
+      { from: "audit", to: "reconcile" }
     ],
     layout: {
       type: "layered",
@@ -115,53 +115,10 @@
     }
   };
 
-  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
-
-  function readInput(input) {
-    if (!isObject(input) || !isObject(input.nodes) || !Array.isArray(input.edges)) {
-      throw new Error("输入须包含 nodes 对象和 edges 数组。");
-    }
-    for (const [id, node] of Object.entries(input.nodes)) {
-      if (!isObject(node) || (Object.hasOwn(node, "title") && typeof node.title !== "string")) {
-        throw new Error(`nodes[${JSON.stringify(id)}] 须为对象，title 须为字符串。`);
-      }
-    }
-    input.edges.forEach((edge, index) => {
-      if (!isObject(edge) || typeof edge.source !== "string" || typeof edge.target !== "string" ||
-          !Object.hasOwn(input.nodes, edge.source) || !Object.hasOwn(input.nodes, edge.target)) {
-        throw new Error(`edges[${index}] 的 source 和 target 须为已存在的节点 ID。`);
-      }
-    });
-
-    const layout = input.layout === undefined ? {} : input.layout;
-    if (!isObject(layout) || ["node", "edge", "optimization"].some(
-      key => Object.hasOwn(layout, key) && !isObject(layout[key])
-    )) {
-      throw new Error("layout 和其中的 node、edge、optimization 须为对象。");
-    }
-    for (const [setting, key, expected] of [
-      [layout, "type", "layered"], [layout, "direction", "LR"],
-      [layout.edge, "routing", "orthogonal"], [layout.edge, "anchor", "shared"]
-    ]) {
-      if (setting && Object.hasOwn(setting, key) && setting[key] !== expected) {
-        throw new Error(`${key} 须为 ${expected}。`);
-      }
-    }
+  function readLayout(layout = {}) {
     const { size = [160, 48], gap = [100, 24] } = layout.node ?? {};
     const { gapY = 8, channelInsetX = 12 } = layout.edge ?? {};
     const { maxIterations = 10 } = layout.optimization ?? {};
-    const pair = (values, minimum) => Array.isArray(values) && values.length === 2 &&
-      values.every(value => Number.isFinite(value) && minimum(value));
-    if (!pair(size, value => value > 0) || !pair(gap, value => value >= 0)) {
-      throw new Error("node.size 须为两个正数，node.gap 须为两个非负数。");
-    }
-    if (!Number.isFinite(gapY) || gapY < 0 || !Number.isFinite(channelInsetX) ||
-        channelInsetX < 0 || channelInsetX * 2 > gap[0]) {
-      throw new Error("edge.gapY 须为非负数，channelInsetX 须介于 0 和列间距的一半之间。");
-    }
-    if (!Number.isSafeInteger(maxIterations) || maxIterations < 0) {
-      throw new Error("optimization.maxIterations 须为非负整数。");
-    }
     return { size, gap, gapY, channelInsetX, maxIterations };
   }
 
@@ -173,8 +130,8 @@
     const byId = new Map(Object.keys(nodes).map(id => [id, {
       ...makeItem(), id, incoming: 0, outgoing: [], color: 0
     }]));
-    const links = edges.map(({ source, target }) => {
-      const link = { source: byId.get(source), target: byId.get(target), back: false, segments: [] };
+    const links = edges.map(({ from, to }) => {
+      const link = { source: byId.get(from), target: byId.get(to), back: false, segments: [] };
       link.source.outgoing.push(link);
       link.target.incoming++;
       return link;
@@ -418,7 +375,7 @@
   }
 
   function solve(input) {
-    const config = readInput(input);
+    const config = readLayout(input.layout);
     const { visibleNodes, visibleLinks } = assignLayers(input.nodes, input.edges);
     const { columns, boundaries, virtualNodeCount } = makeColumns(visibleNodes, visibleLinks);
     orderColumns(columns, config.maxIterations);
@@ -429,7 +386,7 @@
         id, coordinate: [layer, order], coordinate_in_canvas: [x, y], size: config.size
       })),
       edges: visibleLinks.map(link => ({
-        source: link.source.id, target: link.target.id, points: routeEdge(link, config)
+        from: link.source.id, to: link.target.id, points: routeEdge(link, config)
       })),
       stats: { layerCount: columns.length, virtualNodeCount, channelCounts }
     };

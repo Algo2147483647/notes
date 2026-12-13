@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #000; font-family: "Times New Roman", serif; }
+  .workspace { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: 100dvh; }
+  aside { position: relative; width: clamp(165px, 18vw, 300px); min-height: 0; }
+  .input { border-right: 1px solid #ddd; }
+  .output { border-left: 1px solid #ddd; }
+  aside.collapsed { width: 29px; }
+  aside.collapsed .editor { display: none; }
+  button {
+    position: absolute; top: 4px; z-index: 1; width: 24px; height: 24px;
+    padding: 0; border: 0; background: #fff; color: #000; cursor: pointer;
+    font: 20px/24px "Times New Roman", serif;
+  }
+  .input button { right: 2px; }
+  .output button { left: 2px; }
+  .editor { position: absolute; inset: 31px 0 0; overflow: hidden; }
+  pre, textarea {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; padding: 0 10px 10px; border: 0;
+    font: 14px/20px "Times New Roman", serif;
+    font-variant-ligatures: none; letter-spacing: normal; tab-size: 2;
+    overflow: auto; white-space: pre;
+  }
+  #input-colors { overflow: hidden; pointer-events: none; }
+  textarea { resize: none; color: transparent; caret-color: #000; background: transparent; }
+  textarea::selection { color: transparent; background: #b8d6ff80; }
+  textarea:focus { outline: none; }
+  .key { color: #8b315a; }
+  .string { color: #176331; }
+  .number { color: #234da4; }
+  .literal { color: #853400; }
+  main { overflow: auto; }
+  #drawing { display: grid; place-items: center; min-width: 100%; min-height: 100%; width: max-content; }
+  svg.diagram { display: block; overflow: visible; }
+  .diagram text { fill: #000; font: 15px "Times New Roman", serif; }
+  @media (max-width: 680px) {
+    aside { width: 27vw; }
+    pre, textarea { padding-right: 5px; padding-left: 5px; }
+  }
+</style>
+<div class="workspace">
+  <aside class="input">
+    <button type="button" aria-label="折叠 JSON 输入" aria-controls="input-editor" aria-expanded="true">‹</button>
+    <div class="editor" id="input-editor">
+      <pre id="input-colors" aria-hidden="true"></pre>
+      <textarea id="input" aria-label="JSON 输入" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+    </div>
+  </aside>
+  <main aria-label="Timeline 图"><div id="drawing"></div></main>
+  <aside class="output">
+    <button type="button" aria-label="折叠 JSON 输出" aria-controls="output-editor" aria-expanded="true">›</button>
+    <div class="editor" id="output-editor">
+      <pre id="output" aria-label="JSON 输出" tabindex="0"></pre>
+    </div>
+  </aside>
+</div>
+<script>
+  "use strict";
+
+  const sample = {
+    nodes: {
+      kickoff: { title: "Kickoff", time: { at: 0 } },
+      research: { title: "Field research", time: { start: 0.4, end: 6 } },
+      interviews: { title: "Interviews", time: { start: 2, end: 5 } },
+      review: { title: "Design review", time: { at: 6 } },
+      prototype: { title: "Prototype", time: { start: 7, end: 13 } },
+      trial: { title: "Pilot trial", time: { start: 11, end: 16 } },
+      decision: { title: "Go / no-go", time: { at: 16 } },
+      launch: { title: "Launch", time: { at: 24 } },
+      observe: { title: "Monitoring", time: { start: 24, end: null } },
+      oncall: { title: "On-call handoff", time: { at: 27 } },
+      audit: { title: "Audit window", time: { start: 1, end: 8 } },
+      security: { title: "Security testing", time: { start: 4, end: 10 } },
+      signoff: { title: "Sign-off", time: { at: 10 } },
+      followup: { title: "Follow-up", time: { at: 29 } },
+      docs: { title: "Documentation", time: { start: 6, end: 15 } },
+      translate: { title: "Translation", time: { start: 12, end: 20 } },
+      publish: { title: "Publish guide", time: { at: 22 } },
+      feedback: { title: "Feedback", time: { at: 30 } },
+      baseline: { title: "Baseline", space: 1, time: { at: 0 } },
+      checkpoint: { title: "Checkpoint", time: { at: 12 } },
+      retrospective: { title: "Retrospective", time: { at: 32 } },
+      archive: { title: "Archive", time: { at: 35 } }
+    },
+    edges: [
+      { from: "kickoff", to: "research", from_time: 0, to_time: 0.4 },
+      { from: "research", to: "interviews", from_time: 2, to_time: 2 },
+      { from: "research", to: "review", from_time: 6, to_time: 6 },
+      { from: "interviews", to: "review", from_time: 5, to_time: 6 },
+      { from: "review", to: "prototype", from_time: 6, to_time: 7 },
+      { from: "prototype", to: "trial", from_time: 11, to_time: 11 },
+      { from: "prototype", to: "decision", from_time: 13, to_time: 16 },
+      { from: "trial", to: "decision", from_time: 16, to_time: 16 },
+      { from: "decision", to: "launch", from_time: 16, to_time: 24 },
+      { from: "launch", to: "observe", from_time: 24, to_time: 24 },
+      { from: "observe", to: "oncall", from_time: 27, to_time: 27 },
+      { from: "oncall", to: "trial", from_time: 27, to_time: 14 },
+      { from: "audit", to: "security", from_time: 4, to_time: 4 },
+      { from: "security", to: "signoff", from_time: 10, to_time: 10 },
+      { from: "audit", to: "signoff", from_time: 8, to_time: 10 },
+      { from: "signoff", to: "followup", from_time: 10, to_time: 29 },
+      { from: "docs", to: "translate", from_time: 12, to_time: 12 },
+      { from: "docs", to: "publish", from_time: 15, to_time: 22 },
+      { from: "translate", to: "publish", from_time: 20, to_time: 22 },
+      { from: "publish", to: "feedback", from_time: 22, to_time: 30 },
+      { from: "baseline", to: "checkpoint", from_time: 0, to_time: 12 },
+      { from: "checkpoint", to: "retrospective", from_time: 12, to_time: 32 }
+    ],
+    layout: {
+      axis: { type: "adaptive", direction: "LR", precision: { unit: "number", step: 1 },
+        pixelsPerStep: 20, compactness: 0.55 },
+      track: { gap: [62, 12], intervalWidth: 14 },
+      edge: { channelInsetX: 8 },
+      optimization: { maxPackingStates: 50000 }
+    }
+  };
+
+  const nsPerMs = 1000000n;
+  const calendarUnits = {
+    day: 86400000000000n, hour: 3600000000000n, minute: 60000000000n,
+    second: 1000000000n, millisecond: nsPerMs, nanosecond: 1n
+  };
+  const timeOrder = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+  function readDate(value) {
+    if (/^\d{4}$/.test(value)) value += "-01-01";
+    else if (/^\d{4}-\d\d$/.test(value)) value += "-01";
+    const parts = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d)(?:\.(\d{1,9}))?)?(Z|[+-]\d\d:\d\d)?)?$/.exec(value);
+    const [, year, month, day, hour = "00", minute = "00", second = "00", fraction = "", zone = "Z"] = parts;
+    const date = `${year}-${month}-${day}`;
+    const whole = Date.parse(`${date}T${hour}:${minute}:${second}${zone}`);
+    return BigInt(whole) * nsPerMs + BigInt(fraction.padEnd(9, "0"));
+  }
+
+  const readTime = value => typeof value === "string" ? readDate(value) : value;
+
+  function formatDate(time) {
+    let milliseconds = time / nsPerMs;
+    if (time < 0n && time % nsPerMs) milliseconds--;
+    const iso = new Date(Number(milliseconds)).toISOString();
+    const remainder = time - milliseconds * nsPerMs;
+    return remainder ? iso.slice(0, -1) + String(remainder).padStart(6, "0") + "Z" : iso;
+  }
+
+  function readInput({ nodes: inputNodes, edges: inputEdges, layout = {} }) {
+    const { type = "adaptive", direction = "TB", pixelsPerStep = 20, compactness = 0.55,
+      precision = {} } = layout.axis ?? {};
+    const { gap = [62, 12], intervalWidth = 14 } = layout.track ?? {};
+    const { channelInsetX = 8 } = layout.edge ?? {};
+    const { maxPackingStates = 50000 } = layout.optimization ?? {};
+    const nodes = new Map();
+    for (const [id, node] of Object.entries(inputNodes)) {
+      const at = Object.hasOwn(node.time, "at");
+      const start = readTime(at ? node.time.at : node.time.start);
+      const open = !at && node.time.end === null;
+      const end = at ? start : readTime(node.time.end);
+      nodes.set(id, { id, title: node.title ?? id, start, end, open, at, fixed: node.space, out: [], incoming: [] });
+    }
+    const edges = inputEdges.map(edge => {
+      const from = nodes.get(edge.from);
+      const to = nodes.get(edge.to);
+      from.out.push(to);
+      to.incoming.push(from);
+      const { from_time = from.start, to_time = to.start } = edge;
+      return { from, to, fromTime: readTime(from_time), toTime: readTime(to_time) };
+    });
+    const calendar = nodes.size ? typeof nodes.values().next().value.start === "bigint" :
+      precision.unit !== undefined && precision.unit !== "number";
+    const { unit = calendar ? "day" : "number", step = 1 } = precision;
+    return { nodes: [...nodes.values()], edges, calendar, type, direction, pixelsPerStep, compactness,
+      unit, step, gap, intervalWidth, channelInsetX, maxPackingStates };
+  }
+
+  function advanceTime(origin, { calendar, unit, step }, count = 1) {
+    if (!calendar) return origin + step * count;
+    if (Object.hasOwn(calendarUnits, unit)) return origin + calendarUnits[unit] * BigInt(step) * BigInt(count);
+    const milliseconds = origin / nsPerMs - (origin < 0n && origin % nsPerMs ? 1n : 0n);
+    const date = new Date(Number(milliseconds));
+    const base = date.getTime();
+    const day = date.getUTCDate();
+    date.setUTCDate(1);
+    date.setUTCMonth(date.getUTCMonth() + step * count * (unit === "year" ? 12 : 1));
+    const nextMonth = new Date(date.getTime());
+    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1, 0);
+    date.setUTCDate(Math.min(day, nextMonth.getUTCDate()));
+    return Number.isFinite(+date) ? origin + BigInt(date.getTime() - base) * nsPerMs : null;
+  }
+
+  function buildTimeAxis(config) {
+    const { nodes, edges, calendar, type, compactness, pixelsPerStep } = config;
+    const times = nodes.flatMap(node => node.end === null ? [node.start] : [node.start, node.end]);
+    for (const edge of edges) times.push(edge.fromTime, edge.toTime);
+    times.sort(timeOrder);
+    const start = times[0] ?? (calendar ? 0n : 0);
+    let finish = times[times.length - 1] ?? start;
+    const firstStep = advanceTime(start, config);
+    if (firstStep === null) throw new Error("时间精度超出日期范围。");
+    const step = calendar ? firstStep - start : config.step;
+    if (finish === start && nodes.some(node => node.open)) finish = firstStep;
+    for (const node of nodes) if (node.open) node.end = finish;
+    const knots = [...new Set([...times, start, finish])].sort(timeOrder);
+    const spans = knots.slice(1).map((time, index) => Number(time - knots[index]));
+    const total = Number(finish - start);
+    const eventDensity = new Map();
+    for (const node of nodes) {
+      for (const time of new Set([node.start, node.end])) {
+        eventDensity.set(time, (eventDensity.get(time) ?? 0) + 1);
+      }
+    }
+    const fit = Math.max(100, Math.min(840, Math.max(total / Number(step) * pixelsPerStep, spans.length * 16)));
+    const lengths = type === "linear" ? spans.map(span => span / Number(step) * pixelsPerStep) : spans.map((span, index) =>
+      (span / (total || 1)) ** (1 - 0.75 * compactness) *
+      (1 + compactness * ((eventDensity.get(knots[index]) ?? 0) + (eventDensity.get(knots[index + 1]) ?? 0)) / 4)
+    );
+    if (type === "adaptive" && lengths.length) {
+      const smooth = lengths.map((weight, index) =>
+        (1 - compactness / 3) * weight + compactness / 6 *
+        ((lengths[index - 1] ?? weight) + (lengths[index + 1] ?? weight)));
+      const sum = smooth.reduce((a, b) => a + b, 0);
+      for (let index = 0; index < lengths.length; index++) {
+        lengths[index] = fit * (0.2 * spans[index] / total + 0.8 * smooth[index] / sum);
+      }
+    }
+    let length = 0;
+    const positions = [0, ...lengths.map(delta => (length += delta))];
+    if (!Number.isFinite(length)) throw new Error("时间轴长度超过可表示范围。");
+    function locate(time) {
+      let left = 0;
+      let right = knots.length - 1;
+      while (right - left > 1) {
+        const mid = Math.floor((left + right) / 2);
+        if (knots[mid] <= time) left = mid;
+        else right = mid;
+      }
+      if (time === knots[left] || left === right) return positions[left];
+      if (time === knots[right]) return positions[right];
+      return positions[left] + Number(time - knots[left]) / spans[left] * lengths[left];
+    }
+    const external = time => calendar ? formatDate(time) : time;
+    const tickStride = Math.max(1, Math.ceil(total / Number(step) / 10));
+    const candidates = [start];
+    for (let index = 1; index <= 10; index++) {
+      const time = advanceTime(start, config, tickStride * index);
+      if (time === null || time >= finish || time <= start) break;
+      if (locate(time) - locate(candidates[candidates.length - 1]) >= 34 && length - locate(time) >= 34) candidates.push(time);
+    }
+    if (finish !== start) candidates.push(finish);
+    const ticks = candidates.map(time => ({ time: external(time), offset: locate(time) }));
+    return { locate, external, length, ticks, knots: knots.map((time, index) => ({ time: external(time), offset: positions[index] })) };
+  }
+
+  function conflict(a, b, gap) {
+    return a.begin <= b.finish && b.begin <= a.finish ||
+      Math.max(a.begin, b.begin) - Math.min(a.finish, b.finish) < gap;
+  }
+
+  function buildChains(nodes, gap) {
+    const ordered = [...nodes].sort((a, b) => a.begin - b.begin);
+    const visited = new Set();
+    const chains = [];
+    for (const root of [...ordered.filter(node => !node.incoming.length), ...ordered]) {
+      if (visited.has(root)) continue;
+      const members = [];
+      const pending = [[root, null]];
+      while (pending.length) {
+        const [node, parent] = pending.pop();
+        if (visited.has(node)) continue;
+        visited.add(node);
+        members.push([node, parent]);
+        const neighbors = [...node.out, ...node.incoming];
+        for (let index = neighbors.length - 1; index >= 0; index--) pending.push([neighbors[index], node]);
+      }
+      const tracks = new Map();
+      const fits = (node, track) => !(tracks.get(track) ?? []).some(other => conflict(node, other, gap));
+      function put(node, track) {
+        node.lane = track;
+        if (!tracks.has(track)) tracks.set(track, []);
+        tracks.get(track).push(node);
+      }
+      let fixed = false;
+      for (const [node] of members) if (node.fixed !== undefined) {
+        const track = node.fixed - 1;
+        if (!fits(node, track)) throw new Error(`固定轨道 ${node.fixed} 上有冲突。`);
+        put(node, track);
+        fixed = true;
+      }
+      for (const [node, parent] of members) {
+        if (node.fixed !== undefined) continue;
+        const anchor = parent?.lane ?? (fixed ? Math.min(...tracks.keys()) : 0);
+        let track = anchor;
+        for (let attempt = 0; !fits(node, track) || (fixed && track < 0); attempt++) {
+          track = anchor + (attempt % 2 ? -1 : 1) * (Math.floor(attempt / 2) + 1);
+        }
+        put(node, track);
+      }
+      chains.push({ nodes: members.map(([node]) => node), left: Math.min(...tracks.keys()),
+        right: Math.max(...tracks.keys()), fixed });
+    }
+    return chains;
+  }
+
+  function packChains(chains, gap, budget) {
+    if (!chains.length) return { span: 0, optimal: true };
+    chains.sort((a, b) => Number(b.fixed) - Number(a.fixed) || (b.right - b.left) - (a.right - a.left));
+    const forbidden = chains.map((chain, index) => chains.slice(0, index).map(other => {
+      const values = new Set();
+      for (const a of chain.nodes) for (const b of other.nodes) {
+        if (conflict(a, b, gap)) values.add(b.lane - a.lane);
+      }
+      return values;
+    }));
+    const fixed = chains.filter(chain => chain.fixed);
+    const fixedLeft = fixed.length ? Math.min(...fixed.map(chain => chain.left)) : 0;
+    const fixedRight = fixed.length ? Math.max(...fixed.map(chain => chain.right)) : -1;
+    let upper = fixedRight;
+    let best = chains.map((chain, index) => {
+      if (chain.fixed) {
+        if (forbidden[index].some(set => set.has(0))) throw new Error("不同事件链在固定轨道上冲突。");
+        return 0;
+      }
+      const offset = upper + 1 - chain.left;
+      upper = chain.right + offset;
+      return offset;
+    });
+    let high = upper - fixedLeft + 1;
+    let low = Math.max(fixedRight - fixedLeft + 1, ...chains.map(chain => chain.right - chain.left + 1));
+    const exhausted = Symbol("packing budget");
+    const visit = () => { if (--budget < 0) throw exhausted; };
+    function fit(span) {
+      const offsets = [];
+      function place(index, left) {
+        if (index === chains.length) return true;
+        const chain = chains[index];
+        const first = chain.fixed ? 0 : left - chain.left;
+        const last = chain.fixed ? 0 : left + span - 1 - chain.right;
+        for (let offset = first; offset <= last; offset++) {
+          visit();
+          if (forbidden[index].some((set, previous) => set.has(offset - offsets[previous]))) continue;
+          offsets[index] = offset;
+          if (place(index + 1, left)) return true;
+        }
+        return false;
+      }
+      const firstLeft = Math.max(0, fixedRight - span + 1);
+      for (let left = fixedLeft; left >= firstLeft; left--) {
+        visit();
+        if (place(0, left)) return offsets;
+      }
+      return null;
+    }
+    try {
+      while (low < high) {
+        const span = Math.floor(low + (high - low) / 2);
+        const offsets = fit(span);
+        if (offsets) {
+          best = offsets;
+          high = span;
+        } else {
+          low = span + 1;
+        }
+      }
+    } catch (error) {
+      if (error !== exhausted) throw error;
+    }
+    let minimum = Infinity;
+    let maximum = -Infinity;
+    chains.forEach((chain, index) => {
+      for (const node of chain.nodes) node.lane += best[index];
+      minimum = Math.min(minimum, chain.left + best[index]);
+      maximum = Math.max(maximum, chain.right + best[index]);
+    });
+    return { span: maximum - minimum + 1, optimal: low === high };
+  }
+
+  class MinHeap {
+    constructor(compare) {
+      this.items = [];
+      this.compare = compare;
+    }
+    peek() { return this.items[0]; }
+    push(value) {
+      const items = this.items;
+      let index = items.length;
+      items.push(value);
+      while (index > 0) {
+        const parent = Math.floor((index - 1) / 2);
+        if (this.compare(items[parent], value) <= 0) break;
+        items[index] = items[parent];
+        index = parent;
+      }
+      items[index] = value;
+    }
+    pop() {
+      const items = this.items;
+      const first = items[0];
+      const last = items.pop();
+      if (!items.length) return first;
+      let index = 0;
+      while (index * 2 + 1 < items.length) {
+        let child = index * 2 + 1;
+        if (child + 1 < items.length && this.compare(items[child + 1], items[child]) < 0) child++;
+        if (this.compare(last, items[child]) <= 0) break;
+        items[index] = items[child];
+        index = child;
+      }
+      items[index] = last;
+      return first;
+    }
+  }
+
+  function routeEdges(edges, nodes, axis, config) {
+    const { intervalWidth, channelInsetX, gap: [trackGap] } = config;
+    const stride = Math.max(intervalWidth, 8) + trackGap;
+    const halfWidth = (stride - trackGap) / 2;
+    const center = node => 54 + node.lane * stride;
+    const between = new Map();
+    const tracks = new Map();
+    for (const node of nodes) {
+      if (!tracks.has(node.lane)) tracks.set(node.lane, []);
+      tracks.get(node.lane).push(node);
+    }
+    const routes = edges.map(edge => {
+      const { from, to, fromTime, toTime } = edge;
+      const a = axis.locate(fromTime);
+      const b = axis.locate(toTime);
+      const same = from.lane === to.lane;
+      const x = center(from);
+      const y = center(to);
+      const blockers = tracks.get(from.lane);
+      const obstructed = same && blockers.some(node =>
+        node !== from && node !== to && node.begin <= Math.max(a, b) && node.finish >= Math.min(a, b));
+      const sourceHalf = from.at ? 4 : intervalWidth / 2;
+      const targetHalf = to.at ? 4 : intervalWidth / 2;
+      const direction = Math.sign(y - x) || 1;
+      const route = { edge, points: [] };
+      if (same && !obstructed && a !== b) {
+        const sign = Math.sign(b - a);
+        const start = from.at ? a + 4 * sign : a;
+        const end = to.at ? b - 4 * sign : b;
+        route.points = (end - start) * sign > 0 ? [[x, start], [x, end]] : [[x, a], [x, b]];
+      } else if (!same && a === b) {
+        route.points = [[x + sourceHalf * direction, a], [y - targetHalf * direction, b]];
+      } else if (same && a === b) {
+        const outside = x + halfWidth + Math.max(8, trackGap / 2);
+        const alongside = b + 13;
+        route.points = [[x + sourceHalf, a], [outside, a], [outside, alongside],
+          [x, alongside], [x, to.at ? b + 4 : b]];
+      } else {
+        const gap = direction > 0 ? from.lane : from.lane - 1;
+        const start = [x + sourceHalf * direction, a];
+        const end = [same ? y + targetHalf : y - targetHalf * direction, b];
+        if (!between.has(gap)) between.set(gap, []);
+        between.get(gap).push({ route, start, end, low: Math.min(a, b), high: Math.max(a, b) });
+      }
+      return route;
+    });
+    for (const [gap, segments] of between) {
+      segments.sort((a, b) => a.low - b.low);
+      const active = new MinHeap((a, b) => a.high - b.high);
+      const available = new MinHeap((a, b) => a - b);
+      let count = 0;
+      for (const segment of segments) {
+        while (active.peek() && active.peek().high < segment.low) available.push(active.pop().channel);
+        segment.channel = available.peek() === undefined ? count++ : available.pop();
+        active.push(segment);
+      }
+      const left = 54 + gap * stride + halfWidth;
+      for (const { route, start, end, channel } of segments) {
+        const x = left + (count === 1 ? trackGap / 2 :
+          channelInsetX + channel * (trackGap - 2 * channelInsetX) / (count - 1));
+        route.points = [start, [x, start[1]], [x, end[1]], end];
+      }
+    }
+    return routes;
+  }
+
+  function orient([x, y], direction, length) {
+    if (direction === "LR") return [y, x];
+    if (direction === "RL") return [length - y, x];
+    return [x, direction === "BT" ? length - y : y];
+  }
+
+  function bounds(a, b, pad = 0) {
+    return [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad,
+      Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
+  }
+
+  function placeLabels(nodes, geometry, occupied, measure) {
+    const collides = ([l, t, r, b]) => occupied.some(([x, y, right, bottom]) =>
+      l < right + 2 && r + 2 > x && t < bottom + 2 && b + 2 > y);
+    const candidates = [];
+    for (let dy = -64; dy <= 64; dy += 8) for (let dx = -96; dx <= 96; dx += 8) {
+      candidates.push([dx, dy, Math.abs(dx) + 1.15 * Math.abs(dy)]);
+    }
+    candidates.sort((a, b) => a[2] - b[2]);
+    for (const node of [...nodes].sort((a, b) => a.begin - b.begin)) {
+      const item = geometry.get(node.id);
+      const [left, top, right, bottom] = item.box;
+      const width = measure(node.title);
+      const anchor = [right + 6, (top + bottom) / 2];
+      const labelBox = ([x, y]) => [x, y - 8, x + width, y + 8];
+      let position;
+      for (const [dx, dy] of candidates) {
+        const candidate = [anchor[0] + dx, anchor[1] + dy];
+        if (!collides(labelBox(candidate))) {
+          position = candidate;
+          break;
+        }
+      }
+      if (!position) {
+        position = [occupied.reduce((max, box) => Math.max(max, box[2]), left) + 6, anchor[1]];
+      }
+      item.label = { text: node.title, position };
+      occupied.push(labelBox(position));
+    }
+  }
+
+  function solve(data, measure) {
+    const config = readInput(data);
+    const { nodes, edges, direction, intervalWidth, gap, maxPackingStates } = config;
+    const axis = buildTimeAxis(config);
+    for (const node of nodes) {
+      node.begin = axis.locate(node.start);
+      node.finish = axis.locate(node.end);
+    }
+    const chains = buildChains(nodes, gap[1]);
+    const packed = packChains(chains, gap[1], maxPackingStates);
+    const physical = point => orient(point, direction, axis.length);
+    const stride = Math.max(intervalWidth, 8) + gap[0];
+    const occupied = [];
+    const content = [];
+    const geometry = new Map();
+    for (const node of nodes) {
+      const x = 54 + node.lane * stride;
+      const begin = physical([x, node.begin]);
+      const end = physical([x, node.finish]);
+      const box = node.at ? bounds(begin, begin, 4) :
+        bounds(physical([x - intervalWidth / 2, node.begin]), physical([x + intervalWidth / 2, node.finish]));
+      occupied.push(box);
+      geometry.set(node.id, { id: node.id, track: node.lane + 1, time: node.at ? { at: axis.external(node.start) } :
+        { start: axis.external(node.start), end: node.open ? null : axis.external(node.end) },
+        begin, end, box });
+    }
+    const line = [physical([0, 0]), physical([0, axis.length])];
+    content.push(bounds(...line));
+    const horizontal = direction === "LR" || direction === "RL";
+    const ticks = axis.ticks.map(({ time, offset }) => {
+      const point = physical([0, offset]);
+      const end = physical([-5, offset]);
+      const text = typeof time === "number" ? String(Number(time.toPrecision(12))) :
+        ["year", "month", "day"].includes(config.unit) ? time.slice(0, 10) : time.replace("T", " ").replace(/Z$/, "");
+      const width = measure(text);
+      const label = horizontal ? [end[0] - width / 2, end[1] - 10] : [end[0] - width - 3, end[1]];
+      occupied.push([label[0], label[1] - 8, label[0] + width, label[1] + 8]);
+      return { time, point, end, label, text };
+    });
+    const routes = routeEdges(edges, nodes, axis, config).map(({ edge, points }) => {
+      const path = points.map(physical).filter((point, index, all) =>
+        index === 0 || point[0] !== all[index - 1][0] || point[1] !== all[index - 1][1]);
+      for (let index = 1; index < path.length; index++) {
+        occupied.push(bounds(path[index - 1], path[index], 1));
+      }
+      return { from: edge.from.id, to: edge.to.id, from_time: axis.external(edge.fromTime),
+        to_time: axis.external(edge.toTime), points: path };
+    });
+    placeLabels(nodes, geometry, occupied, measure);
+    const boxes = [...occupied, ...content];
+    const left = Math.floor(boxes.reduce((min, box) => Math.min(min, box[0]), 0) - 14);
+    const top = Math.floor(boxes.reduce((min, box) => Math.min(min, box[1]), 0) - 14);
+    const right = Math.ceil(boxes.reduce((max, box) => Math.max(max, box[2]), 0) + 14);
+    const bottom = Math.ceil(boxes.reduce((max, box) => Math.max(max, box[3]), 0) + 14);
+    return { axis: { direction, type: config.type, line, ticks, knots: axis.knots },
+      nodes: [...geometry.values()], edges: routes,
+      canvas: { viewBox: [left, top, right - left, bottom - top] },
+      stats: { chainCount: chains.length, trackSpan: packed.span, packingOptimal: packed.optimal } };
+  }
+
+  const measuringContext = document.createElement("canvas").getContext("2d");
+  measuringContext.font = '15px "Times New Roman"';
+  const measureText = text => Math.ceil(measuringContext.measureText(text).width);
+
+  function draw(result) {
+    if (!result.nodes.length) {
+      drawing.replaceChildren();
+      return;
+    }
+    const { viewBox } = result.canvas;
+    const svg = svgElement("svg", { class: "diagram", width: viewBox[2], height: viewBox[3], viewBox: viewBox.join(" ") });
+    const lines = svgElement("g", { fill: "none", stroke: "#000", "stroke-width": 1 });
+    function polyline(parent, points, crisp = true) {
+      parent.append(svgElement("polyline", { points: points.join(" "), "shape-rendering": crisp ? "crispEdges" : "auto" }));
+    }
+    function label(text, [x, y]) {
+      const element = svgElement("text", { x, y, "dominant-baseline": "central" });
+      element.textContent = text;
+      svg.append(element);
+    }
+    polyline(lines, result.axis.line);
+    for (const tick of result.axis.ticks) polyline(lines, [tick.point, tick.end]);
+    for (const { points } of result.edges) polyline(lines, points);
+    svg.append(lines);
+    for (const { time, begin: [x, y], box: [left, top, right, bottom] } of result.nodes) {
+      if (Object.hasOwn(time, "at")) {
+        svg.append(svgElement("circle", { cx: x, cy: y, r: 4, fill: "#000" }));
+      } else if (left === right || top === bottom) {
+        svg.append(svgElement("line", { x1: left, y1: top, x2: right, y2: bottom, stroke: "#000" }));
+      } else {
+        svg.append(svgElement("rect", {
+          x: left, y: top, width: right - left, height: bottom - top, fill: "#fff", stroke: "#000",
+          "stroke-width": 1, "shape-rendering": "crispEdges"
+        }));
+      }
+    }
+    const arrows = svgElement("g", { fill: "none", stroke: "#000", "stroke-width": 1, "stroke-linejoin": "round" });
+    for (const { points } of result.edges) {
+      if (points.length < 2) continue;
+      const [x, y] = points[points.length - 1];
+      const [px, py] = points[points.length - 2];
+      const distance = Math.abs(x - px) + Math.abs(y - py);
+      const dx = (x - px) / distance;
+      const dy = (y - py) / distance;
+      const along = Math.min(7, distance);
+      const wing = Math.min(3, distance / 2);
+      const tip = [x - dx * along, y - dy * along];
+      polyline(arrows, [[tip[0] - dy * wing, tip[1] + dx * wing], [x, y],
+        [tip[0] + dy * wing, tip[1] - dx * wing]], false);
+    }
+    svg.append(arrows);
+    for (const tick of result.axis.ticks) label(tick.text, tick.label);
+    for (const node of result.nodes) label(node.label.text, node.label.position);
+    drawing.replaceChildren(svg);
+  }
+
+  const input = document.getElementById("input");
+  const inputColors = document.getElementById("input-colors");
+  const output = document.getElementById("output");
+  const drawing = document.getElementById("drawing");
+  const svgNS = "http://www.w3.org/2000/svg";
+  const tokens = /"(?:[^"\\\r\n]|\\[^\r\n])*"(?:\s*(?=:))?|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b/g;
+
+  function highlight(target, source) {
+    const fragment = document.createDocumentFragment();
+    let end = 0;
+    for (const match of source.matchAll(tokens)) {
+      const token = match[0];
+      const span = document.createElement("span");
+      const initial = token[0];
+      if (initial === '"') {
+        span.className = source[match.index + token.length] === ":" ? "key" : "string";
+      } else {
+        span.className = /[\d-]/.test(initial) ? "number" : "literal";
+      }
+      fragment.append(source.slice(end, match.index), span);
+      span.textContent = token;
+      end = match.index + token.length;
+    }
+    fragment.append(source.slice(end));
+    if (source.endsWith("\n")) fragment.append("\u200b");
+    target.replaceChildren(fragment);
+  }
+
+  function svgElement(name, attributes) {
+    const element = document.createElementNS(svgNS, name);
+    for (const [attribute, value] of Object.entries(attributes)) element.setAttribute(attribute, value);
+    return element;
+  }
+
+  function syncInputScroll() {
+    inputColors.scrollTop = input.scrollTop;
+    inputColors.scrollLeft = input.scrollLeft;
+  }
+
+  function update() {
+    highlight(inputColors, input.value);
+    syncInputScroll();
+    try {
+      const data = JSON.parse(input.value);
+      const result = solve(data, measureText);
+      draw(result);
+      highlight(output, JSON.stringify(result, null, 2));
+    } catch (error) {
+      drawing.replaceChildren();
+      highlight(output, JSON.stringify({ error: error.message }, null, 2));
+    }
+  }
+
+  for (const sidebar of document.querySelectorAll("aside")) {
+    const button = sidebar.querySelector("button");
+    const isInput = sidebar.classList.contains("input");
+    const label = isInput ? "JSON 输入" : "JSON 输出";
+    button.addEventListener("click", () => {
+      const collapsed = sidebar.classList.toggle("collapsed");
+      button.textContent = collapsed === isInput ? "›" : "‹";
+      button.setAttribute("aria-expanded", String(!collapsed));
+      button.setAttribute("aria-label", (collapsed ? "展开 " : "折叠 ") + label);
+      syncInputScroll();
+    });
+  }
+  input.addEventListener("input", update);
+  input.addEventListener("scroll", syncInputScroll);
+  input.value = JSON.stringify(sample, null, 2);
+  update();
+</script>

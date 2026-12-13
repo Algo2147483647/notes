@@ -111,97 +111,97 @@
       replay: { title: "Replay" }
     },
     hierarchy_edges: [
-      { source: "ingest", target: "sources" },
-      { source: "sources", target: "live" },
-      { source: "live", target: "streams" },
-      { source: "live", target: "sensors" },
-      { source: "sources", target: "batch" },
-      { source: "batch", target: "files" },
-      { source: "batch", target: "bulk" },
-      { source: "ingest", target: "gateway" },
-      { source: "ingest", target: "throttle" },
-      { source: "process", target: "clean" },
-      { source: "process", target: "quality" },
-      { source: "quality", target: "rules" },
-      { source: "rules", target: "schema" },
-      { source: "rules", target: "policy" },
-      { source: "quality", target: "review" },
-      { source: "quality", target: "quarantine" },
-      { source: "process", target: "enrich" },
-      { source: "process", target: "model" },
-      { source: "storage", target: "primary" },
-      { source: "primary", target: "journal" },
-      { source: "primary", target: "index" },
-      { source: "storage", target: "replica" },
-      { source: "storage", target: "archive" },
-      { source: "delivery", target: "api" },
-      { source: "api", target: "query" },
-      { source: "api", target: "export" },
-      { source: "api", target: "cache" },
-      { source: "delivery", target: "dashboard" },
-      { source: "delivery", target: "alerts" },
-      { source: "operations", target: "telemetry" },
-      { source: "telemetry", target: "metrics" },
-      { source: "telemetry", target: "logs" },
-      { source: "telemetry", target: "traces" },
-      { source: "operations", target: "runtime" },
-      { source: "runtime", target: "scheduler" },
-      { source: "runtime", target: "worker" },
-      { source: "operations", target: "audit" }
+      { from: "ingest", to: "sources" },
+      { from: "sources", to: "live" },
+      { from: "live", to: "streams" },
+      { from: "live", to: "sensors" },
+      { from: "sources", to: "batch" },
+      { from: "batch", to: "files" },
+      { from: "batch", to: "bulk" },
+      { from: "ingest", to: "gateway" },
+      { from: "ingest", to: "throttle" },
+      { from: "process", to: "clean" },
+      { from: "process", to: "quality" },
+      { from: "quality", to: "rules" },
+      { from: "rules", to: "schema" },
+      { from: "rules", to: "policy" },
+      { from: "quality", to: "review" },
+      { from: "quality", to: "quarantine" },
+      { from: "process", to: "enrich" },
+      { from: "process", to: "model" },
+      { from: "storage", to: "primary" },
+      { from: "primary", to: "journal" },
+      { from: "primary", to: "index" },
+      { from: "storage", to: "replica" },
+      { from: "storage", to: "archive" },
+      { from: "delivery", to: "api" },
+      { from: "api", to: "query" },
+      { from: "api", to: "export" },
+      { from: "api", to: "cache" },
+      { from: "delivery", to: "dashboard" },
+      { from: "delivery", to: "alerts" },
+      { from: "operations", to: "telemetry" },
+      { from: "telemetry", to: "metrics" },
+      { from: "telemetry", to: "logs" },
+      { from: "telemetry", to: "traces" },
+      { from: "operations", to: "runtime" },
+      { from: "runtime", to: "scheduler" },
+      { from: "runtime", to: "worker" },
+      { from: "operations", to: "audit" }
     ],
     edges: [
-      { source: "sensors", target: "streams", weight: 3 },
-      { source: "streams", target: "gateway" },
-      { source: "files", target: "bulk" },
-      { source: "bulk", target: "gateway", weight: 2 },
-      { source: "gateway", target: "throttle" },
-      { source: "throttle", target: "sources" },
-      { source: "gateway", target: "clean" },
-      { source: "throttle", target: "scheduler" },
-      { source: "streams", target: "schema", weight: 2 },
-      { source: "files", target: "policy" },
-      { source: "sources", target: "audit" },
-      { source: "ingest", target: "gateway" },
-      { source: "clean", target: "schema", weight: 2 },
-      { source: "schema", target: "policy", weight: 2 },
-      { source: "policy", target: "review" },
-      { source: "policy", target: "quarantine" },
-      { source: "review", target: "enrich" },
-      { source: "clean", target: "enrich" },
-      { source: "enrich", target: "model" },
-      { source: "model", target: "review" },
-      { source: "quarantine", target: "logs" },
-      { source: "review", target: "quality" },
-      { source: "quality", target: "audit" },
-      { source: "enrich", target: "journal", weight: 2 },
-      { source: "quarantine", target: "archive" },
-      { source: "journal", target: "index" },
-      { source: "index", target: "replica" },
-      { source: "replica", target: "archive" },
-      { source: "index", target: "query" },
-      { source: "replica", target: "export", weight: 2 },
-      { source: "archive", target: "replay" },
-      { source: "storage", target: "audit" },
-      { source: "query", target: "cache", weight: 2 },
-      { source: "cache", target: "dashboard" },
-      { source: "export", target: "partner", weight: 2 },
-      { source: "review", target: "dashboard", weight: 2 },
-      { source: "model", target: "query" },
-      { source: "dashboard", target: "alerts" },
-      { source: "alerts", target: "metrics" },
-      { source: "partner", target: "files" },
-      { source: "replay", target: "streams" },
-      { source: "replay", target: "clean" },
-      { source: "metrics", target: "logs" },
-      { source: "logs", target: "traces", weight: 2 },
-      { source: "traces", target: "audit" },
-      { source: "scheduler", target: "worker" },
-      { source: "worker", target: "model" },
-      { source: "worker", target: "logs" },
-      { source: "audit", target: "replay" },
-      { source: "audit", target: "audit" },
-      { source: "telemetry", target: "dashboard" },
-      { source: "operations", target: "delivery" }
+      { from: "sensors", to: "streams", weight: 3 },
+      { from: "streams", to: "gateway" },
+      { from: "files", to: "bulk" },
+      { from: "bulk", to: "gateway", weight: 2 },
+      { from: "gateway", to: "throttle" },
+      { from: "throttle", to: "sources" },
+      { from: "gateway", to: "clean" },
+      { from: "throttle", to: "scheduler" },
+      { from: "streams", to: "schema", weight: 2 },
+      { from: "files", to: "policy" },
+      { from: "sources", to: "audit" },
+      { from: "ingest", to: "gateway" },
+      { from: "clean", to: "schema", weight: 2 },
+      { from: "schema", to: "policy", weight: 2 },
+      { from: "policy", to: "review" },
+      { from: "policy", to: "quarantine" },
+      { from: "review", to: "enrich" },
+      { from: "clean", to: "enrich" },
+      { from: "enrich", to: "model" },
+      { from: "model", to: "review" },
+      { from: "quarantine", to: "logs" },
+      { from: "review", to: "quality" },
+      { from: "quality", to: "audit" },
+      { from: "enrich", to: "journal", weight: 2 },
+      { from: "quarantine", to: "archive" },
+      { from: "journal", to: "index" },
+      { from: "index", to: "replica" },
+      { from: "replica", to: "archive" },
+      { from: "index", to: "query" },
+      { from: "replica", to: "export", weight: 2 },
+      { from: "archive", to: "replay" },
+      { from: "storage", to: "audit" },
+      { from: "query", to: "cache", weight: 2 },
+      { from: "cache", to: "dashboard" },
+      { from: "export", to: "partner", weight: 2 },
+      { from: "review", to: "dashboard", weight: 2 },
+      { from: "model", to: "query" },
+      { from: "dashboard", to: "alerts" },
+      { from: "alerts", to: "metrics" },
+      { from: "partner", to: "files" },
+      { from: "replay", to: "streams" },
+      { from: "replay", to: "clean" },
+      { from: "metrics", to: "logs" },
+      { from: "logs", to: "traces", weight: 2 },
+      { from: "traces", to: "audit" },
+      { from: "scheduler", to: "worker" },
+      { from: "worker", to: "model" },
+      { from: "worker", to: "logs" },
+      { from: "audit", to: "replay" },
+      { from: "audit", to: "audit" },
+      { from: "telemetry", to: "dashboard" },
+      { from: "operations", to: "delivery" }
     ],
     layout: {
       node: { size: [84, 32], gap: [18, 20], margin: [16, 20] },
@@ -210,59 +210,25 @@
     }
   };
 
-  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
-
-  function readInput(data) {
-    if (!isObject(data) || !isObject(data.nodes) || !Array.isArray(data.edges) ||
-        !Array.isArray(data.hierarchy_edges)) {
-      throw new Error("输入须包含 nodes 对象、edges 和 hierarchy_edges 数组。");
-    }
-    const layout = data.layout === undefined ? {} : data.layout;
-    if (!isObject(layout) || ["node", "edge", "optimization"].some(
-      key => Object.hasOwn(layout, key) && !isObject(layout[key])
-    )) {
-      throw new Error("layout 和其中的 node、edge、optimization 须为对象。");
-    }
+  function readInput({ nodes, edges, hierarchy_edges, layout = {} }) {
     const { size = [90, 34], gap = [16, 18], margin = [16, 22] } = layout.node ?? {};
     const { clearance = 4 } = layout.edge ?? {};
     const { seed = 25, maxEvaluations = 900 } = layout.optimization ?? {};
-    const pair = (values, test) => Array.isArray(values) && values.length === 2 &&
-      values.every(value => Number.isFinite(value) && test(value));
-    if (!pair(size, value => value > 0) || !pair(gap, value => value >= 0) ||
-        !pair(margin, value => value >= 0)) {
-      throw new Error("node.size 须为两个正数，node.gap 和 node.margin 须为两个非负数。");
-    }
-    if (!Number.isSafeInteger(seed) || !Number.isSafeInteger(maxEvaluations) || maxEvaluations < 1) {
-      throw new Error("seed 须为整数，maxEvaluations 须为正整数。");
-    }
-    if (!Number.isFinite(clearance) || clearance < 0) throw new Error("edge.clearance 须为非负数。");
     const byId = new Map();
-    for (const [id, node] of Object.entries(data.nodes)) {
-      if (!isObject(node) || (Object.hasOwn(node, "title") && typeof node.title !== "string") ||
-          (Object.hasOwn(node, "expanded") && typeof node.expanded !== "boolean")) {
-        throw new Error(`节点 ${JSON.stringify(id)} 的 title 须为字符串，expanded 须为布尔值。`);
-      }
+    for (const [id, node] of Object.entries(nodes)) {
       byId.set(id, { id, expanded: node.expanded, parent: null, children: [], edges: [] });
     }
-    function endpoints(edge, field, index) {
-      if (!isObject(edge) || !byId.has(edge.source) || !byId.has(edge.target)) {
-        throw new Error(`${field}[${index}] 的 source 和 target 须为已存在的节点 ID。`);
-      }
-      return [byId.get(edge.source), byId.get(edge.target)];
-    }
-    data.hierarchy_edges.forEach((edge, index) => {
-      const [parent, child] = endpoints(edge, "hierarchy_edges", index);
-      if (child.parent) throw new Error(`节点 ${JSON.stringify(child.id)} 已有父节点。`);
+    const parentIds = new Map(hierarchy_edges.map(({ from, to }) => [to, from]));
+    for (const [to, from] of parentIds) {
+      const parent = byId.get(from);
+      const child = byId.get(to);
       child.parent = parent;
       parent.children.push(child);
-    });
+    }
     const root = { children: [], edges: [] };
     const ordered = [];
     for (const node of byId.values()) {
       if (!node.parent) root.children.push(node);
-      if (node.children.length && node.expanded === undefined) {
-        throw new Error(`容器 ${JSON.stringify(node.id)} 须提供 expanded。`);
-      }
       node.state = !node.children.length ? "atomic" : node.expanded ? "expanded" : "collapsed";
     }
     const pending = root.children.slice().reverse();
@@ -280,12 +246,9 @@
       node.hiddenOwner = parent.hiddenOwner ?? (node.state === "collapsed" ? node : null);
     }
     const links = [];
-    data.edges.forEach((edge, index) => {
-      const [from, to] = endpoints(edge, "edges", index);
-      const weight = Object.hasOwn(edge, "weight") ? edge.weight : 1;
-      if (!Number.isFinite(weight) || weight < 0) {
-        throw new Error(`edges[${index}].weight 须为非负数。`);
-      }
+    edges.forEach(({ from: fromId, to: toId, weight = 1 }, index) => {
+      const from = byId.get(fromId);
+      const to = byId.get(toId);
       const source = from.owner;
       const target = to.owner;
       if (source === target && (source !== from || target !== to)) return;
@@ -608,7 +571,7 @@
       const centerDistance = Math.abs(source.center[0] - target.center[0]) +
         Math.abs(source.center[1] - target.center[1]);
       totalWeightedCenterDistance += centerDistance * weight;
-      return { index, source: source.id, target: target.id, weight, centerDistance };
+      return { index, from: source.id, to: target.id, weight, centerDistance };
     });
     if (!canvasSize.every(Number.isFinite) || !Number.isFinite(totalWeightedCenterDistance)) {
       throw new Error("布局坐标超过可表示范围。");
