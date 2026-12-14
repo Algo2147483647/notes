@@ -11,15 +11,30 @@
   .input { border-right: 1px solid #ddd; }
   .output { border-left: 1px solid #ddd; }
   aside.collapsed { width: 29px; }
-  aside.collapsed .editor { display: none; }
-  button {
+  aside.collapsed .editor, .input.collapsed #input-editor { display: none; }
+  #input-editor { display: grid; height: 100%; grid-template-rows: auto auto minmax(0, 1fr); }
+  .chart-types { display: flex; gap: 2px; padding: 4px 27px 3px 4px; }
+  .chart-types a, .chart-types span {
+    display: grid; place-items: center; width: 24px; height: 24px;
+    flex: none; border-radius: 3px; color: #000;
+  }
+  .chart-types a:hover, .chart-types [aria-current] { background: #eceff3; }
+  .input-tabs { display: flex; border-bottom: 1px solid #ddd; }
+  .input-tabs button {
+    flex: 1; padding: 3px 0; border: 0; border-bottom: 2px solid transparent;
+    background: #fff; color: #555; cursor: pointer; font: 14px/20px "Times New Roman", serif;
+  }
+  .input-tabs button[aria-selected="true"] { border-bottom-color: #333; color: #000; }
+  .input-tabs button:focus-visible, .chart-types a:focus-visible { outline-offset: -2px; }
+  .collapse {
     position: absolute; top: 4px; z-index: 1; width: 24px; height: 24px;
     padding: 0; border: 0; background: #fff; color: #000; cursor: pointer;
     font: 20px/24px "Times New Roman", serif;
   }
-  .input button { right: 2px; }
-  .output button { left: 2px; }
+  .input .collapse { right: 2px; }
+  .output .collapse { left: 2px; }
   .editor { position: absolute; inset: 31px 0 0; overflow: hidden; }
+  .input .editor { position: relative; inset: auto; }
   pre, textarea {
     position: absolute; inset: 0; width: 100%; height: 100%;
     margin: 0; padding: 0 10px 10px; border: 0;
@@ -27,7 +42,7 @@
     font-variant-ligatures: none; letter-spacing: normal; tab-size: 2;
     overflow: auto; white-space: pre;
   }
-  #input-colors { overflow: hidden; pointer-events: none; }
+  .input .editor pre { overflow: hidden; pointer-events: none; }
   textarea { resize: none; color: transparent; caret-color: #000; background: transparent; }
   textarea::selection { color: transparent; background: #b8d6ff80; }
   textarea:focus { outline: none; }
@@ -41,20 +56,66 @@
   .diagram text { fill: #000; font: 15px "Times New Roman", serif; }
   @media (max-width: 680px) {
     aside { width: 27vw; }
+    .input { min-width: 108px; }
+    .input.collapsed { min-width: 0; }
     pre, textarea { padding-right: 5px; padding-left: 5px; }
   }
 </style>
 <div class="workspace">
   <aside class="input">
-    <button type="button" aria-label="折叠 JSON 输入" aria-controls="input-editor" aria-expanded="true">‹</button>
-    <div class="editor" id="input-editor">
-      <pre id="input-colors" aria-hidden="true"></pre>
-      <textarea id="input" aria-label="JSON 输入" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+    <button class="collapse" type="button" aria-label="折叠 JSON 输入" aria-controls="input-editor" aria-expanded="true">‹</button>
+    <div id="input-editor">
+      <nav class="chart-types" aria-label="Chart Type">
+        <span aria-current="page" role="img" aria-label="Nodes-Edges" title="Nodes-Edges">
+          <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" fill="none"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 32H25Q29 32 29 28V16Q29 12 34 12H44M29 29V48Q29 52 34 52H44" />
+            <path d="m40 8 4 4-4 4m0 32 4 4-4 4" />
+            <rect x="4" y="25" width="14" height="14" rx="4" fill="#eaf1fc" />
+            <rect x="44" y="5" width="16" height="14" rx="4" fill="white" />
+            <rect x="44" y="45" width="16" height="14" rx="4" fill="white" />
+          </svg>
+        </span>
+        <a href="./nested-nodes-edges.html" target="_blank" rel="noopener" aria-label="Nested Nodes-Edges" title="Nested Nodes-Edges">
+          <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" fill="none"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="40" height="54" rx="5" fill="#eaf1fc" />
+            <path d="M10 13h12" />
+            <rect x="11" y="22" width="25" height="29" rx="4" fill="white" />
+            <path d="M26 36H51m-4-4 4 4-4 4" />
+            <rect x="17" y="31" width="10" height="10" rx="2" fill="#eaf1fc" />
+            <rect x="51" y="29" width="10" height="14" rx="3" fill="white" />
+          </svg>
+        </a>
+        <a href="./timeline.html" target="_blank" rel="noopener" aria-label="Timeline" title="Timeline">
+          <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true" fill="none"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 6V58m-3-8h6M4 32h6M4 14h6" opacity=".4" />
+            <path d="M24 8V57M24 18C24 28 43 24 43 35v8c0 9-19 6-19 14" />
+            <circle cx="24" cy="11" r="4" fill="white" />
+            <circle cx="24" cy="55" r="4" fill="white" />
+            <rect x="39" y="32" width="8" height="13" rx="4" fill="#eaf1fc" />
+            <path d="M34 11h22M53 37h6M34 55h22" opacity=".5" />
+          </svg>
+        </a>
+      </nav>
+      <div class="input-tabs" role="tablist" aria-label="JSON 输入">
+        <button type="button" id="graph-tab" role="tab" aria-controls="graph-editor" aria-selected="true">Graph</button>
+        <button type="button" id="layout-tab" role="tab" aria-controls="layout-editor" aria-selected="false" tabindex="-1">Layout</button>
+      </div>
+      <div class="editor" id="graph-editor" role="tabpanel" aria-labelledby="graph-tab">
+        <pre aria-hidden="true"></pre>
+        <textarea aria-label="Graph JSON" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+      </div>
+      <div class="editor" id="layout-editor" role="tabpanel" aria-labelledby="layout-tab" hidden>
+        <pre aria-hidden="true"></pre>
+        <textarea aria-label="Layout JSON" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+      </div>
     </div>
   </aside>
   <main aria-label="Nodes-Edges 图"><div id="drawing"></div></main>
   <aside class="output">
-    <button type="button" aria-label="折叠 JSON 输出" aria-controls="output-editor" aria-expanded="true">›</button>
+    <button class="collapse" type="button" aria-label="折叠 JSON 输出" aria-controls="output-editor" aria-expanded="true">›</button>
     <div class="editor" id="output-editor">
       <pre id="output" aria-label="JSON 输出" tabindex="0"></pre>
     </div>
@@ -63,7 +124,7 @@
 <script>
   "use strict";
 
-  const sample = {
+  const sampleGraph = {
     nodes: {
       catalog: { title: "Catalog" },
       events: { title: "Events" },
@@ -105,14 +166,15 @@
       { from: "validate", to: "report" },
       { from: "index", to: "monitor" },
       { from: "audit", to: "reconcile" }
-    ],
-    layout: {
-      type: "layered",
-      direction: "LR",
-      node: { size: [110, 40], gap: [60, 22] },
-      edge: { routing: "orthogonal", anchor: "shared", gapY: 8, channelInsetX: 10 },
-      optimization: { maxIterations: 10 }
-    }
+    ]
+  };
+
+  const sampleLayout = {
+    type: "layered",
+    direction: "LR",
+    node: { size: [110, 40], gap: [60, 22] },
+    edge: { routing: "orthogonal", anchor: "shared", gapY: 8, channelInsetX: 10 },
+    optimization: { maxIterations: 10 }
   };
 
   function readLayout(layout = {}) {
@@ -392,8 +454,6 @@
     };
   }
 
-  const input = document.getElementById("input");
-  const inputColors = document.getElementById("input-colors");
   const output = document.getElementById("output");
   const drawing = document.getElementById("drawing");
   const svgNS = "http://www.w3.org/2000/svg";
@@ -490,16 +550,48 @@
     drawing.replaceChildren(svg);
   }
 
-  function syncInputScroll() {
-    inputColors.scrollTop = input.scrollTop;
-    inputColors.scrollLeft = input.scrollLeft;
+  const editors = Array.from(document.querySelectorAll('[role="tab"]'), tab => {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    return { tab, panel, input: panel.querySelector("textarea"), colors: panel.querySelector("pre") };
+  });
+  const [graphEditor, layoutEditor] = editors;
+
+  function syncInputScroll({ input, colors }) {
+    colors.scrollTop = input.scrollTop;
+    colors.scrollLeft = input.scrollLeft;
+  }
+
+  function activateTab(selected) {
+    for (const editor of editors) {
+      const active = editor === selected;
+      editor.tab.setAttribute("aria-selected", String(active));
+      editor.tab.tabIndex = active ? 0 : -1;
+      editor.panel.hidden = !active;
+    }
+    syncInputScroll(selected);
+  }
+
+  function readJsonObject(editor) {
+    const label = editor.tab.textContent;
+    let data;
+    try {
+      data = JSON.parse(editor.input.value);
+    } catch (error) {
+      throw new Error(label + " JSON: " + error.message);
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error(label + " JSON must be an object.");
+    }
+    return data;
   }
 
   function update() {
-    highlight(inputColors, input.value);
-    syncInputScroll();
     try {
-      const data = JSON.parse(input.value);
+      const graph = readJsonObject(graphEditor);
+      if (Object.hasOwn(graph, "layout")) {
+        throw new Error('Move the contents of "layout" to the Layout tab.');
+      }
+      const data = { ...graph, layout: readJsonObject(layoutEditor) };
       const result = solve(data);
       draw(result, data);
       highlight(output, JSON.stringify(result, null, 2));
@@ -510,7 +602,7 @@
   }
 
   for (const sidebar of document.querySelectorAll("aside")) {
-    const button = sidebar.querySelector("button");
+    const button = sidebar.querySelector(".collapse");
     const isInput = sidebar.classList.contains("input");
     const label = isInput ? "JSON 输入" : "JSON 输出";
     button.addEventListener("click", () => {
@@ -518,11 +610,46 @@
       button.textContent = collapsed === isInput ? "›" : "‹";
       button.setAttribute("aria-expanded", String(!collapsed));
       button.setAttribute("aria-label", (collapsed ? "展开 " : "折叠 ") + label);
-      syncInputScroll();
+      if (isInput && !collapsed) {
+        syncInputScroll(editors.find(editor => !editor.panel.hidden));
+      }
     });
   }
-  input.addEventListener("input", update);
-  input.addEventListener("scroll", syncInputScroll);
-  input.value = JSON.stringify(sample, null, 2);
+  for (const [index, editor] of editors.entries()) {
+    const { tab, input, colors } = editor;
+    tab.addEventListener("click", () => activateTab(editor));
+    tab.addEventListener("keydown", event => {
+      let next;
+      switch (event.key) {
+        case "ArrowLeft":
+          next = (index + editors.length - 1) % editors.length;
+          break;
+        case "ArrowRight":
+          next = (index + 1) % editors.length;
+          break;
+        case "Home":
+          next = 0;
+          break;
+        case "End":
+          next = editors.length - 1;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      activateTab(editors[next]);
+      editors[next].tab.focus();
+    });
+    input.addEventListener("input", () => {
+      highlight(colors, input.value);
+      syncInputScroll(editor);
+      update();
+    });
+    input.addEventListener("scroll", () => syncInputScroll(editor));
+  }
+  for (const [editor, sample] of [[graphEditor, sampleGraph], [layoutEditor, sampleLayout]]) {
+    editor.input.value = JSON.stringify(sample, null, 2);
+    highlight(editor.colors, editor.input.value);
+  }
   update();
 </script>
