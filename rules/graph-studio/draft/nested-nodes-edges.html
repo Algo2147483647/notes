@@ -282,7 +282,7 @@
     const { seed = 25, maxEvaluations = 900 } = layout.optimization ?? {};
     const byId = new Map();
     for (const [id, node] of Object.entries(nodes)) {
-      byId.set(id, { id, expanded: node.expanded, parent: null, children: [], edges: [] });
+      byId.set(id, { id, expanded: node.expanded ?? true, parent: null, children: [], edges: [] });
     }
     const parentIds = new Map(hierarchy_edges.map(({ from, to }) => [to, from]));
     for (const [to, from] of parentIds) {
