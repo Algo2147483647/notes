@@ -240,7 +240,7 @@
     }
     const { size, gap, margin } = { ...sampleLayout.node, ...layout.node };
     const { clearance } = { ...sampleLayout.edge, ...layout.edge };
-    const { maxStates } = { ...sampleLayout.optimization, ...layout.optimization };
+    const { maxStates, maxPackingStates = maxStates } = { ...sampleLayout.optimization, ...layout.optimization };
     for (const [key, pair] of Object.entries({ size, gap, margin })) {
       if (!Array.isArray(pair) || pair.length !== 2 ||
           pair.some(x => !Number.isFinite(x) || (key === "size" ? x <= 0 : x < 0))) {
@@ -249,6 +249,9 @@
     }
     if (!Number.isFinite(clearance) || clearance < 0) throw new Error("edge.clearance 应为非负数。");
     if (!Number.isSafeInteger(maxStates) || maxStates < 0) throw new Error("optimization.maxStates 应为非负整数。");
+    if (!Number.isSafeInteger(maxPackingStates) || maxPackingStates < 0) {
+      throw new Error("optimization.maxPackingStates 应为非负整数。");
+    }
 
     const root = { id: null, children: [], links: [] };
     const byId = new Map();
@@ -311,7 +314,7 @@
       if (source !== target) scope.links.push(link);
       links.push(link);
     });
-    return { root, visible, links, size, gap, margin, clearance, maxStates };
+    return { root, visible, links, size, gap, margin, clearance, maxStates, maxPackingStates };
   }
 
   function boundsOf(sizes, points) {
@@ -354,15 +357,24 @@
     return axes.every(k => Math.abs(p[k] - q[k]) + geometryEps < spacing(sizes, gap, i, j, k));
   }
 
-  function worstOverlap(sizes, gap, points) {
+  function worstOverlap(sizes, gap, points, blocks = null) {
     let pair = null, worst = 0;
-    for (let i = 0; i < points.length; i++) {
-      for (let j = 0; j < i; j++) {
-        const dx = spacing(sizes, gap, i, j, 0), dy = spacing(sizes, gap, i, j, 1);
-        const x = Math.abs(points[i][0] - points[j][0]), y = Math.abs(points[i][1] - points[j][1]);
-        if (x + geometryEps >= dx || y + geometryEps >= dy) continue;
-        const overlap = Math.min(1 - x / dx, 1 - y / dy);
-        if (overlap > worst) { worst = overlap; pair = [j, i]; }
+    function check(i, j) {
+      const dx = spacing(sizes, gap, i, j, 0), dy = spacing(sizes, gap, i, j, 1);
+      const x = Math.abs(points[i][0] - points[j][0]), y = Math.abs(points[i][1] - points[j][1]);
+      if (x + geometryEps >= dx || y + geometryEps >= dy) return;
+      const overlap = Math.min(1 - x / dx, 1 - y / dy);
+      if (overlap > worst) { worst = overlap; pair = [i, j]; }
+    }
+    if (blocks) {
+      for (let b = 1; b < blocks.length; b++) {
+        for (let a = 0; a < b; a++) {
+          for (const i of blocks[a]) for (const j of blocks[b]) check(i, j);
+        }
+      }
+    } else {
+      for (let j = 1; j < points.length; j++) {
+        for (let i = 0; i < j; i++) check(i, j);
       }
     }
     return pair;
@@ -766,17 +778,8 @@
         }
       }
     }
-    // Resolve near ties more accurately before passing offsets to the parent.
+    // Refine the continuous coordinates before passing offsets to the parent.
     refine(1e-8);
-    // In flat minima, subpixel solver noise can cause spurious bends between
-    // otherwise aligned ports. Keep a snap only if the full layout verifies.
-    const snapped = best.points.map(p => p.map(x => {
-      const half = Math.round(x * 2) / 2;
-      return Math.abs(x - half) < 0.01 ? half : x;
-    }));
-    const aligned = score(sizes, links, snapped);
-    if (aligned.length <= best.length + geometryEps && aligned.bounds.area <= best.bounds.area + geometryEps &&
-        !worstOverlap(sizes, gap, snapped)) best = aligned;
     return best;
   }
 
@@ -820,14 +823,25 @@
       (j < i || x < l || y < b || r < u || t < v)));
   }
 
-  function pack(groups, gap) {
-    if (groups.length === 1) return groups[0].points;
+  function initialPacking(groups, gap) {
     const items = groups.map(({ bounds: { size } }, i) => ({ i, w: size[0] + gap[0], h: size[1] + gap[1] }));
     const maxWidth = items.reduce((s, a) => s + a.w, 0);
     const maxHeight = items.reduce((s, a) => s + a.h, 0);
     const minWidth = items.reduce((w, a) => Math.max(w, a.w), 0);
     const square = Math.sqrt(items.reduce((s, a) => s + a.w * a.h, 0));
+    // A single row and a single column are feasible even if a trial bin fails.
     let best;
+    for (const k of axes) {
+      const offsets = [];
+      let span = 0, cross = 0;
+      for (const { i, w, h } of items) {
+        offsets[i] = k === 0 ? [span, 0] : [0, span];
+        span += k === 0 ? w : h;
+        cross = Math.max(cross, k === 0 ? h : w);
+      }
+      const area = (span - gap[k]) * (cross - gap[1 - k]);
+      if (!best || area < best.area) best = { area, offsets, order: items, width: k === 0 ? span : cross };
+    }
     function test(width, order) {
       let free = [[0, 0, width, maxHeight]];
       const offsets = [];
@@ -851,7 +865,7 @@
         free = splitFree(free, x, y, x + w, y + h);
       }
       const area = (right - gap[0]) * (top - gap[1]);
-      if (!best || area < best.area - geometryEps) best = { area, offsets, order, width };
+      if (area < best.area - geometryEps) best = { area, offsets, order, width };
     }
     const steps = 12, stride = (maxWidth - minWidth) / steps;
     const widths = new Set([minWidth, maxWidth, Math.max(minWidth, Math.min(maxWidth, square))]);
@@ -877,6 +891,162 @@
       });
     });
     return points;
+  }
+
+  // Each edge [a, b, axis, d] requires T[b] >= T[a] + d on one axis.
+  // A zero-weight source reaches every component. Negative edge weights
+  // are legal, so only a positive cycle makes the constraints infeasible.
+  function packingOrigins(count, constraints) {
+    const origins = Array.from({ length: count }, () => [0, 0]);
+    for (let pass = 0; pass < count; pass++) {
+      let changed = false;
+      for (const [a, b, k, d] of constraints) {
+        const next = origins[a][k] + d;
+        if (!Number.isFinite(next)) return { unresolved: true };
+        if (next <= origins[b][k] + geometryEps / 4) continue;
+        if (pass === count - 1) return { infeasible: true };
+        origins[b][k] = next;
+        changed = true;
+      }
+      if (!changed) break;
+    }
+    return { origins };
+  }
+
+  // Branch on colliding child rectangles, never on whole component envelopes.
+  // A block is a list of direct child indices with fixed relative positions.
+  function searchPacking(blocks, sizes, gap, best, report, limit, beamWidth) {
+    const local = [], owner = [];
+    const spans = blocks.map((ids, b) => {
+      const box = boundsOf(ids.map(i => sizes[i]), ids.map(i => best.points[i]));
+      for (const i of ids) {
+        owner[i] = b;
+        local[i] = axes.map(k => best.points[i][k] - box.min[k]);
+      }
+      return box.size;
+    });
+
+    const queue = new MinHeap((a, b) => a.lower - b.lower ||
+      b.constraints.length - a.constraints.length || a.order - b.order);
+    const perDepth = [];
+    let order = 0, skipped = Infinity;
+    function enqueue(constraints, inherited) {
+      const { origins, infeasible, unresolved } = packingOrigins(blocks.length, constraints);
+      if (infeasible) return;
+      if (unresolved) {
+        skipped = Math.min(skipped, inherited);
+        return;
+      }
+      // The two axes have independent, simultaneously attainable minima.
+      const extent = axes.map(k => spans.reduce((max, size, b) =>
+        Math.max(max, origins[b][k] + size[k]), 0));
+      const lower = Math.max(inherited, extent[0] * extent[1]);
+      if (lower < best.area - geometryEps) queue.push({ constraints, origins, lower, order: order++ });
+    }
+
+    enqueue([], report.lowerBound);
+    while (queue.peek() && queue.peek().lower < best.area - geometryEps && report.states < limit) {
+      const { constraints, origins, lower } = queue.pop();
+      const depth = constraints.length;
+      if (perDepth[depth] >= beamWidth) {
+        report.beamPruned++;
+        skipped = Math.min(skipped, lower);
+        continue;
+      }
+      perDepth[depth] = (perDepth[depth] ?? 0) + 1;
+      report.states++;
+      const points = local.map((p, i) => axes.map(k => origins[owner[i]][k] + p[k]));
+      const pair = worstOverlap(sizes, gap, points, blocks);
+      if (!pair) {
+        const { area } = boundsOf(sizes, points);
+        if (area < best.area - geometryEps) {
+          best.points = points;
+          best.area = area;
+        }
+        continue;
+      }
+      const [i, j] = pair;
+      for (const k of axes) {
+        const distance = spacing(sizes, gap, i, j, k);
+        for (const [u, v] of [[i, j], [j, i]]) {
+          const d = distance + local[u][k] - local[v][k];
+          enqueue([...constraints, [owner[u], owner[v], k, d]], lower);
+        }
+      }
+    }
+    return Math.min(best.area, skipped, queue.peek()?.lower ?? Infinity);
+  }
+
+  function packingLowerBound(groups, sizes) {
+    // At the root of the search all component origins can coincide.
+    const [width, height] = axes.map(k => groups.reduce((max, g) => Math.max(max, g.bounds.size[k]), 0));
+    const nodeArea = sizes.reduce((area, [w, h]) => area + w * h, 0);
+    return Math.max(width * height, nodeArea);
+  }
+
+  function compactBoundary(groups, sizes, gap, best, report, budget) {
+    // To shrink a side we must release every component touching it.
+    // Prefer sides occupied by small groups, then try the other sides.
+    while (report.states < budget && best.area > report.lowerBound + geometryEps) {
+      const before = best.area;
+      const { min, max } = boundsOf(sizes, best.points);
+      const sides = [0, 1, 2, 3].map(side => {
+        const k = Math.floor(side / 2);
+        const touching = groups.filter(g => g.ids.some(i => {
+          const p = best.points[i][k], radius = sizes[i][k] / 2;
+          return side % 2 ? p + radius >= max[k] - geometryEps : p - radius <= min[k] + geometryEps;
+        }));
+        const area = touching.reduce((sum, g) => sum + g.bounds.area, 0);
+        return { touching, area };
+      });
+      sides.sort((a, b) => a.area - b.area);
+      for (const { touching } of sides) {
+        if (report.states >= budget) break;
+        const moving = new Set(touching);
+        const fixed = groups.filter(g => !moving.has(g)).flatMap(g => g.ids);
+        touching.sort((a, b) => a.bounds.area - b.bounds.area);
+        // Keep the largest part of a long row together to bound the local
+        // problem. Its empty spaces are still available to the small blocks.
+        const blocks = touching.slice(0, 2).map(g => g.ids);
+        if (touching.length > 2) blocks.push(touching.slice(2).flatMap(g => g.ids));
+        if (fixed.length) blocks.push(fixed);
+        searchPacking(blocks, sizes, gap, best, report, Math.min(budget, report.states + 160), Infinity);
+        if (best.area < before) break; // Recompute sides after every accepted move.
+      }
+      if (best.area === before) break;
+    }
+  }
+
+  function packComponents(groups, sizes, { gap, maxPackingStates }, scope, stats) {
+    if (groups.length === 1) return groups[0].points;
+    const points = initialPacking(groups, gap);
+    const best = { points, area: boundsOf(sizes, points).area };
+    const report = {
+      scope: scope.id, components: groups.length, initialArea: best.area,
+      lowerBound: packingLowerBound(groups, sizes),
+      mode: "bound", states: 0, beamPruned: 0
+    };
+    if (best.area > report.lowerBound + geometryEps) {
+      if (groups.length <= 12 && sizes.length <= 100) {
+        const blocks = groups.map(g => g.ids);
+        const beamWidth = groups.length <= 5 ? Infinity : 24;
+        report.mode = beamWidth === Infinity ? "exact" : "beam";
+        report.lowerBound = searchPacking(blocks, sizes, gap, best, report, maxPackingStates, beamWidth);
+      } else {
+        report.mode = "local";
+        compactBoundary(groups, sizes, gap, best, report, maxPackingStates);
+      }
+    }
+    report.area = best.area;
+    report.complete = best.area <= report.lowerBound + geometryEps;
+    report.budgetExhausted = !report.complete && report.states >= maxPackingStates;
+    stats.packing.push(report);
+    stats.search.states += report.states;
+    stats.search.beamPruned += report.beamPruned;
+    if (report.mode === "local") stats.search.localSearches++;
+    if (!report.complete) stats.search.complete = false;
+    if (report.budgetExhausted) stats.search.budgetExhausted = true;
+    return best.points;
   }
 
   // Only offsets below the immediate child are fixed at this stage.
@@ -907,7 +1077,7 @@
       ids: group.ids,
       ...optimize(group.ids.map(i => sizes[i]), group.links, config, stats.search)
     }));
-    const packed = pack(layouts, config.gap);
+    const packed = packComponents(layouts, sizes, config, scope, stats);
     const result = containerLinks.length
       ? optimize(sizes, links.concat(containerLinks), config, stats.search, packed)
       : score(sizes, links, packed);
@@ -916,16 +1086,8 @@
       throw new Error("节点间距或坐标校验失败。");
     }
     stats.totalCenterDistance += length;
-    // A reflection is cost-neutral only when the fixed endpoint offsets
-    // cancel on that axis. Break this symmetry in input order (left, top first).
-    const direction = axes.map(k => {
-      if (links.some(e => e.offset[k] !== 0) || containerLinks.some(e => e.offset[k] !== 0)) return 1;
-      const next = points.find(p => Math.abs(p[k] - points[0][k]) > geometryEps);
-      if (!next) return 1;
-      return (k === 0 ? 1 : -1) * Math.sign(next[k] - points[0][k]);
-    });
     children.forEach((child, i) => {
-      child.local = axes.map(k => direction[k] * (points[i][k] - bounds.center[k]));
+      child.local = axes.map(k => points[i][k] - bounds.center[k]);
     });
     return scope === config.root ? bounds.size : axes.map(k => bounds.size[k] + 2 * config.margin[k]);
   }
@@ -935,7 +1097,7 @@
     const { root, visible, links } = config;
     const stats = {
       canvasSize: [], totalCenterDistance: 0, totalRouteLength: 0, totalBendCount: 0,
-      unroutableEdgeCount: 0, componentCount: 0,
+      unroutableEdgeCount: 0, componentCount: 0, packing: [],
       search: { states: 0, complete: true, budgetExhausted: false, jointScopes: 0, beamPruned: 0, localSearches: 0 }
     };
     for (let i = visible.length - 1; i >= 0; i--) {
@@ -1492,8 +1654,13 @@
       activateTab(editors[next]);
       editors[next].tab.focus();
     });
+    // A multiline paste can emit many input events with the same final JSON.
+    let previous;
     input.addEventListener("input", () => {
-      highlight(colors, input.value);
+      const source = input.value;
+      if (source === previous) return;
+      previous = source;
+      highlight(colors, source);
       syncInputScroll(editor);
       update();
     });
