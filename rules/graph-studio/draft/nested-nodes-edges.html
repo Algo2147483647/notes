@@ -271,15 +271,15 @@
   };
 
   const sampleLayout = {
-    node: { size: [84, 32], gap: [18, 20], margin: [16, 20] },
+    node: { size: [100, 50], gap: [16, 16], margin: [24, 24] },
     edge: { clearance: 4 },
     optimization: { seed: 37, maxEvaluations: 900 }
   };
 
   function readInput({ nodes, edges, hierarchy_edges, layout = {} }) {
-    const { size = [90, 34], gap = [16, 18], margin = [16, 22] } = layout.node ?? {};
-    const { clearance = 4 } = layout.edge ?? {};
-    const { seed = 25, maxEvaluations = 900 } = layout.optimization ?? {};
+    const { size = sampleLayout.node.size, gap = sampleLayout.node.gap, margin = sampleLayout.node.margin } = layout.node ?? {};
+    const { clearance = sampleLayout.edge.clearance } = layout.edge ?? {};
+    const { seed = sampleLayout.optimization.seed, maxEvaluations = sampleLayout.optimization.maxEvaluations } = layout.optimization ?? {};
     const byId = new Map();
     for (const [id, node] of Object.entries(nodes)) {
       byId.set(id, { id, expanded: node.expanded ?? true, parent: null, children: [], edges: [] });
