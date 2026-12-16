@@ -58,6 +58,9 @@
   #drawing { display: grid; place-items: center; min-width: 100%; min-height: 100%; width: max-content; }
   svg.diagram { display: block; overflow: visible; }
   .diagram text { fill: #000; font: 15px "Times New Roman", serif; }
+  .diagram [role="button"] { cursor: pointer; }
+  .diagram [role="button"]:hover .toggle { fill: #eceff3; }
+  .diagram .routes { pointer-events: none; }
   @media (max-width: 680px) {
     aside { width: 27vw; }
     .input { min-width: 108px; }
@@ -128,537 +131,846 @@
 <script>
   "use strict";
 
+  class MinHeap {
+    constructor(compare) {
+      this.items = [];
+      this.compare = compare;
+    }
+    peek() { return this.items[0]; }
+    push(value) {
+      const items = this.items;
+      let index = items.length;
+      items.push(value);
+      while (index > 0) {
+        const parent = Math.floor((index - 1) / 2);
+        if (this.compare(items[parent], value) <= 0) break;
+        items[index] = items[parent];
+        index = parent;
+      }
+      items[index] = value;
+    }
+    pop() {
+      const items = this.items;
+      const first = items[0];
+      const last = items.pop();
+      if (!items.length) return first;
+      let index = 0;
+      while (index * 2 + 1 < items.length) {
+        let child = index * 2 + 1;
+        if (child + 1 < items.length && this.compare(items[child + 1], items[child]) < 0) child++;
+        if (this.compare(last, items[child]) <= 0) break;
+        items[index] = items[child];
+        index = child;
+      }
+      items[index] = last;
+      return first;
+    }
+  }
+
   const sampleGraph = {
     nodes: {
-      ingest: { title: "Ingest", expanded: true },
-      sources: { title: "Sources", expanded: true },
-      live: { title: "Live", expanded: true },
-      streams: { title: "Stream bus" },
-      sensors: { title: "Sensors" },
-      batch: { title: "Batch", expanded: false },
-      files: { title: "File drop" },
-      bulk: { title: "Bulk import" },
-      gateway: { title: "Gateway" },
-      throttle: { title: "Throttle" },
-      process: { title: "Processing", expanded: true },
-      clean: { title: "Clean" },
-      quality: { title: "Quality", expanded: true },
-      rules: { title: "Rules", expanded: true },
-      schema: { title: "Schema" },
-      policy: { title: "Policy" },
-      review: { title: "Review" },
-      quarantine: { title: "Quarantine" },
-      enrich: { title: "Enrich" },
-      model: { title: "Model" },
-      storage: { title: "Storage", expanded: false },
-      primary: { title: "Primary", expanded: true },
-      journal: { title: "Journal" },
-      index: { title: "Index" },
-      replica: { title: "Replica" },
-      archive: { title: "Archive" },
-      delivery: { title: "Delivery", expanded: true },
-      api: { title: "API", expanded: true },
-      query: { title: "Query" },
-      export: { title: "Export" },
-      cache: { title: "Cache" },
-      dashboard: { title: "Dashboard" },
-      alerts: { title: "Alerts" },
-      operations: { title: "Operations", expanded: true },
-      telemetry: { title: "Telemetry", expanded: true },
-      metrics: { title: "Metrics" },
-      logs: { title: "Logs" },
-      traces: { title: "Traces" },
-      runtime: { title: "Runtime", expanded: false },
-      scheduler: { title: "Scheduler" },
-      worker: { title: "Worker" },
-      audit: { title: "Audit" },
-      partner: { title: "Partner" },
-      replay: { title: "Replay" }
+      shop: { title: "Storefront", expanded: true },
+      web: { title: "Web" },
+      mobile: { title: "Mobile" },
+      api: { title: "Gateway" },
+      orders: { title: "Orders", expanded: true },
+      cart: { title: "Cart" },
+      checkout: { title: "Checkout" },
+      payments: { title: "Payments", expanded: true },
+      verify: { title: "Verify" },
+      charge: { title: "Charge" },
+      inventory: { title: "Inventory", expanded: false },
+      stock: { title: "Stock" },
+      reserve: { title: "Reserve" },
+      shipping: { title: "Shipping", expanded: true },
+      pack: { title: "Pack" },
+      dispatch: { title: "Dispatch" },
+      receipt: { title: "Receipt" }
     },
     hierarchy_edges: [
-      { from: "ingest", to: "sources" },
-      { from: "sources", to: "live" },
-      { from: "live", to: "streams" },
-      { from: "live", to: "sensors" },
-      { from: "sources", to: "batch" },
-      { from: "batch", to: "files" },
-      { from: "batch", to: "bulk" },
-      { from: "ingest", to: "gateway" },
-      { from: "ingest", to: "throttle" },
-      { from: "process", to: "clean" },
-      { from: "process", to: "quality" },
-      { from: "quality", to: "rules" },
-      { from: "rules", to: "schema" },
-      { from: "rules", to: "policy" },
-      { from: "quality", to: "review" },
-      { from: "quality", to: "quarantine" },
-      { from: "process", to: "enrich" },
-      { from: "process", to: "model" },
-      { from: "storage", to: "primary" },
-      { from: "primary", to: "journal" },
-      { from: "primary", to: "index" },
-      { from: "storage", to: "replica" },
-      { from: "storage", to: "archive" },
-      { from: "delivery", to: "api" },
-      { from: "api", to: "query" },
-      { from: "api", to: "export" },
-      { from: "api", to: "cache" },
-      { from: "delivery", to: "dashboard" },
-      { from: "delivery", to: "alerts" },
-      { from: "operations", to: "telemetry" },
-      { from: "telemetry", to: "metrics" },
-      { from: "telemetry", to: "logs" },
-      { from: "telemetry", to: "traces" },
-      { from: "operations", to: "runtime" },
-      { from: "runtime", to: "scheduler" },
-      { from: "runtime", to: "worker" },
-      { from: "operations", to: "audit" }
+      { from: "shop", to: "web" },
+      { from: "shop", to: "mobile" },
+      { from: "shop", to: "api" },
+      { from: "orders", to: "cart" },
+      { from: "orders", to: "checkout" },
+      { from: "orders", to: "payments" },
+      { from: "payments", to: "verify" },
+      { from: "payments", to: "charge" },
+      { from: "inventory", to: "stock" },
+      { from: "inventory", to: "reserve" },
+      { from: "shipping", to: "pack" },
+      { from: "shipping", to: "dispatch" }
     ],
     edges: [
-      { from: "sensors", to: "streams", weight: 3 },
-      { from: "streams", to: "gateway" },
-      { from: "files", to: "bulk" },
-      { from: "bulk", to: "gateway", weight: 2 },
-      { from: "gateway", to: "throttle" },
-      { from: "throttle", to: "sources" },
-      { from: "gateway", to: "clean" },
-      { from: "throttle", to: "scheduler" },
-      { from: "streams", to: "schema", weight: 2 },
-      { from: "files", to: "policy" },
-      { from: "sources", to: "audit" },
-      { from: "ingest", to: "gateway" },
-      { from: "clean", to: "schema", weight: 2 },
-      { from: "schema", to: "policy", weight: 2 },
-      { from: "policy", to: "review" },
-      { from: "policy", to: "quarantine" },
-      { from: "review", to: "enrich" },
-      { from: "clean", to: "enrich" },
-      { from: "enrich", to: "model" },
-      { from: "model", to: "review" },
-      { from: "quarantine", to: "logs" },
-      { from: "review", to: "quality" },
-      { from: "quality", to: "audit" },
-      { from: "enrich", to: "journal", weight: 2 },
-      { from: "quarantine", to: "archive" },
-      { from: "journal", to: "index" },
-      { from: "index", to: "replica" },
-      { from: "replica", to: "archive" },
-      { from: "index", to: "query" },
-      { from: "replica", to: "export", weight: 2 },
-      { from: "archive", to: "replay" },
-      { from: "storage", to: "audit" },
-      { from: "query", to: "cache", weight: 2 },
-      { from: "cache", to: "dashboard" },
-      { from: "export", to: "partner", weight: 2 },
-      { from: "review", to: "dashboard", weight: 2 },
-      { from: "model", to: "query" },
-      { from: "dashboard", to: "alerts" },
-      { from: "alerts", to: "metrics" },
-      { from: "partner", to: "files" },
-      { from: "replay", to: "streams" },
-      { from: "replay", to: "clean" },
-      { from: "metrics", to: "logs" },
-      { from: "logs", to: "traces", weight: 2 },
-      { from: "traces", to: "audit" },
-      { from: "scheduler", to: "worker" },
-      { from: "worker", to: "model" },
-      { from: "worker", to: "logs" },
-      { from: "audit", to: "replay" },
-      { from: "audit", to: "audit" },
-      { from: "telemetry", to: "dashboard" },
-      { from: "operations", to: "delivery" }
+      { from: "web", to: "api" },
+      { from: "mobile", to: "api" },
+      { from: "api", to: "cart" },
+      { from: "shop", to: "orders" },
+      { from: "cart", to: "checkout" },
+      { from: "checkout", to: "verify" },
+      { from: "verify", to: "charge" },
+      { from: "stock", to: "reserve" },
+      { from: "checkout", to: "reserve" },
+      { from: "reserve", to: "shipping" },
+      { from: "pack", to: "dispatch" },
+      { from: "charge", to: "receipt" },
+      { from: "dispatch", to: "receipt" }
     ]
   };
 
   const sampleLayout = {
     node: { size: [100, 50], gap: [16, 16], margin: [24, 24] },
     edge: { clearance: 4 },
-    optimization: { seed: 37, maxEvaluations: 900 }
+    optimization: { maxStates: 800 }
   };
 
-  function readInput({ nodes, edges, hierarchy_edges, layout = {} }) {
-    const { size = sampleLayout.node.size, gap = sampleLayout.node.gap, margin = sampleLayout.node.margin } = layout.node ?? {};
-    const { clearance = sampleLayout.edge.clearance } = layout.edge ?? {};
-    const { seed = sampleLayout.optimization.seed, maxEvaluations = sampleLayout.optimization.maxEvaluations } = layout.optimization ?? {};
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const axes = [0, 1];
+  const geometryEps = 1e-7;
+  const lengthEps = 1e-5;
+  // Merge roundoff-sized differences before constructing the visibility grid.
+  const clean = value => Number(value.toFixed(9));
+
+  function readInput({ nodes, edges = [], hierarchy_edges = [], layout = {} }) {
+    if (!isObject(nodes) || !Array.isArray(edges) || !Array.isArray(hierarchy_edges)) {
+      throw new Error("nodes 应为对象，edges 和 hierarchy_edges 应为数组。");
+    }
+    for (const key of ["node", "edge", "optimization"]) {
+      if (layout[key] !== undefined && !isObject(layout[key])) throw new Error(key + " 应为对象。");
+    }
+    const { size, gap, margin } = { ...sampleLayout.node, ...layout.node };
+    const { clearance } = { ...sampleLayout.edge, ...layout.edge };
+    const { maxStates } = { ...sampleLayout.optimization, ...layout.optimization };
+    for (const [key, pair] of Object.entries({ size, gap, margin })) {
+      if (!Array.isArray(pair) || pair.length !== 2 ||
+          pair.some(x => !Number.isFinite(x) || (key === "size" ? x <= 0 : x < 0))) {
+        throw new Error("node." + key + " 需要两个" + (key === "size" ? "正数。" : "非负数。"));
+      }
+    }
+    if (!Number.isFinite(clearance) || clearance < 0) throw new Error("edge.clearance 应为非负数。");
+    if (!Number.isSafeInteger(maxStates) || maxStates < 0) throw new Error("optimization.maxStates 应为非负整数。");
+
+    const root = { id: null, children: [], links: [] };
     const byId = new Map();
     for (const [id, node] of Object.entries(nodes)) {
-      byId.set(id, { id, expanded: node.expanded ?? true, parent: null, children: [], edges: [] });
+      if (!isObject(node) || (node.expanded !== undefined && typeof node.expanded !== "boolean")) {
+        throw new Error("节点 " + id + " 应为对象，expanded 应为布尔值。");
+      }
+      byId.set(id, { id, expanded: node.expanded ?? true, children: [], links: [], size });
     }
-    const parentIds = new Map(hierarchy_edges.map(({ from, to }) => [to, from]));
-    for (const [to, from] of parentIds) {
-      const parent = byId.get(from);
-      const child = byId.get(to);
+    function endpoints(edge, field) {
+      if (!isObject(edge) || !byId.has(edge.from) || !byId.has(edge.to)) {
+        throw new Error(field + " 的 from 和 to 必须引用已有节点。");
+      }
+      return [byId.get(edge.from), byId.get(edge.to)];
+    }
+    hierarchy_edges.forEach((edge, i) => {
+      const [parent, child] = endpoints(edge, "hierarchy_edges[" + i + "]");
+      if (child.parent) throw new Error("节点 " + child.id + " 只能有一条父级关系。");
       child.parent = parent;
       parent.children.push(child);
-    }
-    const root = { children: [], edges: [] };
-    const ordered = [];
+    });
     for (const node of byId.values()) {
-      if (!node.parent) root.children.push(node);
-      node.state = !node.children.length ? "atomic" : node.expanded ? "expanded" : "collapsed";
+      if (!node.parent) {
+        node.parent = root;
+        root.children.push(node);
+      }
     }
+    // Visit even hidden descendants, so a malformed forest cannot hide behind a collapse.
+    const visible = [];
     const pending = root.children.slice().reverse();
+    let visited = 0;
     while (pending.length) {
       const node = pending.pop();
-      ordered.push(node);
-      for (let index = node.children.length - 1; index >= 0; index--) pending.push(node.children[index]);
+      visited++;
+      node.owner = node.parent.hiddenOwner ?? node;
+      node.state = !node.children.length ? "atomic" : node.expanded ? "expanded" : "collapsed";
+      node.hiddenOwner = node.owner !== node || node.state === "collapsed" ? node.owner : null;
+      if (node.owner === node) visible.push(node);
+      for (let i = node.children.length - 1; i >= 0; i--) pending.push(node.children[i]);
     }
-    if (ordered.length !== byId.size) throw new Error("hierarchy_edges 包含环。");
-    for (const node of ordered) {
-      const parent = node.parent ?? root;
-      // Descendants inherit the first collapsed ancestor's visible endpoint.
-      node.owner = parent.hiddenOwner ?? node;
-      node.visible = node.owner === node;
-      node.hiddenOwner = parent.hiddenOwner ?? (node.state === "collapsed" ? node : null);
+    if (visited !== byId.size) throw new Error("hierarchy_edges 包含环。");
+
+    function pathTo(node) {
+      const path = [];
+      for (let p = node; p !== root; p = p.parent) path.push(p);
+      return path.reverse();
     }
     const links = [];
-    edges.forEach(({ from: fromId, to: toId, weight = 1 }, index) => {
-      const from = byId.get(fromId);
-      const to = byId.get(toId);
-      const source = from.owner;
-      const target = to.owner;
+    edges.forEach((edge, index) => {
+      const [from, to] = endpoints(edge, "edges[" + index + "]");
+      const source = from.owner, target = to.owner;
       if (source === target && (source !== from || target !== to)) return;
-      const sourcePath = ancestorPath(source);
-      const targetPath = ancestorPath(target);
+      const sourcePath = pathTo(source), targetPath = pathTo(target);
       let depth = 0;
-      const last = Math.min(sourcePath.length, targetPath.length) - 1;
-      while (depth < last && sourcePath[depth] === targetPath[depth]) depth++;
-      const scope = sourcePath[depth].parent ?? root;
-      const link = { index, source, target, weight, sourcePath, targetPath, depth };
-      scope.edges.push(link);
+      while (depth < sourcePath.length && sourcePath[depth] === targetPath[depth]) depth++;
+      // Self loops route outside their rectangle, but have no placement cost.
+      if (source === target) depth--;
+      const scope = sourcePath[depth - 1] ?? root;
+      const link = { index, source, target, sourcePath, targetPath, scope, depth };
+      if (source !== target) scope.links.push(link);
       links.push(link);
     });
-    return { root, ordered, links, size, gap, margin, clearance, seed, maxEvaluations };
+    return { root, visible, links, size, gap, margin, clearance, maxStates };
   }
 
-  function ancestorPath(node) {
-    const path = [];
-    for (let current = node; current; current = current.parent) path.push(current);
-    return path.reverse();
+  function boundsOf(sizes, points) {
+    const min = [Infinity, Infinity], max = [-Infinity, -Infinity];
+    const sides = [];
+    for (let i = 0; i < sizes.length; i++) {
+      if (!points[i]) continue;
+      for (const k of axes) {
+        const lo = points[i][k] - sizes[i][k] / 2, hi = points[i][k] + sizes[i][k] / 2;
+        if (lo < min[k]) { min[k] = lo; sides[2 * k] = i; }
+        if (hi > max[k]) { max[k] = hi; sides[2 * k + 1] = i; }
+      }
+    }
+    const center = axes.map(k => (min[k] + max[k]) / 2);
+    const size = axes.map(k => max[k] - min[k]);
+    return { min, max, sides, center, size, area: size[0] * size[1] };
   }
 
-  // Two-phase simplex for max(c·x), A·x ≤ b, x ≥ 0.
-  class LinearProgram {
-    constructor(coefficients, bounds, objective) {
-      this.m = bounds.length;
-      this.n = objective.length;
-      this.basis = bounds.map((_, index) => this.n + index);
-      this.nonbasis = objective.map((_, index) => index).concat(-1);
-      this.rows = coefficients.map((row, index) => Float64Array.from([...row, -1, bounds[index]]));
-      this.rows.push(Float64Array.from([...objective.map(value => -value), 0, 0]));
-      this.rows.push(new Float64Array(this.n + 2));
-      this.rows[this.m + 1][this.n] = 1;
+  // For a container-to-descendant link b = -1 represents the tight bounding-box center.
+  function score(sizes, links, points) {
+    const bounds = boundsOf(sizes, points);
+    let length = 0;
+    for (const { a, b, offset } of links) {
+      const p = points[a], q = b < 0 ? bounds.center : points[b];
+      if (p && q) length += Math.hypot(p[0] - q[0] + offset[0], p[1] - q[1] + offset[1]);
     }
-
-    pivot(row, column) {
-      const pivot = this.rows[row];
-      const inverse = 1 / pivot[column];
-      for (let index = 0; index < this.rows.length; index++) {
-        if (index === row) continue;
-        const other = this.rows[index];
-        const factor = other[column] * inverse;
-        if (factor !== 0) {
-          for (let j = 0; j < other.length; j++) {
-            if (j !== column) other[j] -= pivot[j] * factor;
-          }
-        }
-        other[column] = -factor;
-      }
-      for (let j = 0; j < pivot.length; j++) {
-        if (j !== column) pivot[j] *= inverse;
-      }
-      pivot[column] = inverse;
-      [this.basis[row], this.nonbasis[column]] = [this.nonbasis[column], this.basis[row]];
-    }
-
-    simplex(phase) {
-      const objective = this.rows[phase === 1 ? this.m + 1 : this.m];
-      const epsilon = 1e-8;
-      while (true) {
-        // Bland's rule gives deterministic pivots even for degenerate placements.
-        let column = -1;
-        for (let j = 0; j <= this.n; j++) {
-          if (phase === 2 && this.nonbasis[j] === -1) continue;
-          if (objective[j] < -epsilon &&
-              (column === -1 || this.nonbasis[j] < this.nonbasis[column])) column = j;
-        }
-        if (column === -1) return true;
-        let row = -1;
-        let best = Infinity;
-        for (let i = 0; i < this.m; i++) {
-          const divisor = this.rows[i][column];
-          if (divisor <= epsilon) continue;
-          const ratio = this.rows[i][this.n + 1] / divisor;
-          if (ratio < best - epsilon ||
-              (Math.abs(ratio - best) <= epsilon && this.basis[i] < this.basis[row])) {
-            row = i;
-            best = ratio;
-          }
-        }
-        if (row === -1) return false;
-        this.pivot(row, column);
-      }
-    }
-
-    solve() {
-      let row = 0;
-      const rhs = this.n + 1;
-      for (let i = 1; i < this.m; i++) {
-        if (this.rows[i][rhs] < this.rows[row][rhs]) row = i;
-      }
-      if (this.rows[row][rhs] < -1e-8) {
-        this.pivot(row, this.n);
-        if (!this.simplex(1) || Math.abs(this.rows[this.m + 1][rhs]) > 1e-8) {
-          throw new Error("矩形位置约束无可行解。");
-        }
-        const artificial = this.basis.indexOf(-1);
-        if (artificial !== -1) {
-          const column = this.rows[artificial].findIndex((value, index) =>
-            index <= this.n && Math.abs(value) > 1e-8);
-          if (column !== -1) this.pivot(artificial, column);
-        }
-      }
-      if (!this.simplex(2)) throw new Error("矩形位置求解无界。");
-      const result = new Float64Array(this.n);
-      for (let i = 0; i < this.m; i++) {
-        if (this.basis[i] >= 0 && this.basis[i] < this.n) result[this.basis[i]] = this.rows[i][rhs];
-      }
-      return result;
-    }
+    return { points, bounds, length };
   }
 
-  function separationPairs(sequence, sizes) {
-    const [positive, negative] = sequence;
-    const ranks = new Int32Array(negative.length);
-    negative.forEach((item, index) => { ranks[item] = index; });
-    const axes = [[], []];
-    for (let i = 0; i < positive.length; i++) {
-      for (let j = i + 1; j < positive.length; j++) {
-        const a = positive[i];
-        const b = positive[j];
-        // Y increases downward. In both axes the first node precedes the second.
-        const axis = ranks[a] < ranks[b] ? 0 : 1;
-        axes[axis].push({ a, b, distance: (sizes[a][axis] + sizes[b][axis]) / 2 });
+  function improves(next, best) {
+    return !best || next.length < best.length - geometryEps ||
+      (Math.abs(next.length - best.length) <= geometryEps && next.bounds.area < best.bounds.area - geometryEps);
+  }
+
+  function spacing(sizes, gap, i, j, k) {
+    return (sizes[i][k] + sizes[j][k]) / 2 + gap[k];
+  }
+
+  function overlaps(sizes, gap, i, j, p, q) {
+    return axes.every(k => Math.abs(p[k] - q[k]) + geometryEps < spacing(sizes, gap, i, j, k));
+  }
+
+  function worstOverlap(sizes, gap, points) {
+    let pair = null, worst = 0;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const dx = spacing(sizes, gap, i, j, 0), dy = spacing(sizes, gap, i, j, 1);
+        const x = Math.abs(points[i][0] - points[j][0]), y = Math.abs(points[i][1] - points[j][1]);
+        if (x + geometryEps >= dx || y + geometryEps >= dy) continue;
+        const overlap = Math.min(1 - x / dx, 1 - y / dy);
+        if (overlap > worst) { worst = overlap; pair = [j, i]; }
       }
     }
-    return axes;
+    return pair;
   }
 
-  function solveAxis(count, pairs, links, axis) {
-    const positions = new Float64Array(count);
-    if (pairs.length === 0 && links.length === 0) return positions;
-    if (links.length === 0) {
-      for (const { a, b, distance } of pairs) positions[b] = Math.max(positions[b], positions[a] + distance);
-      return positions;
-    }
-    const coefficients = [];
-    const bounds = [];
-    const variableCount = count + links.length;
-    const objective = new Array(variableCount).fill(0);
-    for (const { a, b, distance } of pairs) {
-      const row = new Float64Array(variableCount);
-      row[a] = 1;
-      row[b] = -1;
-      coefficients.push(row);
-      bounds.push(-distance);
-    }
-    links.forEach(({ a, b, offset, weight }, index) => {
-      const delta = offset[axis];
-      const distance = count + index;
-      const forward = new Float64Array(variableCount);
-      const reverse = new Float64Array(variableCount);
-      forward[a] = reverse[b] = 1;
-      forward[b] = reverse[a] = -1;
-      forward[distance] = reverse[distance] = -1;
-      coefficients.push(forward, reverse);
-      bounds.push(-delta, delta);
-      objective[distance] = -weight;
-    });
-    return new LinearProgram(coefficients, bounds, objective).solve().slice(0, count);
-  }
-
-  function randomSource(seed) {
-    let state = seed >>> 0;
-    return () => {
-      state = (state + 0x6d2b79f5) >>> 0;
-      let value = Math.imul(state ^ (state >>> 15), state | 1);
-      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-
-  function perturb(sequence, random) {
-    const next = sequence.map(order => order.slice());
-    const count = next[0].length;
-    const first = Math.floor(random() * count);
-    const second = (first + 1 + Math.floor(random() * (count - 1))) % count;
-    const move = random();
-    if (move < 0.25 || (move >= 0.5 && move < 0.7)) {
-      [next[0][first], next[0][second]] = [next[0][second], next[0][first]];
-    }
-    if (move >= 0.25 && move < 0.7) {
-      [next[1][first], next[1][second]] = [next[1][second], next[1][first]];
-    }
-    if (move >= 0.7) {
-      const order = next[move < 0.85 ? 0 : 1];
-      order.splice(second, 0, order.splice(first, 1)[0]);
-    }
-    return next;
-  }
-
-  function optimize(sizes, links, random, maxEvaluations) {
-    const count = sizes.length;
-    const initialOrder = sizes.map((_, index) => index);
-    const initial = [initialOrder, initialOrder];
-    const cache = new Map();
-    let best;
-    function evaluate(sequence) {
-      const key = sequence.map(order => order.join(",")).join("|");
-      if (cache.has(key)) return cache.get(key);
-      const pairs = separationPairs(sequence, sizes);
-      const axes = pairs.map((relations, axis) => solveAxis(count, relations, links, axis));
-      const cost = links.reduce((sum, { a, b, offset, weight }) => sum + weight * (
-        Math.abs(axes[0][a] - axes[0][b] + offset[0]) +
-        Math.abs(axes[1][a] - axes[1][b] + offset[1])
-      ), 0);
-      if (!Number.isFinite(cost)) throw new Error("布局代价超过可表示范围。");
-      const result = { axes, cost };
-      cache.set(key, result);
-      if (!best || cost < best.cost - 1e-8) best = result;
-      return result;
-    }
-    const start = evaluate(initial);
-    if (count < 2 || !links.length || maxEvaluations === 1) return best;
-    // Small scopes can hit the cache's entire state space before exhausting the budget.
-    const stateCount = count === 2 ? 4 : count === 3 ? 36 : count === 4 ? 576 : Infinity;
-    const limit = Math.min(maxEvaluations, stateCount);
-    let meanIncrease = 0;
-    let samples = 0;
-    for (let index = 0; index < 12 && cache.size < limit; index++) {
-      const delta = evaluate(perturb(initial, random)).cost - start.cost;
-      if (delta > 0) {
-        samples++;
-        meanIncrease += (delta - meanIncrease) / samples;
+  // Insert next to an incident rectangle. Align the real endpoints on the free axis.
+  function insertNode(i, sizes, gap, links, points, incumbent = null) {
+    let best = incumbent;
+    const bounds = boundsOf(sizes, points);
+    function consider(point) {
+      for (let j = 0; j < points.length; j++) {
+        if (points[j] && overlaps(sizes, gap, i, j, point, points[j])) return;
       }
+      points[i] = point;
+      const trial = score(sizes, links, points);
+      if (improves(trial, best)) best = { ...trial, points: points.slice() };
+      points[i] = null;
     }
-    const initialTemperature = samples
-      ? Math.min(Number.MAX_VALUE, Math.max(1e-8, -meanIncrease / Math.log(0.8)))
-      : Math.max(start.cost / count, 1);
-    for (let restart = 0; restart < 3 && cache.size < limit; restart++) {
-      const trialLimit = Math.min(limit, Math.max(cache.size + 1, Math.ceil(limit * (restart + 1) / 3)));
-      let state = initial;
-      if (restart > 0) {
-        for (let index = 0; index < count; index++) state = perturb(state, random);
-      }
-      let current = evaluate(state);
-      for (let temperature = initialTemperature;
-        temperature >= 1e-4 * initialTemperature && cache.size < trialLimit; temperature *= 0.95) {
-        for (let index = 0; index < 30 * count && cache.size < trialLimit; index++) {
-          const next = perturb(state, random);
-          const candidate = evaluate(next);
-          const delta = candidate.cost - current.cost;
-          if (delta <= 0 || random() < Math.exp(-delta / temperature)) {
-            state = next;
-            current = candidate;
-          }
+    function around(center, halfSize, aligned) {
+      for (const k of [1, 0]) {
+        for (const sign of k ? [-1, 1] : [1, -1]) {
+          const point = aligned.slice();
+          point[k] = center[k] + sign * (halfSize[k] + sizes[i][k] / 2 + gap[k]);
+          consider(point);
         }
       }
     }
+    for (const { a, b, offset } of links) {
+      if (i !== a && i !== b) continue;
+      const other = i === a ? b : a;
+      if (!points[other]) continue;
+      around(points[other], sizes[other].map(x => x / 2),
+        axes.map(k => points[other][k] + (a === i ? -1 : 1) * offset[k]));
+    }
+    if (!best || incumbent) around(bounds.center, bounds.size.map(x => x / 2), bounds.center);
     return best;
   }
 
-  function offsetInside(path, depth) {
-    const offset = [0, 0];
-    for (let index = depth + 1; index < path.length; index++) {
-      offset[0] += path[index].local[0];
-      offset[1] += path[index].local[1];
+  function greedy(sizes, gap, links) {
+    const neighbors = sizes.map(() => []);
+    for (const { a, b } of links) {
+      neighbors[a].push(b);
+      neighbors[b].push(a);
     }
-    return offset;
+    const points = sizes.map(() => null);
+    const count = sizes.map(() => 0);
+    for (let step = 0; step < points.length; step++) {
+      let i = -1;
+      for (let j = 0; j < points.length; j++) {
+        if (points[j]) continue;
+        if (i < 0 || count[j] > count[i] ||
+            (!step && neighbors[j].length > neighbors[i].length)) i = j;
+      }
+      points[i] = step ? insertNode(i, sizes, gap, links, points).points[i] : [0, 0];
+      for (const j of neighbors[i]) count[j]++;
+    }
+    return score(sizes, links, points);
   }
 
-  function placeScope(scope, config, random) {
-    const children = scope.children;
-    if (!children.length) return [0, 0];
-    const sizes = children.map(child => child.size);
-    // Each rectangle reserves half the requested gap on each side during optimization.
-    const reservedSizes = sizes.map(size => size.map((length, axis) => length + config.gap[axis]));
-    const indices = new Map(children.map((child, index) => [child, index]));
-    const links = [];
-    for (const edge of scope.edges) {
-      const { sourcePath, targetPath, depth, weight } = edge;
-      const a = indices.get(sourcePath[depth]);
-      const b = indices.get(targetPath[depth]);
-      if (a === b || weight === 0) continue;
-      const source = offsetInside(sourcePath, depth);
-      const target = offsetInside(targetPath, depth);
-      links.push({ a, b, offset: [source[0] - target[0], source[1] - target[1]], weight });
+  // Incremental dual simplex for min sum(t), A x <= b, x >= 0. A translation
+  // always makes both coordinate minima zero. New cuts preserve dual feasibility.
+  class CutTableau {
+    constructor(n, edgeCount) {
+      this.width = 2 * n + edgeCount;
+      this.columns = Array.from({ length: this.width }, (_, i) => i);
+      this.basis = [];
+      this.rows = [];
+      this.constraints = [];
+      this.cost = new Float64Array(this.width + 1);
+      this.cost.fill(1, 2 * n, this.width);
+      this.objective = this.cost.slice();
     }
-    const { axes } = optimize(reservedSizes, links, random, config.maxEvaluations);
-    const widthHeight = axes.map((positions, axis) => {
-      let min = Infinity;
-      let max = -Infinity;
-      positions.forEach((position, index) => {
-        min = Math.min(min, position - sizes[index][axis] / 2);
-        max = Math.max(max, position + sizes[index][axis] / 2);
+
+    add(coeff, rhs) {
+      const w = this.width, row = new Float64Array(w + 1);
+      row[w] = rhs;
+      for (let j = 0; j < w; j++) row[j] = coeff[this.columns[j]] ?? 0;
+      for (let i = 0; i < this.rows.length; i++) {
+        const factor = coeff[this.basis[i]];
+        if (!factor) continue;
+        for (let j = 0; j <= w; j++) row[j] -= factor * this.rows[i][j];
+      }
+      this.basis.push(w + this.rows.length);
+      this.rows.push(row);
+      this.constraints.push({ coeff, rhs });
+    }
+
+    solve() {
+      const w = this.width, { basis, columns, rows, cost } = this;
+      for (let step = 0; step < 100 * w; step++) {
+        let r = -1;
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i][w] < -1e-9 && (r < 0 || basis[i] < basis[r])) r = i;
+        }
+        if (r < 0) {
+          const x = new Float64Array(w);
+          for (let i = 0; i < rows.length; i++) {
+            if (basis[i] < w) x[basis[i]] = rows[i][w];
+          }
+          return x.every(Number.isFinite) ? x : null;
+        }
+        const pivot = rows[r];
+        // Two-pass ratio test. Among pivots that preserve dual feasibility
+        // to tolerance, use the largest to limit roundoff from adjacent cuts.
+        let c = -1, limit = Infinity;
+        for (let j = 0; j < w; j++) {
+          if (pivot[j] < -1e-9) {
+            limit = Math.min(limit, (Math.max(0, cost[j]) + 1e-10) / -pivot[j]);
+          }
+        }
+        for (let j = 0; j < w; j++) {
+          if (pivot[j] >= -1e-9 || cost[j] / -pivot[j] > limit) continue;
+          if (c < 0 || pivot[j] < pivot[c] || (pivot[j] === pivot[c] && columns[j] < columns[c])) c = j;
+        }
+        if (c < 0) return null;
+        const inverse = 1 / pivot[c];
+        pivot[c] = 1;
+        for (let j = 0; j <= w; j++) pivot[j] *= inverse;
+        for (let i = 0; i <= rows.length; i++) {
+          if (i === r) continue;
+          const row = rows[i] ?? cost;
+          const factor = row[c];
+          if (!factor) continue;
+          row[c] = 0;
+          for (let j = 0; j <= w; j++) row[j] -= factor * pivot[j];
+        }
+        [basis[r], columns[c]] = [columns[c], basis[r]];
+      }
+      return null;
+    }
+
+    // Reconstruct nonnegative dual multipliers from slack columns. Bound
+    // floating-point stationarity residuals instead of pruning on primal cost.
+    lowerBound(radius) {
+      const residual = this.objective.slice();
+      let lower = 0, scale = 1;
+      this.columns.forEach((id, j) => {
+        if (id < this.width) return;
+        const y = Math.max(0, this.cost[j]);
+        const { coeff, rhs } = this.constraints[id - this.width];
+        lower -= y * rhs;
+        scale += y * (Math.abs(rhs) + radius);
+        for (let i = 0; i < this.width; i++) residual[i] += y * coeff[i];
       });
-      const center = (min + max) / 2;
-      children.forEach((child, index) => { child.local[axis] = positions[index] - center; });
-      return max - min + 2 * config.margin[axis];
+      for (const value of residual) lower += Math.min(value, 0) * radius;
+      lower -= scale * this.width * 16 * Number.EPSILON;
+      return Number.isFinite(lower) ? Math.max(0, lower) : 0;
+    }
+  }
+
+  // Each difference constraint [i, j, k, d] means p[j][k] - p[i][k] >= d.
+  function touching(sizes, sides) {
+    const constraints = [];
+    if (!sides) return constraints;
+    for (const k of axes) {
+      const lo = sides[2 * k], hi = sides[2 * k + 1];
+      sizes.forEach((size, i) => {
+        if (lo !== i) constraints.push([lo, i, k, (size[k] - sizes[lo][k]) / 2]);
+        if (hi !== i) constraints.push([i, hi, k, (size[k] - sizes[hi][k]) / 2]);
+      });
+    }
+    return constraints;
+  }
+
+  function fixedSeparations(sizes, gap, points) {
+    const constraints = [];
+    for (let i = 0; i < sizes.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const k = Math.abs(points[i][1] - points[j][1]) + geometryEps >= spacing(sizes, gap, i, j, 1) ? 1 : 0;
+        const [a, b] = points[i][k] < points[j][k] ? [i, j] : [j, i];
+        constraints.push([a, b, k, spacing(sizes, gap, i, j, k)]);
+      }
+    }
+    return constraints;
+  }
+
+  // Max-plus closure detects positive cycles. Even an unbranched pair
+  // must eventually separate, which gives an independent per-edge bound.
+  function separationBound(sizes, gap, links, constraints) {
+    const n = sizes.length;
+    const dist = axes.map(() => sizes.map((_, i) => sizes.map((_, j) => i === j ? 0 : -Infinity)));
+    for (const [i, j, k, d] of constraints) dist[k][i][j] = Math.max(dist[k][i][j], d);
+    for (const matrix of dist) {
+      for (let t = 0; t < n; t++) {
+        for (let i = 0; i < n; i++) {
+          if (matrix[i][t] === -Infinity) continue;
+          for (let j = 0; j < n; j++) {
+            matrix[i][j] = Math.max(matrix[i][j], matrix[i][t] + matrix[t][j]);
+          }
+          if (matrix[i][i] > geometryEps) return Infinity;
+        }
+      }
+    }
+    let total = 0;
+    for (const { a, b, offset } of links) {
+      if (b < 0) continue;
+      const [x, y] = axes.map(k => Math.max(0, dist[k][b][a] + offset[k], dist[k][a][b] - offset[k]));
+      const dx = Math.max(x, spacing(sizes, gap, a, b, 0) - Math.abs(offset[0]));
+      const dy = Math.max(y, spacing(sizes, gap, a, b, 1) - Math.abs(offset[1]));
+      total += Math.min(Math.hypot(dx, y), Math.hypot(x, dy));
+    }
+    return total;
+  }
+
+  // Outer approximation of ||p_a - p_b + offset||₂ <= t_e. At each
+  // violation add the supporting half-space along the current displacement.
+  // All cuts are retained. Actual Euclidean lengths give the feasible cost.
+  function relax(sizes, links, constraints, sides, upper, gap, tolerance = lengthEps) {
+    const n = sizes.length, lp = new CutTableau(n, links.length);
+    for (const [i, j, k, d] of constraints) {
+      const row = new Float64Array(lp.width);
+      row[2 * i + k] = 1;
+      row[2 * j + k] = -1;
+      lp.add(row, -d);
+    }
+    function addSupport(e, nx, ny) {
+      const { a, b, offset } = links[e];
+      const row = new Float64Array(lp.width);
+      row[2 * n + e] = -1;
+      let rhs = 0;
+      for (const k of axes) {
+        const normal = k === 0 ? nx : ny;
+        row[2 * a + k] += normal;
+        rhs -= normal * offset[k];
+        if (b >= 0) row[2 * b + k] -= normal;
+        else {
+          const lo = sides[2 * k], hi = sides[2 * k + 1];
+          row[2 * lo + k] -= normal / 2;
+          row[2 * hi + k] -= normal / 2;
+          rhs += normal * (sizes[hi][k] - sizes[lo][k]) / 4;
+        }
+      }
+      lp.add(row, rhs);
+    }
+    // Start with t >= max(|dx|, |dy|) so early, nearly parallel cuts
+    // cannot send an unconstrained endpoint arbitrarily far away.
+    for (let e = 0; e < links.length; e++) {
+      addSupport(e, 1, 0);
+      addSupport(e, -1, 0);
+      addSupport(e, 0, 1);
+      addSupport(e, 0, -1);
+    }
+    // For any competitive solution, all t <= upper. On each side of
+    // the center, empty coordinate gaps greater than this step can be
+    // shortened symmetrically: no ordinary or container link spans them.
+    const step = upper + Math.max(...sizes.flat()) + Math.max(...gap);
+    const radius = 2 * (n + 1) * step;
+    let result = null;
+    for (let round = 0; round < 24; round++) {
+      const x = lp.solve();
+      if (!x) break;
+      const lower = Math.max(result?.lower ?? 0, lp.lowerBound(radius));
+      if (lower > upper + lengthEps) return { lower };
+      if (x.some(value => value < -geometryEps || value > radius)) break;
+      const points = sizes.map((_, i) => [clean(x[2 * i]), clean(x[2 * i + 1])]);
+      if (constraints.some(([i, j, k, d]) => points[j][k] - points[i][k] < d - geometryEps)) break;
+      const candidate = score(sizes, links, points);
+      // The dual bound increases, but actual lengths need not be monotone.
+      if (!result || candidate.length < result.candidate.length) result = { lower, candidate };
+      else result.lower = lower;
+      if (result.candidate.length <= lower + tolerance) break;
+      let cuts = 0;
+      links.forEach(({ a, b, offset }, e) => {
+        const p = points[a], q = b < 0 ? candidate.bounds.center : points[b];
+        const delta = axes.map(k => p[k] - q[k] + offset[k]);
+        const length = Math.hypot(...delta);
+        if (length <= x[2 * n + e] + 1e-9) return;
+        addSupport(e, delta[0] / length, delta[1] / length);
+        cuts++;
+      });
+      if (!cuts) break;
+    }
+    return result;
+  }
+
+  function optimize(sizes, links, { gap, maxStates }, search, initial = null) {
+    const n = sizes.length;
+    let best = initial ? score(sizes, links, initial) : greedy(sizes, gap, links);
+    const joint = initial !== null;
+    if (joint) search.jointScopes++;
+    if (n <= 1) return best;
+    const local = n > 10 || links.length > 18;
+    const beam = n > 5 || links.length > 10 || (joint && n > 4);
+    const beamWidth = n > 8 || links.length > 12 ? 4 : 12;
+    if (!maxStates) {
+      search.complete = false;
+      search.budgetExhausted = true;
+      return best;
+    }
+
+    function accept(candidate) {
+      if (candidate && improves(candidate, best) && !worstOverlap(sizes, gap, candidate.points)) best = candidate;
+    }
+    function refine(tolerance) {
+      const sides = joint ? best.bounds.sides : null;
+      const fixed = fixedSeparations(sizes, gap, best.points).concat(touching(sizes, sides));
+      accept(relax(sizes, links, fixed, sides, best.length, gap, tolerance)?.candidate);
+    }
+
+    // Reinsert the endpoints of long edges, keeping other nodes as fixed
+    // obstacles. Score the whole scope, including links out of the neighborhood.
+    if (local) {
+      search.complete = false;
+      search.localSearches++;
+      let remaining = maxStates;
+      for (let pass = 0; pass < 4 && remaining; pass++) {
+        const before = best;
+        const longest = sizes.map(() => 0), neighbor = sizes.map(() => -1);
+        for (const { a, b, offset } of links) {
+          const p = best.points[a], q = b < 0 ? best.bounds.center : best.points[b];
+          const length = Math.hypot(p[0] - q[0] + offset[0], p[1] - q[1] + offset[1]);
+          if (length > longest[a]) { longest[a] = length; neighbor[a] = b; }
+          if (b >= 0 && length > longest[b]) { longest[b] = length; neighbor[b] = a; }
+        }
+        for (const i of sizes.map((_, i) => i).sort((a, b) => longest[b] - longest[a])) {
+          const points = best.points.slice();
+          points[i] = null;
+          best = insertNode(i, sizes, gap, links, points, best);
+          const j = neighbor[i];
+          if (j >= 0 && n > 2) {
+            const trial = best.points.slice();
+            trial[i] = trial[j] = null;
+            const first = insertNode(j, sizes, gap, links, trial);
+            accept(insertNode(i, sizes, gap, links, first.points.slice()));
+          }
+          search.states++;
+          if (--remaining === 0) break;
+        }
+        if (best === before) break;
+      }
+      if (!remaining) search.budgetExhausted = true;
+      if (n <= 16 && links.length <= 28) refine(lengthEps);
+      return best;
+    }
+
+    refine(lengthEps);
+    const startSides = joint ? best.bounds.sides : null;
+
+    const compare = (a, b) => a.lower - b.lower || b.depth - a.depth || a.order - b.order;
+    const queue = new MinHeap(compare);
+    let order = 0;
+    function enqueue(constraints, sides, bound, depth) {
+      const lower = Math.max(bound, separationBound(sizes, gap, links, constraints));
+      if (lower <= best.length + lengthEps) queue.push({ constraints, sides, lower, depth, order: order++ });
+    }
+    if (!joint) enqueue([], null, 0, 0);
+    else if (n <= 4) {
+      for (let mask = 0; mask < n ** 4; mask++) {
+        const sides = [0, 1, 2, 3].map(k => Math.floor(mask / n ** k) % n);
+        enqueue(touching(sizes, sides), sides, 0, 0);
+      }
+    } else {
+      search.complete = false;
+      enqueue(touching(sizes, startSides), startSides, 0, 0);
+      for (let k = 0; k < 4; k++) {
+        for (let i = 0; i < n; i++) {
+          if (i === startSides[k]) continue;
+          const sides = startSides.slice();
+          sides[k] = i;
+          enqueue(touching(sizes, sides), sides, 0, 0);
+        }
+      }
+    }
+
+    const perDepth = [];
+    let remaining = maxStates;
+    while (queue.peek() && queue.peek().lower <= best.length + lengthEps) {
+      if (!remaining) {
+        search.complete = false;
+        search.budgetExhausted = true;
+        break;
+      }
+      const { constraints, sides, lower, depth } = queue.pop();
+      if (beam && perDepth[depth] >= beamWidth) {
+        search.complete = false;
+        search.beamPruned++;
+        continue;
+      }
+      perDepth[depth] = (perDepth[depth] ?? 0) + 1;
+      remaining--;
+      search.states++;
+      const result = relax(sizes, links, constraints, sides, best.length, gap);
+      if (!result) {
+        search.complete = false;
+        continue;
+      }
+      const bound = Math.max(lower, result.lower);
+      if (bound > best.length + lengthEps) continue;
+      const { candidate } = result;
+      const pair = worstOverlap(sizes, gap, candidate.points);
+      if (!pair) {
+        accept(candidate);
+        if (candidate.length > bound + lengthEps) search.complete = false;
+        continue;
+      }
+      const [a, b] = pair;
+      for (const k of [1, 0]) {
+        const d = spacing(sizes, gap, a, b, k);
+        for (const [i, j] of [[b, a], [a, b]]) {
+          enqueue([...constraints, [i, j, k, d]], sides, bound, depth + 1);
+        }
+      }
+    }
+    // Resolve near ties more accurately before passing offsets to the parent.
+    refine(1e-8);
+    // In flat minima, subpixel solver noise can cause spurious bends between
+    // otherwise aligned ports. Keep a snap only if the full layout verifies.
+    const snapped = best.points.map(p => p.map(x => {
+      const half = Math.round(x * 2) / 2;
+      return Math.abs(x - half) < 0.01 ? half : x;
+    }));
+    const aligned = score(sizes, links, snapped);
+    if (aligned.length <= best.length + geometryEps && aligned.bounds.area <= best.bounds.area + geometryEps &&
+        !worstOverlap(sizes, gap, snapped)) best = aligned;
+    return best;
+  }
+
+  function components(count, links) {
+    const parent = Array.from({ length: count }, (_, i) => i);
+    function find(i) {
+      while (parent[i] !== i) {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+      }
+      return i;
+    }
+    for (const { a, b } of links) parent[find(a)] = find(b);
+    const groups = new Map(), index = [];
+    for (let i = 0; i < count; i++) {
+      const id = find(i);
+      if (!groups.has(id)) groups.set(id, { ids: [], links: [] });
+      index[i] = groups.get(id).ids.push(i) - 1;
+    }
+    for (const { a, b, offset } of links) {
+      groups.get(find(a)).links.push({ a: index[a], b: index[b], offset });
+    }
+    return Array.from(groups.values());
+  }
+
+  // MaxRects, no rotation. Store free rectangles as left, bottom, right, top.
+  function splitFree(free, x, y, right, top) {
+    const next = [];
+    for (const box of free) {
+      const [l, b, r, t] = box;
+      if (l >= right || b >= top || r <= x || t <= y) next.push(box);
+      else {
+        if (x > l) next.push([l, b, x, t]);
+        if (y > b) next.push([l, b, r, y]);
+        if (right < r) next.push([right, b, r, t]);
+        if (top < t) next.push([l, top, r, t]);
+      }
+    }
+    return next.filter(([l, b, r, t], i) => !next.some(([x, y, u, v], j) =>
+      i !== j && x <= l && y <= b && r <= u && t <= v &&
+      (j < i || x < l || y < b || r < u || t < v)));
+  }
+
+  function pack(groups, gap) {
+    if (groups.length === 1) return groups[0].points;
+    const items = groups.map(({ bounds: { size } }, i) => ({ i, w: size[0] + gap[0], h: size[1] + gap[1] }));
+    const maxWidth = items.reduce((s, a) => s + a.w, 0);
+    const maxHeight = items.reduce((s, a) => s + a.h, 0);
+    const minWidth = items.reduce((w, a) => Math.max(w, a.w), 0);
+    const square = Math.sqrt(items.reduce((s, a) => s + a.w * a.h, 0));
+    let best;
+    function test(width, order) {
+      let free = [[0, 0, width, maxHeight]];
+      const offsets = [];
+      let right = 0, top = 0;
+      for (const { i, w, h } of order) {
+        let short = Infinity, long = Infinity, origin;
+        for (const [x, y, r, t] of free) {
+          const dw = r - x - w, dh = t - y - h;
+          if (Math.min(dw, dh) < -geometryEps) continue;
+          if (Math.min(dw, dh) < short || (Math.min(dw, dh) === short && Math.max(dw, dh) < long)) {
+            short = Math.min(dw, dh);
+            long = Math.max(dw, dh);
+            origin = [x, y];
+          }
+        }
+        if (!origin) return;
+        const [x, y] = origin;
+        offsets[i] = origin;
+        right = Math.max(right, x + w);
+        top = Math.max(top, y + h);
+        free = splitFree(free, x, y, x + w, y + h);
+      }
+      const area = (right - gap[0]) * (top - gap[1]);
+      if (!best || area < best.area - geometryEps) best = { area, offsets, order, width };
+    }
+    const steps = 12, stride = (maxWidth - minWidth) / steps;
+    const widths = new Set([minWidth, maxWidth, Math.max(minWidth, Math.min(maxWidth, square))]);
+    for (let i = 1; i < steps; i++) widths.add(minWidth + stride * i);
+    for (const key of [a => a.w * a.h, a => Math.max(a.w, a.h), a => a.w]) {
+      const order = items.slice().sort((a, b) => key(b) - key(a));
+      for (const width of widths) test(width, order);
+    }
+    const near = best.width;
+    for (let i = -3; i <= 3; i++) {
+      const w = near + i * stride / 4;
+      if (w >= minWidth && w <= maxWidth) test(w, best.order);
+    }
+    for (let j = 1; j < Math.min(groups.length, 12); j++) {
+      const order = best.order.slice();
+      [order[j - 1], order[j]] = [order[j], order[j - 1]];
+      test(best.width, order);
+    }
+    const points = [];
+    groups.forEach(({ ids, points: local, bounds }, index) => {
+      ids.forEach((i, j) => {
+        points[i] = axes.map(k => best.offsets[index][k] + local[j][k] - bounds.min[k]);
+      });
     });
-    return widthHeight;
+    return points;
+  }
+
+  // Only offsets below the immediate child are fixed at this stage.
+  function placeScope(scope, config, stats) {
+    const { children } = scope;
+    if (!children.length) return [0, 0];
+    const sizes = children.map(node => node.size);
+    const indices = new Map(children.map((node, i) => [node, i]));
+    const links = [], containerLinks = [];
+    for (const { sourcePath, targetPath, depth } of scope.links) {
+      function endpoint(path) {
+        const index = indices.get(path[depth]) ?? -1;
+        const offset = [0, 0];
+        for (let i = depth + 1; i < path.length; i++) {
+          for (const k of axes) offset[k] += path[i].local[k];
+        }
+        return { index, offset };
+      }
+      let p = endpoint(sourcePath), q = endpoint(targetPath);
+      if (p.index < 0) [p, q] = [q, p];
+      (q.index < 0 ? containerLinks : links).push({
+        a: p.index, b: q.index, offset: axes.map(k => p.offset[k] - q.offset[k])
+      });
+    }
+    const groups = components(children.length, links);
+    stats.componentCount += groups.length;
+    const layouts = groups.map(group => ({
+      ids: group.ids,
+      ...optimize(group.ids.map(i => sizes[i]), group.links, config, stats.search)
+    }));
+    const packed = pack(layouts, config.gap);
+    const result = containerLinks.length
+      ? optimize(sizes, links.concat(containerLinks), config, stats.search, packed)
+      : score(sizes, links, packed);
+    const { bounds, points, length } = result;
+    if (worstOverlap(sizes, config.gap, points) || !Number.isFinite(length)) {
+      throw new Error("节点间距或坐标校验失败。");
+    }
+    stats.totalCenterDistance += length;
+    // A reflection is cost-neutral only when the fixed endpoint offsets
+    // cancel on that axis. Break this symmetry in input order (left, top first).
+    const direction = axes.map(k => {
+      if (links.some(e => e.offset[k] !== 0) || containerLinks.some(e => e.offset[k] !== 0)) return 1;
+      const next = points.find(p => Math.abs(p[k] - points[0][k]) > geometryEps);
+      if (!next) return 1;
+      return (k === 0 ? 1 : -1) * Math.sign(next[k] - points[0][k]);
+    });
+    children.forEach((child, i) => {
+      child.local = axes.map(k => direction[k] * (points[i][k] - bounds.center[k]));
+    });
+    return scope === config.root ? bounds.size : axes.map(k => bounds.size[k] + 2 * config.margin[k]);
   }
 
   function solve(data) {
     const config = readInput(data);
-    const { root, ordered, links, size, seed } = config;
-    const random = randomSource(seed);
-    const visible = ordered.filter(node => node.visible);
-    for (let index = visible.length - 1; index >= 0; index--) {
-      const node = visible[index];
-      node.local = [0, 0];
-      node.size = node.state === "expanded" ? placeScope(node, config, random) : size;
+    const { root, visible, links } = config;
+    const stats = {
+      canvasSize: [], totalCenterDistance: 0, totalRouteLength: 0, totalBendCount: 0,
+      unroutableEdgeCount: 0, componentCount: 0,
+      search: { states: 0, complete: true, budgetExhausted: false, jointScopes: 0, beamPruned: 0, localSearches: 0 }
+    };
+    for (let i = visible.length - 1; i >= 0; i--) {
+      const node = visible[i];
+      if (node.state === "expanded") node.size = placeScope(node, config, stats);
     }
-    const canvasSize = placeScope(root, config, random);
-    root.center = canvasSize.map(value => value / 2);
+    const canvasSize = stats.canvasSize = placeScope(root, config, stats);
+    if (!canvasSize.every(Number.isFinite)) throw new Error("布局坐标超过可表示范围。");
+    // Mathematical coordinates are centered, with +Y up. Convert once for SVG and routing.
+    root.position = [0, 0];
     const nodes = visible.map(node => {
-      const parent = node.parent ?? root;
-      node.center = node.local.map((value, axis) => value + parent.center[axis]);
+      node.position = axes.map(k => node.parent.position[k] + node.local[k]);
+      node.center = [clean(canvasSize[0] / 2 + node.position[0]), clean(canvasSize[1] / 2 - node.position[1])];
       return {
-        id: node.id,
-        parent: node.parent?.id ?? null,
-        state: node.state,
-        coordinate_in_parent: node.local,
-        coordinate_in_canvas: node.center,
-        size: node.size
+        id: node.id, parent: node.parent.id, state: node.state, size: node.size,
+        coordinate_in_parent: node.local, coordinate: node.position, coordinate_in_canvas: node.center
       };
     });
-    let totalWeightedCenterDistance = 0;
-    const edges = links.map(({ index, source, target, weight }) => {
-      const centerDistance = Math.abs(source.center[0] - target.center[0]) +
-        Math.abs(source.center[1] - target.center[1]);
-      totalWeightedCenterDistance += centerDistance * weight;
-      return { index, from: source.id, to: target.id, weight, centerDistance };
-    });
-    if (!canvasSize.every(Number.isFinite) || !Number.isFinite(totalWeightedCenterDistance)) {
-      throw new Error("布局坐标超过可表示范围。");
-    }
     const routes = routeEdges(config, canvasSize);
-    let totalRouteLength = 0;
-    let totalBendCount = 0;
-    let unroutableEdgeCount = 0;
-    for (const edge of edges) {
-      const route = routes.get(edge.index);
-      Object.assign(edge, route);
-      if (route.status === "UNROUTABLE") unroutableEdgeCount++;
+    let total = 0;
+    const edges = links.map(({ index, source, target, scope }) => {
+      const centerDistance = Math.hypot(source.center[0] - target.center[0], source.center[1] - target.center[1]);
+      total += centerDistance;
+      const route = routes.get(index);
+      if (route.status === "UNROUTABLE") stats.unroutableEdgeCount++;
       else {
-        totalRouteLength += route.length;
-        totalBendCount += route.bendCount;
+        stats.totalRouteLength += route.length;
+        stats.totalBendCount += route.bendCount;
       }
+      return { index, from: source.id, to: target.id, scope: scope.id, centerDistance, ...route };
+    });
+    if (Math.abs(total - stats.totalCenterDistance) > 1e-8 * Math.max(1, total)) {
+      throw new Error("局部与全局端点距离不一致。");
     }
-    return {
-      nodes, edges,
-      stats: { canvasSize, totalWeightedCenterDistance, totalRouteLength, totalBendCount, unroutableEdgeCount }
-    };
+    return { nodes, edges, stats };
   }
 
   const portDirections = [
@@ -670,8 +982,8 @@
 
   function rectangle(node) {
     return {
-      min: node.center.map((value, axis) => value - node.size[axis] / 2),
-      max: node.center.map((value, axis) => value + node.size[axis] / 2)
+      min: node.center.map((value, axis) => clean(value - node.size[axis] / 2)),
+      max: node.center.map((value, axis) => clean(value + node.size[axis] / 2))
     };
   }
 
@@ -689,28 +1001,28 @@
     return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
   }
 
-  function routingRegion(link, root) {
-    const { sourcePath, targetPath, source, target } = link;
-    let common = 0;
-    while (common < sourcePath.length && sourcePath[common] === targetPath[common]) common++;
-    if (source === target) common--;
-    const scope = sourcePath[common - 1] ?? root;
-    const open = new Set([...sourcePath.slice(common, -1), ...targetPath.slice(common, -1)]);
+  function routingRegion(link) {
+    const { sourcePath, targetPath, scope, depth } = link;
+    const open = new Set([...sourcePath.slice(depth, -1), ...targetPath.slice(depth, -1)]);
     const key = JSON.stringify([scope.id ?? null, Array.from(open, node => node.id).sort()]);
     return { scope, open, key };
   }
 
   function routingGraph({ scope, open }, config, canvasSize) {
     const { root, clearance, margin } = config;
-    const bounds = scope === root ? { min: [0, 0], max: canvasSize } : rectangle(scope);
+    // The virtual root has no walls. Leave a perimeter for detours and self loops.
+    const rim = Math.max(10, clearance);
+    const bounds = scope === root
+      ? { min: [-rim, -rim], max: canvasSize.map(x => x + rim) }
+      : rectangle(scope);
     const obstacles = [];
     const portNodes = [];
     const contains = point => bounds.min.every((low, axis) => low <= point[axis] && point[axis] <= bounds.max[axis]);
     function addObstacle(rect, owner) {
       obstacles.push({
         owner,
-        min: rect.min.map(value => value - clearance),
-        max: rect.max.map(value => value + clearance)
+        min: rect.min.map(value => clean(value - clearance)),
+        max: rect.max.map(value => clean(value + clearance))
       });
     }
     function addTitle(rect) {
@@ -750,7 +1062,7 @@
         position[axis] = (sign < 0 ? rect.min : rect.max)[axis];
         const direction = inward ? -sign : sign;
         const escape = position.slice();
-        escape[axis] += direction * clearance;
+        escape[axis] = clean(escape[axis] + direction * clearance);
         if (!contains(escape) || obstacles.some(obstacle => obstacle.owner !== node &&
           (inside(position, obstacle) || segmentEnters(position, escape, axis, obstacle)))) continue;
         coordinates.forEach((values, index) => values.add(escape[index]));
@@ -814,40 +1126,6 @@
     return a.priority - b.priority || a.bendCount - b.bendCount || b.length - a.length;
   }
 
-  class RouteQueue {
-    items = [];
-
-    push(entry) {
-      const items = this.items;
-      let index = items.length;
-      items.push(entry);
-      while (index > 0) {
-        const parent = Math.floor((index - 1) / 2);
-        if (compareQueueEntries(items[parent], entry) <= 0) break;
-        items[index] = items[parent];
-        index = parent;
-      }
-      items[index] = entry;
-    }
-
-    pop() {
-      const items = this.items;
-      const first = items[0];
-      const last = items.pop();
-      if (!items.length) return first;
-      let index = 0;
-      while (index * 2 + 1 < items.length) {
-        let child = index * 2 + 1;
-        if (child + 1 < items.length && compareQueueEntries(items[child + 1], items[child]) < 0) child++;
-        if (compareQueueEntries(last, items[child]) <= 0) break;
-        items[index] = items[child];
-        index = child;
-      }
-      items[index] = last;
-      return first;
-    }
-  }
-
   function simplifyRoute(points) {
     const result = [];
     for (const point of points) {
@@ -903,7 +1181,7 @@
       }
       return estimates[id] = minimum;
     };
-    const queue = new RouteQueue();
+    const queue = new MinHeap(compareQueueEntries);
     const arrivals = new Array(points.length * 4);
     function offer(id, direction, length, bendCount, source, previous) {
       // Equal-length arrivals can have different costs for the next turn.
@@ -946,33 +1224,42 @@
   }
 
   function routeEdges(config, canvasSize) {
-    const cache = new Map();
+    // Route each group before releasing its grid. Distinct cross-scope
+    // paths can open different containers even when their LCA is the same.
+    const groups = new Map();
     const routes = new Map();
     for (const link of config.links) {
-      const region = routingRegion(link, config.root);
-      if (!cache.has(region.key)) cache.set(region.key, routingGraph(region, config, canvasSize));
-      const graph = cache.get(region.key);
-      const sources = graph.ports.get(link.source);
-      const targets = graph.ports.get(link.target);
-      let route = null;
-      if (link.source === link.target) {
-        for (const source of sources) {
-          const candidate = searchRoute(graph, [source], targets.filter(port => port !== source));
-          if (candidate && betterRoute(candidate.length, candidate.bendCount, route)) route = candidate;
-        }
-      } else {
-        route = searchRoute(graph, sources, targets);
-      }
-      routes.set(link.index, route ? {
-        status: "ROUTED",
-        sourcePort: route.source.name,
-        targetPort: route.target.name,
-        points: route.points,
-        length: route.length,
-        bendCount: route.bendCount
-      } : { status: "UNROUTABLE", points: [], length: null, bendCount: null });
+      const region = routingRegion(link);
+      if (!groups.has(region.key)) groups.set(region.key, { region, links: [] });
+      groups.get(region.key).links.push(link);
+    }
+    for (const { region, links } of groups.values()) {
+      const graph = routingGraph(region, config, canvasSize);
+      for (const link of links) routes.set(link.index, routeLink(graph, link));
     }
     return routes;
+  }
+
+  function routeLink(graph, link) {
+    const sources = graph.ports.get(link.source);
+    const targets = graph.ports.get(link.target);
+    let route = null;
+    if (link.source === link.target) {
+      for (const source of sources) {
+        const candidate = searchRoute(graph, [source], targets.filter(port => port !== source));
+        if (candidate && betterRoute(candidate.length, candidate.bendCount, route)) route = candidate;
+      }
+    } else {
+      route = searchRoute(graph, sources, targets);
+    }
+    return route ? {
+      status: "ROUTED",
+      sourcePort: route.source.name,
+      targetPort: route.target.name,
+      points: route.points,
+      length: route.length,
+      bendCount: route.bendCount
+    } : { status: "UNROUTABLE", points: [], length: null, bendCount: null };
   }
 
   const output = document.getElementById("output");
@@ -1013,8 +1300,8 @@
       return;
     }
     const [width, height] = result.stats.canvasSize;
-    const labelMargin = data.layout?.node?.margin?.[1] ?? 22;
-    const padding = 12;
+    const labelMargin = data.layout?.node?.margin?.[1] ?? sampleLayout.node.margin[1];
+    const padding = 20 + Math.max(10, data.layout?.edge?.clearance ?? sampleLayout.edge.clearance);
     const canvasWidth = Math.ceil(width) + padding * 2;
     const canvasHeight = Math.ceil(height) + padding * 2;
     const svg = svgElement("svg", {
@@ -1025,7 +1312,7 @@
       const { id, state, coordinate_in_canvas: [x, y], size: [w, h] } = node;
       const left = x - w / 2;
       const top = y - h / 2;
-      const group = svgElement("g", { "data-state": state });
+      const group = svgElement("g", { "data-state": state, "data-id": id });
       const title = data.nodes[id].title ?? id;
       const accessibleTitle = svgElement("title", {});
       accessibleTitle.textContent = title;
@@ -1035,7 +1322,8 @@
         "stroke-width": 1, "shape-rendering": "crispEdges"
       }));
       const labelHeight = state === "expanded" ? labelMargin : h;
-      const inset = Math.min(5, w / 4);
+      const container = state !== "atomic";
+      const inset = Math.min(container ? 19 : 5, w / 4);
       if (labelHeight > 0) {
         const labelArea = svgElement("svg", {
           x: left + inset, y: top, width: w - 2 * inset, height: labelHeight
@@ -1047,6 +1335,41 @@
         label.textContent = title;
         labelArea.append(label);
         group.append(labelArea);
+      }
+      if (container) {
+        const expanded = state === "expanded";
+        const toggle = svgElement("g", {
+          role: "button", tabindex: 0, "aria-expanded": expanded,
+          "aria-label": (expanded ? "折叠 " : "展开 ") + title
+        });
+        const cx = left + Math.min(11, w / 4), cy = top + (labelHeight || Math.min(20, h)) / 2;
+        toggle.append(svgElement("rect", {
+          class: "toggle", x: cx - 8, y: cy - 8, width: 16, height: 16, fill: "#fff"
+        }));
+        toggle.append(svgElement("path", {
+          d: "M" + (cx - 4) + " " + cy + "h8" + (expanded ? "" : "m-4 -4v8"), stroke: "#000"
+        }));
+        function changeState() {
+          const graph = readJsonObject(graphEditor);
+          graph.nodes[id].expanded = !expanded;
+          const { input } = graphEditor;
+          const top = input.scrollTop, left = input.scrollLeft;
+          input.value = JSON.stringify(graph, null, 2);
+          input.scrollTop = top;
+          input.scrollLeft = left;
+          input.dispatchEvent(new Event("input"));
+          for (const button of drawing.querySelectorAll('[role="button"]')) {
+            if (button.parentNode.getAttribute("data-id") === id) button.focus({ preventScroll: true });
+          }
+        }
+        toggle.addEventListener("click", changeState);
+        toggle.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            changeState();
+          }
+        });
+        group.append(toggle);
       }
       svg.append(group);
     }
@@ -1073,6 +1396,8 @@
           [backX + dy * across, backY - dx * across]].join(" ")
       }));
     }
+    lines.classList.add("routes");
+    arrows.classList.add("routes");
     svg.append(lines, arrows);
     drawing.replaceChildren(svg);
   }
@@ -1121,7 +1446,7 @@
       const data = { ...graph, layout: readJsonObject(layoutEditor) };
       const result = solve(data);
       draw(result, data);
-      highlight(output, JSON.stringify(result, null, 2));
+      highlight(output, JSON.stringify(result, (_, value) => typeof value === "number" ? clean(value) : value, 2));
     } catch (error) {
       drawing.replaceChildren();
       highlight(output, JSON.stringify({ error: error.message }, null, 2));

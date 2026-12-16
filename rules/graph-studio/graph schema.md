@@ -72,7 +72,6 @@
 | nodes[id].time.at | string \| number |
 | nodes[id].time.start | string \| number |
 | nodes[id].time.end | string \| number \| null |
-| nodes[id].space | integer ≥ 1 |
 | edges                    | array                            |
 | edges[]                  | object                           |
 | edges[].from           | string                           |
