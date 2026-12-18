@@ -128,7 +128,7 @@
     </div>
   </aside>
 </div>
-<script>
+<script id="engine">
   "use strict";
 
   class MinHeap {
@@ -240,7 +240,7 @@
     }
     const { size, gap, margin } = { ...sampleLayout.node, ...layout.node };
     const { clearance } = { ...sampleLayout.edge, ...layout.edge };
-    const { maxStates, maxPackingStates = maxStates } = { ...sampleLayout.optimization, ...layout.optimization };
+    const { maxStates } = { ...sampleLayout.optimization, ...layout.optimization };
     for (const [key, pair] of Object.entries({ size, gap, margin })) {
       if (!Array.isArray(pair) || pair.length !== 2 ||
           pair.some(x => !Number.isFinite(x) || (key === "size" ? x <= 0 : x < 0))) {
@@ -249,10 +249,6 @@
     }
     if (!Number.isFinite(clearance) || clearance < 0) throw new Error("edge.clearance 应为非负数。");
     if (!Number.isSafeInteger(maxStates) || maxStates < 0) throw new Error("optimization.maxStates 应为非负整数。");
-    if (!Number.isSafeInteger(maxPackingStates) || maxPackingStates < 0) {
-      throw new Error("optimization.maxPackingStates 应为非负整数。");
-    }
-
     const root = { id: null, children: [], links: [] };
     const byId = new Map();
     for (const [id, node] of Object.entries(nodes)) {
@@ -314,137 +310,275 @@
       if (source !== target) scope.links.push(link);
       links.push(link);
     });
-    return { root, visible, links, size, gap, margin, clearance, maxStates, maxPackingStates };
+    return { root, visible, links, size, gap, margin, clearance, maxStates };
   }
 
   function boundsOf(sizes, points) {
     const min = [Infinity, Infinity], max = [-Infinity, -Infinity];
-    const sides = [];
     for (let i = 0; i < sizes.length; i++) {
       if (!points[i]) continue;
       for (const k of axes) {
         const lo = points[i][k] - sizes[i][k] / 2, hi = points[i][k] + sizes[i][k] / 2;
-        if (lo < min[k]) { min[k] = lo; sides[2 * k] = i; }
-        if (hi > max[k]) { max[k] = hi; sides[2 * k + 1] = i; }
+        min[k] = Math.min(min[k], lo);
+        max[k] = Math.max(max[k], hi);
       }
     }
     const center = axes.map(k => (min[k] + max[k]) / 2);
     const size = axes.map(k => max[k] - min[k]);
-    return { min, max, sides, center, size, area: size[0] * size[1] };
+    return { min, max, center, size, area: size[0] * size[1] };
   }
 
-  // For a container-to-descendant link b = -1 represents the tight bounding-box center.
-  function score(sizes, links, points) {
+  const areaEps = 1e-5;
+
+  // a and b identify immediate children. b = -1 denotes this scope's tight center.
+  // Both offsets must survive independently until the signs have been chosen.
+  function delta(link, points, signs, center, k) {
+    const { a, b, u, v } = link;
+    return points[a][k] + signs[a][k] * u[k] -
+      (b < 0 ? center[k] : points[b][k] + signs[b][k] * v[k]);
+  }
+
+  function score(sizes, links, points, signs) {
     const bounds = boundsOf(sizes, points);
     let length = 0;
-    for (const { a, b, offset } of links) {
-      const p = points[a], q = b < 0 ? bounds.center : points[b];
-      if (p && q) length += Math.hypot(p[0] - q[0] + offset[0], p[1] - q[1] + offset[1]);
+    for (const edge of links) {
+      if (!points[edge.a] || (edge.b >= 0 && !points[edge.b])) continue;
+      length += Math.hypot(delta(edge, points, signs, bounds.center, 0),
+        delta(edge, points, signs, bounds.center, 1));
     }
-    return { points, bounds, length };
+    return { points, signs, bounds, length };
   }
 
-  function improves(next, best) {
-    return !best || next.length < best.length - geometryEps ||
-      (Math.abs(next.length - best.length) <= geometryEps && next.bounds.area < best.bounds.area - geometryEps);
+  function improves(trial, best) {
+    if (!best) return true;
+    const roundoff = 64 * Number.EPSILON * Math.max(1, best.length, trial.length);
+    return trial.length < best.length - roundoff ||
+      (Math.abs(trial.length - best.length) <= roundoff && trial.bounds.area < best.bounds.area - 64 * Number.EPSILON * best.bounds.area);
   }
 
   function spacing(sizes, gap, i, j, k) {
     return (sizes[i][k] + sizes[j][k]) / 2 + gap[k];
   }
 
-  function overlaps(sizes, gap, i, j, p, q) {
-    return axes.every(k => Math.abs(p[k] - q[k]) + geometryEps < spacing(sizes, gap, i, j, k));
-  }
-
-  function worstOverlap(sizes, gap, points, blocks = null) {
-    let pair = null, worst = 0;
-    function check(i, j) {
-      const dx = spacing(sizes, gap, i, j, 0), dy = spacing(sizes, gap, i, j, 1);
-      const x = Math.abs(points[i][0] - points[j][0]), y = Math.abs(points[i][1] - points[j][1]);
-      if (x + geometryEps >= dx || y + geometryEps >= dy) return;
-      const overlap = Math.min(1 - x / dx, 1 - y / dy);
-      if (overlap > worst) { worst = overlap; pair = [i, j]; }
-    }
-    if (blocks) {
-      for (let b = 1; b < blocks.length; b++) {
-        for (let a = 0; a < b; a++) {
-          for (const i of blocks[a]) for (const j of blocks[b]) check(i, j);
-        }
-      }
-    } else {
-      for (let j = 1; j < points.length; j++) {
-        for (let i = 0; i < j; i++) check(i, j);
+  function worstOverlap(sizes, gap, points) {
+    let worst = 0, pair = null;
+    for (let j = 1; j < sizes.length; j++) {
+      for (let i = 0; i < j; i++) {
+        const dx = spacing(sizes, gap, i, j, 0), dy = spacing(sizes, gap, i, j, 1);
+        const x = Math.abs(points[i][0] - points[j][0]), y = Math.abs(points[i][1] - points[j][1]);
+        if (x + geometryEps >= dx || y + geometryEps >= dy) continue;
+        const overlap = Math.min(1 - x / dx, 1 - y / dy);
+        if (overlap > worst) { worst = overlap; pair = [i, j]; }
       }
     }
     return pair;
   }
 
-  // Insert next to an incident rectangle. Align the real endpoints on the free axis.
-  function insertNode(i, sizes, gap, links, points, incumbent = null) {
-    let best = incumbent;
-    const bounds = boundsOf(sizes, points);
-    function consider(point) {
-      for (let j = 0; j < points.length; j++) {
-        if (points[j] && overlaps(sizes, gap, i, j, point, points[j])) return;
-      }
-      points[i] = point;
-      const trial = score(sizes, links, points);
-      if (improves(trial, best)) best = { ...trial, points: points.slice() };
-      points[i] = null;
-    }
-    function around(center, halfSize, aligned) {
-      for (const k of [1, 0]) {
-        for (const sign of k ? [-1, 1] : [1, -1]) {
-          const point = aligned.slice();
-          point[k] = center[k] + sign * (halfSize[k] + sizes[i][k] / 2 + gap[k]);
-          consider(point);
-        }
+  function makeModel(sizes, links, gap) {
+    const n = sizes.length;
+    const incident = sizes.map(() => []);
+    const weights = sizes.map(() => [0, 0]);
+    for (const edge of links) {
+      const { a, b, u, v } = edge;
+      incident[a].push(edge);
+      if (b >= 0) incident[b].push(edge);
+      for (const k of axes) {
+        weights[a][k] += Math.abs(u[k]);
+        if (b >= 0) weights[b][k] += Math.abs(v[k]);
       }
     }
-    for (const { a, b, offset } of links) {
-      if (i !== a && i !== b) continue;
-      const other = i === a ? b : a;
-      if (!points[other]) continue;
-      around(points[other], sizes[other].map(x => x / 2),
-        axes.map(k => points[other][k] + (a === i ? -1 : 1) * offset[k]));
+    // Each axis admits a global reflection. Fix one effective sign for that symmetry.
+    const fixed = weights.map(pair => pair.map(w => w ? 0 : 1));
+    for (const k of axes) {
+      const reference = fixed.find(pair => !pair[k]);
+      if (reference) reference[k] = 1;
     }
-    if (!best || incumbent) around(bounds.center, bounds.size.map(x => x / 2), bounds.center);
-    return best;
+
+    const span = axes.map(k => Math.max(...sizes.map(size => size[k])));
+    let area = Math.max(span[0] * span[1], sizes.reduce((sum, [w, h]) => sum + w * h, 0));
+    for (let j = 1; j < n; j++) {
+      for (let i = 0; i < j; i++) {
+        const [w, h] = sizes[i], [x, y] = sizes[j];
+        area = Math.max(area, Math.min((w + x + gap[0]) * Math.max(h, y),
+          Math.max(w, x) * (h + y + gap[1])));
+      }
+    }
+    // Equal rectangles: in a box admitting c horizontal pitches, partition
+    // centers into c strips of width < pitch. One strip has at least ceil(n/c)
+    // centers, all separated vertically. This is a bound, not a placement grid.
+    if (sizes.every(([w, h]) => w === span[0] && h === span[1])) {
+      let lower = Infinity;
+      for (let c = 1; c <= n; c++) {
+        const rows = Math.ceil(n / c);
+        lower = Math.min(lower, (c * (span[0] + gap[0]) - gap[0]) *
+          (rows * (span[1] + gap[1]) - gap[1]));
+      }
+      area = Math.max(area, lower);
+    }
+    return { n, sizes, links, gap, fixed, weights, incident, span, area,
+      needsContact: links.some(e => e.b < 0) };
   }
 
-  function greedy(sizes, gap, links) {
-    const neighbors = sizes.map(() => []);
-    for (const { a, b } of links) {
-      neighbors[a].push(b);
-      neighbors[b].push(a);
-    }
-    const points = sizes.map(() => null);
-    const count = sizes.map(() => 0);
-    for (let step = 0; step < points.length; step++) {
+  // Partial placements only order seed candidates. Only offer() may change the incumbent.
+  function seedLayouts(model, offer) {
+    const { n, sizes, links, gap, fixed, incident } = model;
+    const points = sizes.map(() => null), signs = sizes.map(() => [1, 1]);
+    const placed = [], order = [], count = sizes.map(() => 0);
+    for (let step = 0; step < n; step++) {
       let i = -1;
-      for (let j = 0; j < points.length; j++) {
+      for (let j = 0; j < n; j++) {
         if (points[j]) continue;
         if (i < 0 || count[j] > count[i] ||
-            (!step && neighbors[j].length > neighbors[i].length)) i = j;
+            (count[j] === count[i] && incident[j].length > incident[i].length)) i = j;
       }
-      points[i] = step ? insertNode(i, sizes, gap, links, points).points[i] : [0, 0];
-      for (const j of neighbors[i]) count[j]++;
+      let pick = null;
+      const bounds = step ? boundsOf(sizes, points) : null;
+      function consider(point) {
+        for (const j of placed) {
+          if (Math.abs(point[0] - points[j][0]) + geometryEps < spacing(sizes, gap, i, j, 0) &&
+              Math.abs(point[1] - points[j][1]) + geometryEps < spacing(sizes, gap, i, j, 1)) return;
+        }
+        points[i] = point;
+        const trial = score(sizes, links, points, signs);
+        if (improves(trial, pick)) pick = { ...trial, point, sign: signs[i] };
+        points[i] = null;
+      }
+      if (!step) consider([0, 0]);
+      else for (const sx of fixed[i][0] ? [1] : [1, -1]) {
+        for (const sy of fixed[i][1] ? [1] : [1, -1]) {
+          signs[i] = [sx, sy];
+          const contact = [new Set(), new Set()];
+          for (const j of placed) {
+            const align = [points[j]];
+            for (const { a, b, u, v } of incident[i]) {
+              if ((i === a ? b : a) !== j) continue;
+              align.push(axes.map(k => points[j][k] + signs[j][k] * (a === i ? v : u)[k]
+                - signs[i][k] * (a === i ? u : v)[k]));
+            }
+            for (const k of [1, 0]) {
+              for (const dir of k ? [-1, 1] : [1, -1]) {
+                const value = points[j][k] + dir * spacing(sizes, gap, i, j, k);
+                contact[k].add(value);
+                for (const target of align) {
+                  const p = target.slice();
+                  p[k] = value;
+                  consider(p);
+                }
+              }
+            }
+          }
+          // Intersection of two contact lines can fill a hole between unrelated siblings.
+          for (const x of contact[0]) for (const y of contact[1]) {
+            if (bounds.min[0] <= x && x <= bounds.max[0] &&
+                bounds.min[1] <= y && y <= bounds.max[1]) consider([x, y]);
+          }
+          for (const k of axes) for (const dir of [-1, 1]) {
+            const p = bounds.center.slice();
+            p[k] += dir * ((bounds.size[k] + sizes[i][k]) / 2 + gap[k]);
+            consider(p);
+          }
+        }
+      }
+      points[i] = pick.point;
+      signs[i] = pick.sign;
+      placed.push(i);
+      order.push(i);
+      for (const { a, b } of incident[i]) {
+        const j = i === a ? b : a;
+        if (j >= 0) count[j]++;
+      }
     }
-    return score(sizes, links, points);
+    offer(points, signs);
+    for (const k of axes) {
+      const line = sizes.map(() => [0, 0]);
+      let start = 0;
+      for (const i of order) {
+        line[i][k] = start + sizes[i][k] / 2;
+        start += sizes[i][k] + gap[k];
+      }
+      offer(line, signs);
+    }
   }
 
-  // Incremental dual simplex for min sum(t), A x <= b, x >= 0. A translation
-  // always makes both coordinate minima zero. New cuts preserve dual feasibility.
+  // Longest paths give the smallest spans and detect inconsistent separations.
+  // A constraint [i,j,k,d] means p[j][k] - p[i][k] >= d.
+  function strengthen(model, state) {
+    const { n, sizes, gap, links } = model;
+    const { fixed, touch, separation } = state;
+    const span = model.span.slice();
+    const distances = axes.map(k => {
+      const dist = sizes.map((_, i) => sizes.map((_, j) => i === j ? 0 : -Infinity));
+      for (const [i, j, axis, d] of separation) {
+        if (k === axis) dist[i][j] = Math.max(dist[i][j], d);
+      }
+      const lo = touch[2 * k], hi = touch[2 * k + 1];
+      for (let i = 0; i < n; i++) {
+        if (lo >= 0) dist[lo][i] = Math.max(dist[lo][i], (sizes[i][k] - sizes[lo][k]) / 2);
+        if (hi >= 0) dist[i][hi] = Math.max(dist[i][hi], (sizes[i][k] - sizes[hi][k]) / 2);
+      }
+      for (let t = 0; t < n; t++) {
+        for (let i = 0; i < n; i++) {
+          if (dist[i][t] === -Infinity) continue;
+          for (let j = 0; j < n; j++) {
+            dist[i][j] = Math.max(dist[i][j], dist[i][t] + dist[t][j]);
+          }
+          if (dist[i][i] > geometryEps) return null;
+        }
+      }
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        span[k] = Math.max(span[k], dist[i][j] + (sizes[i][k] + sizes[j][k]) / 2);
+      }
+      return dist;
+    });
+    if (distances.includes(null)) return false;
+
+    // With no length variables the two axes decouple. Longest paths from the
+    // lower walls attain both minimum spans simultaneously in this relaxation.
+    if (!links.length) {
+      state.earliest = sizes.map((_, j) => axes.map(k =>
+        Math.max(...sizes.map((size, i) => size[k] / 2 + distances[k][i][j]))));
+    }
+    const atFloor = [];
+    const floors = links.map(({ a, b, u, v }) => {
+      if (b < 0) {
+        atFloor.push(n === 1 ? u.map(Math.abs) : [0, 0]);
+        return n === 1 ? Math.hypot(...u) : 0;
+      }
+      const base = [], separated = [];
+      for (const k of axes) {
+        const f = fixed[a][k], g = fixed[b][k];
+        const offset = f * u[k] - g * v[k];
+        const radius = (f ? 0 : Math.abs(u[k])) + (g ? 0 : Math.abs(v[k]));
+        const d = distances[k];
+        base[k] = Math.max(0, d[b][a] + offset - radius, d[a][b] - offset - radius);
+        separated[k] = Math.max(base[k], spacing(sizes, gap, a, b, k) - Math.abs(offset) - radius);
+      }
+      // If a layout attains this floor, each axis must attain the corresponding
+      // component minimum in at least one minimizing separation alternative.
+      const x = Math.hypot(separated[0], base[1]), y = Math.hypot(base[0], separated[1]);
+      atFloor.push([x <= y ? separated[0] : base[0], y <= x ? separated[1] : base[1]]);
+      return Math.min(x, y);
+    });
+    state.floors = floors;
+    state.atFloor = atFloor;
+    state.span = span;
+    state.lo = Math.max(state.lo, span[0]);
+    state.lengthLower = Math.max(state.lengthLower, floors.reduce((s, x) => s + x, 0));
+    state.areaLower = Math.max(state.areaLower, state.lo * span[1]);
+    return state.lo <= state.hi + geometryEps;
+  }
+
+  // Incremental dual simplex for min c.x, A x <= b, x >= 0.
+  // Added support planes preserve dual feasibility of the previous basis.
   class CutTableau {
-    constructor(n, edgeCount) {
-      this.width = 2 * n + edgeCount;
+    constructor(objective) {
+      this.width = objective.length;
       this.columns = Array.from({ length: this.width }, (_, i) => i);
       this.basis = [];
       this.rows = [];
       this.constraints = [];
       this.cost = new Float64Array(this.width + 1);
-      this.cost.fill(1, 2 * n, this.width);
+      this.cost.set(objective);
       this.objective = this.cost.slice();
     }
 
@@ -489,7 +623,7 @@
           if (pivot[j] >= -1e-9 || cost[j] / -pivot[j] > limit) continue;
           if (c < 0 || pivot[j] < pivot[c] || (pivot[j] === pivot[c] && columns[j] < columns[c])) c = j;
         }
-        if (c < 0) return null;
+        if (c < 0) { this.failedRow = r; return null; }
         const inverse = 1 / pivot[c];
         pivot[c] = 1;
         for (let j = 0; j <= w; j++) pivot[j] *= inverse;
@@ -506,588 +640,337 @@
       return null;
     }
 
-    // Reconstruct nonnegative dual multipliers from slack columns. Bound
-    // floating-point stationarity residuals instead of pruning on primal cost.
-    lowerBound(radius) {
-      const residual = this.objective.slice();
+    // Reconstruct nonnegative multipliers from original slacks. Penalize
+    // negative reduced costs on a bounded representative of each competitive
+    // layout. A failed pivot is infeasible only with a verified Farkas row.
+    certificate(radius, failedRow = -1) {
+      const w = this.width;
+      const residual = failedRow < 0 ? this.objective.slice() : new Float64Array(w);
+      const prices = failedRow < 0 ? this.cost : this.rows[failedRow];
       let lower = 0, scale = 1;
-      this.columns.forEach((id, j) => {
-        if (id < this.width) return;
-        const y = Math.max(0, this.cost[j]);
-        const { coeff, rhs } = this.constraints[id - this.width];
+      // With <= 10 binary fractional bits per input, products have <= 20.
+      // Below 2^32 in absolute sum they and their partial sums are exact.
+      let exact = true;
+      const dyadic = value => Number.isSafeInteger(value * 1024);
+      const accumulate = (id, y) => {
+        if (id < w || y <= 0) return;
+        const { coeff, rhs } = this.constraints[id - w];
+        exact &&= dyadic(y) && dyadic(rhs);
         lower -= y * rhs;
-        scale += y * (Math.abs(rhs) + radius);
-        for (let i = 0; i < this.width; i++) residual[i] += y * coeff[i];
-      });
+        scale += y * Math.abs(rhs);
+        for (let i = 0; i < w; i++) {
+          exact &&= dyadic(coeff[i]);
+          const term = y * coeff[i];
+          residual[i] += term;
+          scale += Math.abs(term) * radius;
+        }
+      };
+      if (failedRow >= 0) accumulate(this.basis[failedRow], 1);
+      this.columns.forEach((id, j) => accumulate(id, prices[j]));
+      if (exact && scale < 2 ** 32 && residual.every(x => x >= 0)) return Math.max(0, lower);
       for (const value of residual) lower += Math.min(value, 0) * radius;
-      lower -= scale * this.width * 16 * Number.EPSILON;
+      lower -= scale * (w + 2) * 8 * Number.EPSILON;
       return Number.isFinite(lower) ? Math.max(0, lower) : 0;
     }
   }
 
-  // Each difference constraint [i, j, k, d] means p[j][k] - p[i][k] >= d.
-  function touching(sizes, sides) {
-    const constraints = [];
-    if (!sides) return constraints;
-    for (const k of axes) {
-      const lo = sides[2 * k], hi = sides[2 * k + 1];
-      sizes.forEach((size, i) => {
-        if (lo !== i) constraints.push([lo, i, k, (size[k] - sizes[lo][k]) / 2]);
-        if (hi !== i) constraints.push([i, hi, k, (size[k] - sizes[hi][k]) / 2]);
-      });
+  // Outer approximation of the second-order cones. Coordinates are measured
+  // from the lower left. Free signs are 1 - 2*f, 0 <= f <= 1, and each length
+  // variable stores the excess over a proven per-edge minimum.
+  function relax(model, state, best, heightMode) {
+    const { n, sizes, gap, links } = model;
+    const { separation, fixed, touch, floors, span } = state;
+    if (!links.length) {
+      return { points: state.earliest, signs: fixed, size: span, lower: span[1] };
     }
-    return constraints;
-  }
-
-  function fixedSeparations(sizes, gap, points) {
-    const constraints = [];
-    for (let i = 0; i < sizes.length; i++) {
-      for (let j = 0; j < i; j++) {
-        const k = Math.abs(points[i][1] - points[j][1]) + geometryEps >= spacing(sizes, gap, i, j, 1) ? 1 : 0;
-        const [a, b] = points[i][k] < points[j][k] ? [i, j] : [j, i];
-        constraints.push([a, b, k, spacing(sizes, gap, i, j, k)]);
+    const frame = 2 * n;
+    let next = frame + 2;
+    const flips = fixed.map(pair => pair.map(sign => sign ? -1 : next++));
+    const firstLength = next;
+    const objective = new Float64Array(firstLength + links.length);
+    if (heightMode) objective[frame + 1] = 1;
+    else objective.fill(1, firstLength);
+    const lp = new CutTableau(objective);
+    const baseLength = floors.reduce((sum, x) => sum + x, 0);
+    function row() { return new Float64Array(lp.width); }
+    function limit(i, a, rhs, j = -1, b = 0) {
+      const c = row();
+      c[i] = a;
+      if (j >= 0) c[j] += b;
+      lp.add(c, rhs);
+    }
+    for (let i = 0; i < n; i++) for (const k of axes) {
+      const p = 2 * i + k, extent = frame + k, r = sizes[i][k] / 2;
+      limit(p, -1, -r);
+      limit(p, 1, -r, extent, -1);
+      if (touch[2 * k] === i) limit(p, 1, r);
+      if (touch[2 * k + 1] === i) limit(p, -1, r, extent, 1);
+      if (!fixed[i][k]) limit(flips[i][k], 1, 1);
+    }
+    for (const [i, j, k, d] of separation) limit(2 * i + k, 1, -d, 2 * j + k, -1);
+    if (heightMode) {
+      limit(frame, 1, state.hi);
+      if (links.length) {
+        const cap = row();
+        cap.fill(1, firstLength);
+        lp.add(cap, Math.max(0, best.length - baseLength));
       }
     }
-    return constraints;
-  }
 
-  // Max-plus closure detects positive cycles. Even an unbranched pair
-  // must eventually separate, which gives an independent per-edge bound.
-  function separationBound(sizes, gap, links, constraints) {
-    const n = sizes.length;
-    const dist = axes.map(() => sizes.map((_, i) => sizes.map((_, j) => i === j ? 0 : -Infinity)));
-    for (const [i, j, k, d] of constraints) dist[k][i][j] = Math.max(dist[k][i][j], d);
-    for (const matrix of dist) {
-      for (let t = 0; t < n; t++) {
-        for (let i = 0; i < n; i++) {
-          if (matrix[i][t] === -Infinity) continue;
-          for (let j = 0; j < n; j++) {
-            matrix[i][j] = Math.max(matrix[i][j], matrix[i][t] + matrix[t][j]);
-          }
-          if (matrix[i][i] > geometryEps) return Infinity;
-        }
-      }
-    }
-    let total = 0;
-    for (const { a, b, offset } of links) {
-      if (b < 0) continue;
-      const [x, y] = axes.map(k => Math.max(0, dist[k][b][a] + offset[k], dist[k][a][b] - offset[k]));
-      const dx = Math.max(x, spacing(sizes, gap, a, b, 0) - Math.abs(offset[0]));
-      const dy = Math.max(y, spacing(sizes, gap, a, b, 1) - Math.abs(offset[1]));
-      total += Math.min(Math.hypot(dx, y), Math.hypot(x, dy));
-    }
-    return total;
-  }
-
-  // Outer approximation of ||p_a - p_b + offset||₂ <= t_e. At each
-  // violation add the supporting half-space along the current displacement.
-  // All cuts are retained. Actual Euclidean lengths give the feasible cost.
-  function relax(sizes, links, constraints, sides, upper, gap, tolerance = lengthEps) {
-    const n = sizes.length, lp = new CutTableau(n, links.length);
-    for (const [i, j, k, d] of constraints) {
-      const row = new Float64Array(lp.width);
-      row[2 * i + k] = 1;
-      row[2 * j + k] = -1;
-      lp.add(row, -d);
-    }
-    function addSupport(e, nx, ny) {
-      const { a, b, offset } = links[e];
-      const row = new Float64Array(lp.width);
-      row[2 * n + e] = -1;
-      let rhs = 0;
+    function support(e, nx, ny, bound = null) {
+      const { a, b, u, v } = links[e];
+      const c = row();
+      if (bound === null) c[firstLength + e] = -1;
+      let rhs = bound ?? floors[e];
       for (const k of axes) {
-        const normal = k === 0 ? nx : ny;
-        row[2 * a + k] += normal;
-        rhs -= normal * offset[k];
-        if (b >= 0) row[2 * b + k] -= normal;
+        const normal = k ? ny : nx;
+        c[2 * a + k] += normal;
+        rhs -= normal * (fixed[a][k] || 1) * u[k];
+        if (!fixed[a][k]) c[flips[a][k]] -= 2 * normal * u[k];
+        if (b < 0) c[frame + k] -= normal / 2;
         else {
-          const lo = sides[2 * k], hi = sides[2 * k + 1];
-          row[2 * lo + k] -= normal / 2;
-          row[2 * hi + k] -= normal / 2;
-          rhs += normal * (sizes[hi][k] - sizes[lo][k]) / 4;
+          c[2 * b + k] -= normal;
+          rhs += normal * (fixed[b][k] || 1) * v[k];
+          if (!fixed[b][k]) c[flips[b][k]] += 2 * normal * v[k];
         }
       }
-      lp.add(row, rhs);
+      lp.add(c, rhs);
     }
-    // Start with t >= max(|dx|, |dy|) so early, nearly parallel cuts
-    // cannot send an unconstrained endpoint arbitrarily far away.
-    for (let e = 0; e < links.length; e++) {
-      addSupport(e, 1, 0);
-      addSupport(e, -1, 0);
-      addSupport(e, 0, 1);
-      addSupport(e, 0, -1);
+    function addFloorBounds() {
+      for (let e = 0; e < links.length; e++) {
+        const [x, y] = state.atFloor[e];
+        support(e, 1, 0, x);
+        support(e, -1, 0, x);
+        support(e, 0, 1, y);
+        support(e, 0, -1, y);
+      }
     }
-    // For any competitive solution, all t <= upper. On each side of
-    // the center, empty coordinate gaps greater than this step can be
-    // shortened symmetrically: no ordinary or container link spans them.
-    const step = upper + Math.max(...sizes.flat()) + Math.max(...gap);
+    if (heightMode && baseLength === best.length) addFloorBounds();
+    else for (let e = 0; e < links.length; e++) {
+      support(e, 1, 0);
+      support(e, -1, 0);
+      support(e, 0, 1);
+      support(e, 0, -1);
+    }
+    function unpack(x) {
+      const points = sizes.map((_, i) => [x[2 * i], x[2 * i + 1]]);
+      const signs = fixed.map((pair, i) => pair.map((sign, k) => sign || 1 - 2 * x[flips[i][k]]));
+      return { points, signs, size: [x[frame], x[frame + 1]] };
+    }
+
+    // No competitive edge can bridge a gap larger than step. In each axis,
+    // close such gaps in the sorted absolute distances to the frame center,
+    // moving both extremes inward equally. Contacts, signs and D survive,
+    // while spans only decrease (the LP does not impose W >= interval.lo).
+    const step = 1 + best.length + Math.max(...model.span) + Math.max(...gap);
     const radius = 2 * (n + 1) * step;
+    let lower = heightMode ? span[1] : state.lengthLower;
     let result = null;
-    for (let round = 0; round < 24; round++) {
+    for (let round = 0; round < 40; round++) {
       const x = lp.solve();
-      if (!x) break;
-      const lower = Math.max(result?.lower ?? 0, lp.lowerBound(radius));
-      if (lower > upper + lengthEps) return { lower };
-      if (x.some(value => value < -geometryEps || value > radius)) break;
-      const points = sizes.map((_, i) => [clean(x[2 * i]), clean(x[2 * i + 1])]);
-      if (constraints.some(([i, j, k, d]) => points[j][k] - points[i][k] < d - geometryEps)) break;
-      const candidate = score(sizes, links, points);
-      // The dual bound increases, but actual lengths need not be monotone.
-      if (!result || candidate.length < result.candidate.length) result = { lower, candidate };
-      else result.lower = lower;
-      if (result.candidate.length <= lower + tolerance) break;
-      let cuts = 0;
-      links.forEach(({ a, b, offset }, e) => {
-        const p = points[a], q = b < 0 ? candidate.bounds.center : points[b];
-        const delta = axes.map(k => p[k] - q[k] + offset[k]);
-        const length = Math.hypot(...delta);
-        if (length <= x[2 * n + e] + 1e-9) return;
-        addSupport(e, delta[0] / length, delta[1] / length);
-        cuts++;
-      });
-      if (!cuts) break;
-    }
-    return result;
-  }
-
-  function optimize(sizes, links, { gap, maxStates }, search, initial = null) {
-    const n = sizes.length;
-    let best = initial ? score(sizes, links, initial) : greedy(sizes, gap, links);
-    const joint = initial !== null;
-    if (joint) search.jointScopes++;
-    if (n <= 1) return best;
-    const local = n > 10 || links.length > 18;
-    const beam = n > 5 || links.length > 10 || (joint && n > 4);
-    const beamWidth = n > 8 || links.length > 12 ? 4 : 12;
-    if (!maxStates) {
-      search.complete = false;
-      search.budgetExhausted = true;
-      return best;
-    }
-
-    function accept(candidate) {
-      if (candidate && improves(candidate, best) && !worstOverlap(sizes, gap, candidate.points)) best = candidate;
-    }
-    function refine(tolerance) {
-      const sides = joint ? best.bounds.sides : null;
-      const fixed = fixedSeparations(sizes, gap, best.points).concat(touching(sizes, sides));
-      accept(relax(sizes, links, fixed, sides, best.length, gap, tolerance)?.candidate);
-    }
-
-    // Reinsert the endpoints of long edges, keeping other nodes as fixed
-    // obstacles. Score the whole scope, including links out of the neighborhood.
-    if (local) {
-      search.complete = false;
-      search.localSearches++;
-      let remaining = maxStates;
-      for (let pass = 0; pass < 4 && remaining; pass++) {
-        const before = best;
-        const longest = sizes.map(() => 0), neighbor = sizes.map(() => -1);
-        for (const { a, b, offset } of links) {
-          const p = best.points[a], q = b < 0 ? best.bounds.center : best.points[b];
-          const length = Math.hypot(p[0] - q[0] + offset[0], p[1] - q[1] + offset[1]);
-          if (length > longest[a]) { longest[a] = length; neighbor[a] = b; }
-          if (b >= 0 && length > longest[b]) { longest[b] = length; neighbor[b] = a; }
-        }
-        for (const i of sizes.map((_, i) => i).sort((a, b) => longest[b] - longest[a])) {
-          const points = best.points.slice();
-          points[i] = null;
-          best = insertNode(i, sizes, gap, links, points, best);
-          const j = neighbor[i];
-          if (j >= 0 && n > 2) {
-            const trial = best.points.slice();
-            trial[i] = trial[j] = null;
-            const first = insertNode(j, sizes, gap, links, trial);
-            accept(insertNode(i, sizes, gap, links, first.points.slice()));
-          }
-          search.states++;
-          if (--remaining === 0) break;
-        }
-        if (best === before) break;
-      }
-      if (!remaining) search.budgetExhausted = true;
-      if (n <= 16 && links.length <= 28) refine(lengthEps);
-      return best;
-    }
-
-    refine(lengthEps);
-    const startSides = joint ? best.bounds.sides : null;
-
-    const compare = (a, b) => a.lower - b.lower || b.depth - a.depth || a.order - b.order;
-    const queue = new MinHeap(compare);
-    let order = 0;
-    function enqueue(constraints, sides, bound, depth) {
-      const lower = Math.max(bound, separationBound(sizes, gap, links, constraints));
-      if (lower <= best.length + lengthEps) queue.push({ constraints, sides, lower, depth, order: order++ });
-    }
-    if (!joint) enqueue([], null, 0, 0);
-    else if (n <= 4) {
-      for (let mask = 0; mask < n ** 4; mask++) {
-        const sides = [0, 1, 2, 3].map(k => Math.floor(mask / n ** k) % n);
-        enqueue(touching(sizes, sides), sides, 0, 0);
-      }
-    } else {
-      search.complete = false;
-      enqueue(touching(sizes, startSides), startSides, 0, 0);
-      for (let k = 0; k < 4; k++) {
-        for (let i = 0; i < n; i++) {
-          if (i === startSides[k]) continue;
-          const sides = startSides.slice();
-          sides[k] = i;
-          enqueue(touching(sizes, sides), sides, 0, 0);
-        }
-      }
-    }
-
-    const perDepth = [];
-    let remaining = maxStates;
-    while (queue.peek() && queue.peek().lower <= best.length + lengthEps) {
-      if (!remaining) {
-        search.complete = false;
-        search.budgetExhausted = true;
+      if (!x) {
+        if (lp.failedRow >= 0 && lp.certificate(radius, lp.failedRow) > 0) return { infeasible: true };
         break;
       }
-      const { constraints, sides, lower, depth } = queue.pop();
-      if (beam && perDepth[depth] >= beamWidth) {
-        search.complete = false;
-        search.beamPruned++;
-        continue;
+      lower = Math.max(lower, lp.certificate(radius) + (heightMode ? 0 : baseLength));
+      if (!heightMode && lower > best.length + lengthEps) return { lower };
+      if (heightMode && state.lo * lower >= best.bounds.area) return { lower };
+      if (x.some(value => value < -geometryEps || value > radius)) break;
+      const { points, signs, size } = unpack(x);
+      const center = size.map(value => value / 2);
+      if (separation.some(([i, j, k, d]) => points[j][k] - points[i][k] < d - geometryEps) ||
+          signs.some(pair => pair.some(s => Math.abs(s) > 1 + geometryEps))) break;
+      let cuts = 0, error = 0;
+      for (let e = 0; e < links.length; e++) {
+        const dx = delta(links[e], points, signs, center, 0);
+        const dy = delta(links[e], points, signs, center, 1);
+        const distance = Math.hypot(dx, dy);
+        const violation = distance - floors[e] - x[firstLength + e];
+        if (violation <= 1e-10) continue;
+        error += violation;
+        // Round toward the unit ball to keep the cut valid at machine precision.
+        const scale = (1 - 4 * Number.EPSILON) / distance;
+        support(e, dx * scale, dy * scale);
+        cuts++;
       }
-      perDepth[depth] = (perDepth[depth] ?? 0) + 1;
-      remaining--;
-      search.states++;
-      const result = relax(sizes, links, constraints, sides, best.length, gap);
-      if (!result) {
-        search.complete = false;
-        continue;
-      }
-      const bound = Math.max(lower, result.lower);
-      if (bound > best.length + lengthEps) continue;
-      const { candidate } = result;
-      const pair = worstOverlap(sizes, gap, candidate.points);
-      if (!pair) {
-        accept(candidate);
-        if (candidate.length > bound + lengthEps) search.complete = false;
-        continue;
-      }
-      const [a, b] = pair;
-      for (const k of [1, 0]) {
-        const d = spacing(sizes, gap, a, b, k);
-        for (const [i, j] of [[b, a], [a, b]]) {
-          enqueue([...constraints, [i, j, k, d]], sides, bound, depth + 1);
+      result = { points, signs, size };
+      if (!cuts || error <= 1e-9) break;
+      // Discrete conflicts can already be split on this weaker relaxation.
+      // Children reconstruct their own support planes; no incumbent is frozen.
+      if (round >= 2 && worstOverlap(sizes, gap, points)) break;
+    }
+    // A tangent approximation can leave a tiny transverse displacement when
+    // the attainable length is exactly the geometric bound. Test attainment
+    // in the LP itself. This extra solve proposes a candidate only, never a bound.
+    if (!heightMode && result && lower <= baseLength + lengthEps && !worstOverlap(sizes, gap, result.points)) {
+      addFloorBounds();
+      const x = lp.solve();
+      if (x) result.floorTrial = unpack(x);
+    }
+    return { ...result, lower };
+  }
+
+  function solveSet(sizes, links, { gap, maxStates }) {
+    const model = makeModel(sizes, links, gap);
+    const { n, weights, needsContact } = model;
+    let best = null;
+    function offer(points, signs) {
+      if (points.length !== n || points.some(p => !p || !p.every(Number.isFinite)) ||
+          signs.some(pair => pair.some(s => s !== 1 && s !== -1)) || worstOverlap(sizes, gap, points)) return;
+      const trial = score(sizes, links, points, signs);
+      if (Number.isFinite(trial.length) && Number.isFinite(trial.bounds.area) && improves(trial, best)) best = trial;
+    }
+    seedLayouts(model, offer);
+    if (!best) throw new Error("无法构造有限的初始布局，请检查节点尺寸和间距。");
+
+    let states = 0, order = 0;
+    const queue = new MinHeap((a, b) => a.lengthLower - b.lengthLower || a.areaLower - b.areaLower ||
+      b.depth - a.depth || a.order - b.order);
+    const unresolved = [];
+    // An approximate length match never authorizes area pruning.
+    function dominated(s) {
+      return s.lengthLower > best.length + lengthEps ||
+        (s.lengthLower >= best.length && s.areaLower >= best.bounds.area);
+    }
+    function enqueue(parent, change) {
+      const s = { ...parent, ...change, depth: parent.depth + 1, order: order++ };
+      if (strengthen(model, s) && !dominated(s)) queue.push(s);
+    }
+    enqueue({ depth: -1, lengthLower: 0, areaLower: model.area }, {
+      separation: [], fixed: model.fixed, touch: [-1, -1, -1, -1], lo: model.span[0], hi: Infinity
+    });
+
+    function branch(s, r) {
+      const pair = worstOverlap(sizes, gap, r.points);
+      if (pair) {
+        const [a, b] = pair;
+        for (const k of [1, 0]) for (const [i, j] of [[b, a], [a, b]]) {
+          enqueue(s, { separation: [...s.separation, [i, j, k, spacing(sizes, gap, i, j, k)]] });
         }
+        return true;
       }
-    }
-    // Refine the continuous coordinates before passing offsets to the parent.
-    refine(1e-8);
-    return best;
-  }
-
-  function components(count, links) {
-    const parent = Array.from({ length: count }, (_, i) => i);
-    function find(i) {
-      while (parent[i] !== i) {
-        parent[i] = parent[parent[i]];
-        i = parent[i];
+      let priority = 0, axis, index;
+      for (let i = 0; i < n; i++) for (const k of axes) {
+        const fraction = 1 - Math.abs(r.signs[i][k]);
+        if (s.fixed[i][k] || fraction <= 1e-9 || fraction * weights[i][k] <= priority) continue;
+        priority = fraction * weights[i][k];
+        axis = k;
+        index = i;
       }
-      return i;
-    }
-    for (const { a, b } of links) parent[find(a)] = find(b);
-    const groups = new Map(), index = [];
-    for (let i = 0; i < count; i++) {
-      const id = find(i);
-      if (!groups.has(id)) groups.set(id, { ids: [], links: [] });
-      index[i] = groups.get(id).ids.push(i) - 1;
-    }
-    for (const { a, b, offset } of links) {
-      groups.get(find(a)).links.push({ a: index[a], b: index[b], offset });
-    }
-    return Array.from(groups.values());
-  }
-
-  // MaxRects, no rotation. Store free rectangles as left, bottom, right, top.
-  function splitFree(free, x, y, right, top) {
-    const next = [];
-    for (const box of free) {
-      const [l, b, r, t] = box;
-      if (l >= right || b >= top || r <= x || t <= y) next.push(box);
-      else {
-        if (x > l) next.push([l, b, x, t]);
-        if (y > b) next.push([l, b, r, y]);
-        if (right < r) next.push([right, b, r, t]);
-        if (top < t) next.push([l, top, r, t]);
+      if (priority > 0) {
+        for (const sign of [1, -1]) {
+          const fixed = s.fixed.slice();
+          fixed[index] = fixed[index].slice();
+          fixed[index][axis] = sign;
+          enqueue(s, { fixed });
+        }
+        return true;
       }
-    }
-    return next.filter(([l, b, r, t], i) => !next.some(([x, y, u, v], j) =>
-      i !== j && x <= l && y <= b && r <= u && t <= v &&
-      (j < i || x < l || y < b || r < u || t < v)));
-  }
-
-  function initialPacking(groups, gap) {
-    const items = groups.map(({ bounds: { size } }, i) => ({ i, w: size[0] + gap[0], h: size[1] + gap[1] }));
-    const maxWidth = items.reduce((s, a) => s + a.w, 0);
-    const maxHeight = items.reduce((s, a) => s + a.h, 0);
-    const minWidth = items.reduce((w, a) => Math.max(w, a.w), 0);
-    const square = Math.sqrt(items.reduce((s, a) => s + a.w * a.h, 0));
-    // A single row and a single column are feasible even if a trial bin fails.
-    let best;
-    for (const k of axes) {
-      const offsets = [];
-      let span = 0, cross = 0;
-      for (const { i, w, h } of items) {
-        offsets[i] = k === 0 ? [span, 0] : [0, span];
-        span += k === 0 ? w : h;
-        cross = Math.max(cross, k === 0 ? h : w);
-      }
-      const area = (span - gap[k]) * (cross - gap[1 - k]);
-      if (!best || area < best.area) best = { area, offsets, order: items, width: k === 0 ? span : cross };
-    }
-    function test(width, order) {
-      let free = [[0, 0, width, maxHeight]];
-      const offsets = [];
-      let right = 0, top = 0;
-      for (const { i, w, h } of order) {
-        let short = Infinity, long = Infinity, origin;
-        for (const [x, y, r, t] of free) {
-          const dw = r - x - w, dh = t - y - h;
-          if (Math.min(dw, dh) < -geometryEps) continue;
-          if (Math.min(dw, dh) < short || (Math.min(dw, dh) === short && Math.max(dw, dh) < long)) {
-            short = Math.min(dw, dh);
-            long = Math.max(dw, dh);
-            origin = [x, y];
+      if (needsContact) {
+        const bounds = boundsOf(sizes, r.points);
+        for (let side = 0; side < 4; side++) {
+          const k = Math.floor(side / 2);
+          const slack = side % 2 ? r.size[k] - bounds.max[k] : bounds.min[k];
+          if (slack <= geometryEps || s.touch[side] >= 0) continue;
+          for (let i = 0; i < n; i++) {
+            const touch = s.touch.slice();
+            touch[side] = i;
+            enqueue(s, { touch });
           }
-        }
-        if (!origin) return;
-        const [x, y] = origin;
-        offsets[i] = origin;
-        right = Math.max(right, x + w);
-        top = Math.max(top, y + h);
-        free = splitFree(free, x, y, x + w, y + h);
-      }
-      const area = (right - gap[0]) * (top - gap[1]);
-      if (area < best.area - geometryEps) best = { area, offsets, order, width };
-    }
-    const steps = 12, stride = (maxWidth - minWidth) / steps;
-    const widths = new Set([minWidth, maxWidth, Math.max(minWidth, Math.min(maxWidth, square))]);
-    for (let i = 1; i < steps; i++) widths.add(minWidth + stride * i);
-    for (const key of [a => a.w * a.h, a => Math.max(a.w, a.h), a => a.w]) {
-      const order = items.slice().sort((a, b) => key(b) - key(a));
-      for (const width of widths) test(width, order);
-    }
-    const near = best.width;
-    for (let i = -3; i <= 3; i++) {
-      const w = near + i * stride / 4;
-      if (w >= minWidth && w <= maxWidth) test(w, best.order);
-    }
-    for (let j = 1; j < Math.min(groups.length, 12); j++) {
-      const order = best.order.slice();
-      [order[j - 1], order[j]] = [order[j], order[j - 1]];
-      test(best.width, order);
-    }
-    const points = [];
-    groups.forEach(({ ids, points: local, bounds }, index) => {
-      ids.forEach((i, j) => {
-        points[i] = axes.map(k => best.offsets[index][k] + local[j][k] - bounds.min[k]);
-      });
-    });
-    return points;
-  }
-
-  // Each edge [a, b, axis, d] requires T[b] >= T[a] + d on one axis.
-  // A zero-weight source reaches every component. Negative edge weights
-  // are legal, so only a positive cycle makes the constraints infeasible.
-  function packingOrigins(count, constraints) {
-    const origins = Array.from({ length: count }, () => [0, 0]);
-    for (let pass = 0; pass < count; pass++) {
-      let changed = false;
-      for (const [a, b, k, d] of constraints) {
-        const next = origins[a][k] + d;
-        if (!Number.isFinite(next)) return { unresolved: true };
-        if (next <= origins[b][k] + geometryEps / 4) continue;
-        if (pass === count - 1) return { infeasible: true };
-        origins[b][k] = next;
-        changed = true;
-      }
-      if (!changed) break;
-    }
-    return { origins };
-  }
-
-  // Branch on colliding child rectangles, never on whole component envelopes.
-  // A block is a list of direct child indices with fixed relative positions.
-  function searchPacking(blocks, sizes, gap, best, report, limit, beamWidth) {
-    const local = [], owner = [];
-    const spans = blocks.map((ids, b) => {
-      const box = boundsOf(ids.map(i => sizes[i]), ids.map(i => best.points[i]));
-      for (const i of ids) {
-        owner[i] = b;
-        local[i] = axes.map(k => best.points[i][k] - box.min[k]);
-      }
-      return box.size;
-    });
-
-    const queue = new MinHeap((a, b) => a.lower - b.lower ||
-      b.constraints.length - a.constraints.length || a.order - b.order);
-    const perDepth = [];
-    let order = 0, skipped = Infinity;
-    function enqueue(constraints, inherited) {
-      const { origins, infeasible, unresolved } = packingOrigins(blocks.length, constraints);
-      if (infeasible) return;
-      if (unresolved) {
-        skipped = Math.min(skipped, inherited);
-        return;
-      }
-      // The two axes have independent, simultaneously attainable minima.
-      const extent = axes.map(k => spans.reduce((max, size, b) =>
-        Math.max(max, origins[b][k] + size[k]), 0));
-      const lower = Math.max(inherited, extent[0] * extent[1]);
-      if (lower < best.area - geometryEps) queue.push({ constraints, origins, lower, order: order++ });
-    }
-
-    enqueue([], report.lowerBound);
-    while (queue.peek() && queue.peek().lower < best.area - geometryEps && report.states < limit) {
-      const { constraints, origins, lower } = queue.pop();
-      const depth = constraints.length;
-      if (perDepth[depth] >= beamWidth) {
-        report.beamPruned++;
-        skipped = Math.min(skipped, lower);
-        continue;
-      }
-      perDepth[depth] = (perDepth[depth] ?? 0) + 1;
-      report.states++;
-      const points = local.map((p, i) => axes.map(k => origins[owner[i]][k] + p[k]));
-      const pair = worstOverlap(sizes, gap, points, blocks);
-      if (!pair) {
-        const { area } = boundsOf(sizes, points);
-        if (area < best.area - geometryEps) {
-          best.points = points;
-          best.area = area;
-        }
-        continue;
-      }
-      const [i, j] = pair;
-      for (const k of axes) {
-        const distance = spacing(sizes, gap, i, j, k);
-        for (const [u, v] of [[i, j], [j, i]]) {
-          const d = distance + local[u][k] - local[v][k];
-          enqueue([...constraints, [owner[u], owner[v], k, d]], lower);
+          return true;
         }
       }
+      return false;
     }
-    return Math.min(best.area, skipped, queue.peek()?.lower ?? Infinity);
-  }
 
-  function packingLowerBound(groups, sizes) {
-    // At the root of the search all component origins can coincide.
-    const [width, height] = axes.map(k => groups.reduce((max, g) => Math.max(max, g.bounds.size[k]), 0));
-    const nodeArea = sizes.reduce((area, [w, h]) => area + w * h, 0);
-    return Math.max(width * height, nodeArea);
-  }
+    function tryRounded(r) {
+      if (r.points) offer(r.points, r.signs.map(pair => pair.map(s => s < 0 ? -1 : 1)));
+      if (r.floorTrial) tryRounded(r.floorTrial);
+    }
 
-  function compactBoundary(groups, sizes, gap, best, report, budget) {
-    // To shrink a side we must release every component touching it.
-    // Prefer sides occupied by small groups, then try the other sides.
-    while (report.states < budget && best.area > report.lowerBound + geometryEps) {
-      const before = best.area;
-      const { min, max } = boundsOf(sizes, best.points);
-      const sides = [0, 1, 2, 3].map(side => {
-        const k = Math.floor(side / 2);
-        const touching = groups.filter(g => g.ids.some(i => {
-          const p = best.points[i][k], radius = sizes[i][k] / 2;
-          return side % 2 ? p + radius >= max[k] - geometryEps : p - radius <= min[k] + geometryEps;
-        }));
-        const area = touching.reduce((sum, g) => sum + g.bounds.area, 0);
-        return { touching, area };
-      });
-      sides.sort((a, b) => a.area - b.area);
-      for (const { touching } of sides) {
-        if (report.states >= budget) break;
-        const moving = new Set(touching);
-        const fixed = groups.filter(g => !moving.has(g)).flatMap(g => g.ids);
-        touching.sort((a, b) => a.bounds.area - b.bounds.area);
-        // Keep the largest part of a long row together to bound the local
-        // problem. Its empty spaces are still available to the small blocks.
-        const blocks = touching.slice(0, 2).map(g => g.ids);
-        if (touching.length > 2) blocks.push(touching.slice(2).flatMap(g => g.ids));
-        if (fixed.length) blocks.push(fixed);
-        searchPacking(blocks, sizes, gap, best, report, Math.min(budget, report.states + 160), Infinity);
-        if (best.area < before) break; // Recompute sides after every accepted move.
+    while (queue.peek() && states < maxStates) {
+      const s = queue.pop();
+      states++;
+      if (dominated(s)) continue;
+      if (s.lengthLower < best.length) {
+        const r = relax(model, s, best, false);
+        if (r.infeasible) continue;
+        s.lengthLower = Math.max(s.lengthLower, r.lower);
+        tryRounded(r);
+        if (dominated(s)) continue;
+        if (s.lengthLower < best.length) {
+          if (!r.points || !branch(s, r)) unresolved.push(s);
+          continue;
+        }
       }
-      if (best.area === before) break;
-    }
-  }
 
-  function packComponents(groups, sizes, { gap, maxPackingStates }, scope, stats) {
-    if (groups.length === 1) return groups[0].points;
-    const points = initialPacking(groups, gap);
-    const best = { points, area: boundsOf(sizes, points).area };
-    const report = {
-      scope: scope.id, components: groups.length, initialArea: best.area,
-      lowerBound: packingLowerBound(groups, sizes),
-      mode: "bound", states: 0, beamPruned: 0
-    };
-    if (best.area > report.lowerBound + geometryEps) {
-      if (groups.length <= 12 && sizes.length <= 100) {
-        const blocks = groups.map(g => g.ids);
-        const beamWidth = groups.length <= 5 ? Infinity : 24;
-        report.mode = beamWidth === Infinity ? "exact" : "beam";
-        report.lowerBound = searchPacking(blocks, sizes, gap, best, report, maxPackingStates, beamWidth);
-      } else {
-        report.mode = "local";
-        compactBoundary(groups, sizes, gap, best, report, maxPackingStates);
+      // Keep D, F and C. Constrain only the total length. In particular no
+      // coordinate or contact from the length minimizer is imposed here.
+      s.hi = Math.min(s.hi, best.bounds.area / s.span[1]);
+      if (s.lo > s.hi) continue;
+      const r = relax(model, s, best, true);
+      if (r.infeasible) continue;
+      s.areaLower = Math.max(s.areaLower, s.lo * r.lower);
+      tryRounded(r);
+      if (dominated(s)) continue;
+      if (!r.points) { unresolved.push(s); continue; }
+      if (branch(s, r)) continue;
+      const mid = (s.lo + s.hi) / 2;
+      if (best.bounds.area - s.areaLower <= areaEps ||
+          s.hi - s.lo <= geometryEps || mid <= s.lo || mid >= s.hi) unresolved.push(s);
+      else {
+        enqueue(s, { hi: mid });
+        enqueue(s, { lo: mid });
       }
     }
-    report.area = best.area;
-    report.complete = best.area <= report.lowerBound + geometryEps;
-    report.budgetExhausted = !report.complete && report.states >= maxPackingStates;
-    stats.packing.push(report);
-    stats.search.states += report.states;
-    stats.search.beamPruned += report.beamPruned;
-    if (report.mode === "local") stats.search.localSearches++;
-    if (!report.complete) stats.search.complete = false;
-    if (report.budgetExhausted) stats.search.budgetExhausted = true;
-    return best.points;
+
+    const pending = queue.items.filter(s => !dominated(s));
+    const stalled = unresolved.filter(s => !dominated(s));
+    const remaining = pending.concat(stalled);
+    const lengthLower = remaining.reduce((v, s) => Math.min(v, s.lengthLower), best.length);
+    const areaLower = remaining.reduce((v, s) => Math.min(v, s.areaLower), best.bounds.area);
+    const lengthOptimal = lengthLower >= best.length;
+    const areaOptimal = lengthOptimal && !remaining.length;
+    return { ...best, status: {
+      length: best.length, area: best.bounds.area, lengthLower, areaLower,
+      lengthOptimal, areaOptimal, complete: lengthOptimal && areaOptimal, states,
+      lengthWithinTolerance: best.length - lengthLower <= lengthEps,
+      areaWithinTolerance: lengthOptimal && best.bounds.area - areaLower <= areaEps,
+      budgetExhausted: pending.length > 0, pendingStates: pending.length, unresolvedStates: stalled.length
+    } };
   }
 
-  // Only offsets below the immediate child are fixed at this stage.
   function placeScope(scope, config, stats) {
     const { children } = scope;
     if (!children.length) return [0, 0];
     const sizes = children.map(node => node.size);
     const indices = new Map(children.map((node, i) => [node, i]));
-    const links = [], containerLinks = [];
-    for (const { sourcePath, targetPath, depth } of scope.links) {
-      function endpoint(path) {
-        const index = indices.get(path[depth]) ?? -1;
-        const offset = [0, 0];
-        for (let i = depth + 1; i < path.length; i++) {
-          for (const k of axes) offset[k] += path[i].local[k];
-        }
-        return { index, offset };
+    function endpoint(path, depth) {
+      // Work outward. The offset of a child center is already in its parent's axes.
+      const offset = [0, 0];
+      for (let i = path.length - 1; i > depth; i--) {
+        const node = path[i];
+        for (const k of axes) offset[k] = node.local[k] + node.sign[k] * offset[k];
       }
-      let p = endpoint(sourcePath), q = endpoint(targetPath);
+      return { index: indices.get(path[depth]) ?? -1, offset };
+    }
+    const links = scope.links.map(({ sourcePath, targetPath, depth }) => {
+      let p = endpoint(sourcePath, depth), q = endpoint(targetPath, depth);
       if (p.index < 0) [p, q] = [q, p];
-      (q.index < 0 ? containerLinks : links).push({
-        a: p.index, b: q.index, offset: axes.map(k => p.offset[k] - q.offset[k])
-      });
-    }
-    const groups = components(children.length, links);
-    stats.componentCount += groups.length;
-    const layouts = groups.map(group => ({
-      ids: group.ids,
-      ...optimize(group.ids.map(i => sizes[i]), group.links, config, stats.search)
-    }));
-    const packed = packComponents(layouts, sizes, config, scope, stats);
-    const result = containerLinks.length
-      ? optimize(sizes, links.concat(containerLinks), config, stats.search, packed)
-      : score(sizes, links, packed);
-    const { bounds, points, length } = result;
-    if (worstOverlap(sizes, config.gap, points) || !Number.isFinite(length)) {
-      throw new Error("节点间距或坐标校验失败。");
-    }
+      return { a: p.index, b: q.index, u: p.offset, v: q.offset };
+    });
+    const { bounds, points, signs, length, status } = solveSet(sizes, links, config);
     stats.totalCenterDistance += length;
+    stats.search.states += status.states;
+    stats.search.lengthOptimal &&= status.lengthOptimal;
+    stats.search.areaOptimal &&= status.areaOptimal;
+    stats.search.complete &&= status.complete;
+    stats.search.budgetExhausted ||= status.budgetExhausted;
+    stats.search.scopes.push({ id: scope.id, childCount: children.length, edgeCount: links.length,
+      bounds: bounds.size, ...status });
     children.forEach((child, i) => {
       child.local = axes.map(k => points[i][k] - bounds.center[k]);
+      child.sign = signs[i];
     });
     return scope === config.root ? bounds.size : axes.map(k => bounds.size[k] + 2 * config.margin[k]);
   }
@@ -1097,8 +980,12 @@
     const { root, visible, links } = config;
     const stats = {
       canvasSize: [], totalCenterDistance: 0, totalRouteLength: 0, totalBendCount: 0,
-      unroutableEdgeCount: 0, componentCount: 0, packing: [],
-      search: { states: 0, complete: true, budgetExhausted: false, jointScopes: 0, beamPruned: 0, localSearches: 0 }
+      unroutableEdgeCount: 0,
+      search: {
+        maxStates: config.maxStates, states: 0, complete: true, budgetExhausted: false,
+        lengthOptimal: true, areaOptimal: true,
+        tolerance: { geometry: geometryEps, length: lengthEps, area: areaEps }, scopes: []
+      }
     };
     for (let i = visible.length - 1; i >= 0; i--) {
       const node = visible[i];
@@ -1108,11 +995,14 @@
     if (!canvasSize.every(Number.isFinite)) throw new Error("布局坐标超过可表示范围。");
     // Mathematical coordinates are centered, with +Y up. Convert once for SVG and routing.
     root.position = [0, 0];
+    root.orientation = [1, 1];
     const nodes = visible.map(node => {
-      node.position = axes.map(k => node.parent.position[k] + node.local[k]);
+      node.position = axes.map(k => node.parent.position[k] + node.parent.orientation[k] * node.local[k]);
+      node.orientation = axes.map(k => node.parent.orientation[k] * node.sign[k]);
       node.center = [clean(canvasSize[0] / 2 + node.position[0]), clean(canvasSize[1] / 2 - node.position[1])];
       return {
         id: node.id, parent: node.parent.id, state: node.state, size: node.size,
+        orientation_in_parent: node.sign, orientation: node.orientation,
         coordinate_in_parent: node.local, coordinate: node.position, coordinate_in_canvas: node.center
       };
     });
@@ -1129,7 +1019,7 @@
       }
       return { index, from: source.id, to: target.id, scope: scope.id, centerDistance, ...route };
     });
-    if (Math.abs(total - stats.totalCenterDistance) > 1e-8 * Math.max(1, total)) {
+    if (Math.abs(total - stats.totalCenterDistance) > 1e-8 * Math.max(1, total, links.length)) {
       throw new Error("局部与全局端点距离不一致。");
     }
     return { nodes, edges, stats };
@@ -1365,6 +1255,7 @@
       if (entry !== arrivals[key]) continue;
       if (best && priority >= best.length - routeLengthTolerance && bendCount >= best.bendCount) continue;
       for (const goal of goals.get(id) ?? []) {
+        if ((direction ^ 1) === goal.direction) continue;
         const fullLength = length + goal.cost;
         const fullBendCount = bendCount + Number(direction !== goal.direction);
         if (betterRoute(fullLength, fullBendCount, best)) {
@@ -1379,6 +1270,7 @@
       }
       for (const arc of adjacency[id]) {
         const nextDirection = routeDirection(arc.axis, arc.direction);
+        if ((direction ^ 1) === nextDirection) continue;
         offer(arc.id, nextDirection, length + arc.length, bendCount + Number(direction !== nextDirection), source, entry);
       }
     }
@@ -1423,6 +1315,10 @@
       bendCount: route.bendCount
     } : { status: "UNROUTABLE", points: [], length: null, bendCount: null };
   }
+
+</script>
+<script>
+  "use strict";
 
   const output = document.getElementById("output");
   const drawing = document.getElementById("drawing");
@@ -1470,6 +1366,7 @@
       class: "diagram", width: canvasWidth, height: canvasHeight,
       viewBox: `${-padding} ${-padding} ${canvasWidth} ${canvasHeight}`
     });
+    const cornerControls = [];
     for (const node of result.nodes) {
       const { id, state, coordinate_in_canvas: [x, y], size: [w, h] } = node;
       const left = x - w / 2;
@@ -1501,10 +1398,21 @@
       if (container) {
         const expanded = state === "expanded";
         const toggle = svgElement("g", {
-          role: "button", tabindex: 0, "aria-expanded": expanded,
+          role: "button", tabindex: 0, "aria-expanded": expanded, "data-for": id,
           "aria-label": (expanded ? "折叠 " : "展开 ") + title
         });
-        const cx = left + Math.min(11, w / 4), cy = top + (labelHeight || Math.min(20, h)) / 2;
+        let cx = left + Math.min(11, w / 4);
+        const cy = top + (labelHeight || Math.min(20, h)) / 2;
+        // A child can cover the entire parent when margins are zero.
+        if (expanded && labelHeight < 16) {
+          while (cornerControls.some(p => Math.abs(p.x - cx) < 16 && Math.abs(p.y - cy) < 16)) cx += 16;
+          const tip = svgElement("title", {});
+          tip.textContent = title;
+          toggle.append(tip);
+          cornerControls.push({ x: cx, y: cy, toggle });
+        } else {
+          group.append(toggle);
+        }
         toggle.append(svgElement("rect", {
           class: "toggle", x: cx - 8, y: cy - 8, width: 16, height: 16, fill: "#fff"
         }));
@@ -1519,10 +1427,8 @@
           input.value = JSON.stringify(graph, null, 2);
           input.scrollTop = top;
           input.scrollLeft = left;
+          restoreFocus = id;
           input.dispatchEvent(new Event("input"));
-          for (const button of drawing.querySelectorAll('[role="button"]')) {
-            if (button.parentNode.getAttribute("data-id") === id) button.focus({ preventScroll: true });
-          }
         }
         toggle.addEventListener("click", changeState);
         toggle.addEventListener("keydown", event => {
@@ -1531,7 +1437,6 @@
             changeState();
           }
         });
-        group.append(toggle);
       }
       svg.append(group);
     }
@@ -1561,6 +1466,7 @@
     lines.classList.add("routes");
     arrows.classList.add("routes");
     svg.append(lines, arrows);
+    for (const { toggle } of cornerControls) svg.append(toggle);
     drawing.replaceChildren(svg);
   }
 
@@ -1599,20 +1505,69 @@
     return data;
   }
 
-  function update() {
-    try {
-      const graph = readJsonObject(graphEditor);
-      if (Object.hasOwn(graph, "layout")) {
-        throw new Error('Move the contents of "layout" to the Layout tab.');
+  // A fresh worker lets an edit cancel an expensive search immediately, including on file://.
+  const workerSource = document.getElementById("engine").textContent + `
+    onmessage = event => {
+      try { postMessage({ result: solve(event.data) }); }
+      catch (error) { postMessage({ error: error.message }); }
+    };
+  `;
+  let worker = null, timer = null, restoreFocus = null;
+  function update(immediate = false) {
+    clearTimeout(timer);
+    if (worker) worker.terminate();
+    worker = null;
+    const focus = restoreFocus;
+    restoreFocus = null;
+    let data;
+    function finish({ result, error }) {
+      drawing.removeAttribute("aria-busy");
+      drawing.inert = false;
+      if (error) {
+        drawing.replaceChildren();
+        highlight(output, JSON.stringify({ error }, null, 2));
+        return;
       }
-      const data = { ...graph, layout: readJsonObject(layoutEditor) };
-      const result = solve(data);
       draw(result, data);
       highlight(output, JSON.stringify(result, (_, value) => typeof value === "number" ? clean(value) : value, 2));
-    } catch (error) {
-      drawing.replaceChildren();
-      highlight(output, JSON.stringify({ error: error.message }, null, 2));
+      if (focus !== null && document.activeElement === document.body) {
+        for (const button of drawing.querySelectorAll('[role="button"]')) {
+          if (button.getAttribute("data-for") === focus) button.focus({ preventScroll: true });
+        }
+      }
     }
+    try {
+      const graph = readJsonObject(graphEditor);
+      if (Object.hasOwn(graph, "layout")) throw new Error('请将 layout 的内容移到 Layout 页签。');
+      data = { ...graph, layout: readJsonObject(layoutEditor) };
+    } catch (error) {
+      finish({ error: error.message });
+      return;
+    }
+    drawing.setAttribute("aria-busy", "true");
+    drawing.inert = true;
+    output.textContent = "计算中…";
+    timer = setTimeout(() => {
+      const url = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+      try {
+        const job = worker = new Worker(url);
+        function receive(message) {
+          if (job !== worker) return;
+          job.terminate();
+          worker = null;
+          finish(message);
+        }
+        job.onmessage = event => receive(event.data);
+        job.onerror = event => receive({ error: event.message || "布局计算失败。" });
+        job.postMessage(data);
+      } catch (error) {
+        // Some offline viewers disable worker creation.
+        try { finish({ result: solve(data) }); }
+        catch (failure) { finish({ error: failure.message }); }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }, immediate || focus !== null ? 0 : 100);
   }
 
   for (const sidebar of document.querySelectorAll("aside")) {
@@ -1670,5 +1625,5 @@
     editor.input.value = JSON.stringify(sample, null, 2);
     highlight(editor.colors, editor.input.value);
   }
-  update();
+  update(true);
 </script>
