@@ -5,8 +5,8 @@ Crossroads is node，单向道路是边，Crossroads / node 可以是立交桥�
 ```json
 {
   "settings": {
-    "driving_side": "right",
-}
+    "driving_side": "right"
+  }
 }
 ```
 

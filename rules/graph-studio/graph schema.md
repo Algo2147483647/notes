@@ -1,5 +1,7 @@
 # Graph
 
+The schema defines only the mandatory fields, allowing for custom extensions by the business.
+
 ## Chart Types
 
 | UI name            | Positioning model                                        | Suitable data                                  |
