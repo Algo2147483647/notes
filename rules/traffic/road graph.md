@@ -1,12 +1,12 @@
 # Road Graph
 
-Crossroads is node，单向道路是边，Crossroads / node 可以是立交桥子图, 会展开成子图, 包含内部道路和连接。
+In the road network topology, intersections are modeled as nodes, and unidirectional roads are represented as directed edges. Nodes support hierarchical representation, allowing complex interchanges to be modeled as composite nodes that can be expanded into subgraphs containing internal roads and their topological connectivity.
 
 ```json
 {
-  "settings": {
-    "driving_side": "right"
-  }
+  "config": {},
+    "nodes": {},
+    "edges": []
 }
 ```
 
@@ -24,17 +24,47 @@ Crossroads is node，单向道路是边，Crossroads / node 可以是立交桥�
 ```json
 {
     "edges": [
-    {
-  "from": "node_id_1",
-  "to": "node_id_2",
-  "lanes": 2,
-  "lane_width": 3.5,
-  "speed_range": [0, 16.67],
-        "geometry_paths": {}
-}
-]
+        {
+          "from": "node_id_1",
+          "to": "node_id_2",
+          "lanes": 2,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": []
+        }
+    ]
 }
 ```
+
+Edge 几何路径固定, edge 距离由路径自动计算给出, 因为已经固定所有直接存在确定值。geometry_paths:
+
+```
+{
+  "type": "line",
+  "start": [0, 0, 0],
+  "end": [50, 0, 0]
+}
+{
+  "type": "bezier",
+  "start": [0, 0, 0],
+  "control_points": [
+    [30, 0, 0],
+    [50, 20, 0]
+  ],
+  "end": [50, 50, 0]
+}
+{
+  "type": "arc",
+  "start": [0, 0, 0],
+  "end": [50, 50, 0],
+  "center": [0, 50, 0],
+  "clockwise": false
+}
+```
+
+
+
+
 
 config: 默认值,
 
@@ -57,21 +87,38 @@ Crossroads 是交通图中的一个节点，代表入口交汇处，也就是多
 
 ```json
 "nodes": {
-    "node_id_1": { 
+    "crossroads_1": { 
         "position": [0, 0, 0], 
-        "radius": 10,
+        "type": "crossroads" // crossroads, interchange, direct
+        "interchange": "interchange_id", // 有字段有关联则该节点可展开为子图, 无关联则不写该字段.
+        "radius": 10, // 路口内部转移区域的半径
+        "ports": { // 交叉口端口集合
+            "ports_id" :{
+                "type": "in", // in , out
+                "position": [0,0,0],
+                "direction": [1,0,0], // 表示车辆行驶方向，in 朝内、out 朝外。
+                "lanes": 2,
+                "edge": "edge_id" // from + ":" + to
+            }
+        },
         "transition_matrix": [
-            [1,1,1],
-            [1,1,1],
-            [1,1,1]
+			{"from": "ports_id_1", "to": "ports_id_2", "value": 0.2}
         ]
     },
+	"node_id_1": { 
+        "position": [0, 0, 0], 
+         "type": "direct"
+    }
 }
 ```
 
-Config:
+- crossroads, interchange 需要详细参数. direct 只作为逻辑节点, 用于无交汇边之间的连接不需要具体参数.
 
-- 交叉口范围半径 $R$
+- ports.lanes 和 edge.lanes 可以不一样. 在接口 ports ~ 路口内部转移区域 radius 完成切换. edge 的几何路径终点到 ports.
+
+- Port 的几何位置和方向给出. 但不给出车道在转移区域边界上的落点, 优先采用各车道中心线与半径圆的交点.
+- ports.lanes 和 edge.lanes 的拓宽, 采用 ports , edge 中心对齐的形式. 如果存在与其他车道的冲突, 则可往彼此不冲突的方向各自调整. 优先采用相邻开口发生重叠时等量横移，并迭代消除冲突，使用三次贝塞尔曲线完成宽度渐变。
+- 环形拓扑距离按照实际方位将驶入方向插入出口环中计算距离，零流量出口也参与拓扑计数。
 
 ### 流量转移矩阵
 
@@ -83,7 +130,9 @@ Config:
 
 - 驶入车道的对应顺序应与驶出边按方位角从左到右排列所形成的角序保持一致。
 - 车道充足时：保底 + 按流量分余量：各出口先保底 1 条；剩余车道按流量比例分配；流量余数相同或接近时，才用环形拓扑距离远的出口优先。(这里拓扑距离是指在交叉口出口按环形顺序排列后，出口之间的“间隔数/跳数”)
+- 采用动态规划，将有序出口划分为连续分组，最小化各组流量之和的平方和，再考虑大流量出口和远距离出口的独立性。(TODO: 可思考)
 - 车道不足：相邻出口按流量合并；优先合并低流量相邻出口，使各车道需求尽量均衡；高流量出口和环形距离远的出口优先保持独立。
+- 驶出车道通用, 不专有化. 
 
 ### 转移相位分配: 红绿灯
 
@@ -92,3 +141,25 @@ Config:
 - 根据冲突关系把转移分到不同相位；
 - 同一共用车道服务的多个出口可以允许在同一相位同时放行. 
 - 各相位绿灯时长按该相位覆盖的流量比例分配：
+
+## Subgraph: Interchanges
+
+Interchanges 继承所归属的 nodes  的属性 ports, position, transition_matrix, 对 Interchanges 很重要. 
+
+```
+"interchanges": {
+    "interchanges_1": { 
+        "nodes": {}, // 包含 nodes 的 ports 
+        "edges": []
+    },
+}
+```
+
+- interchanges.nodes, interchanges.edges 的几何坐标, 都是相对于 nodes . position 为原点的相对坐标.
+- interchanges.nodes 包含 ports 作为 direct 类型节点, ID 一致, 作为整个子图的对外端口. 外部边不包含在  interchanges.edges. 因为 ports 的 interchanges.nodes 已经记录.
+- 父节点的 transition_matrix 代表整个立交的出行需求, 作为推荐和优先实现, 无法实现时不严格强求, 作为接近的目标.
+
+
+
+
+

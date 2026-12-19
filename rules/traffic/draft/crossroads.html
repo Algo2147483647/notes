@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crossroads · 3D Road Graph</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #172434; background: #fff; font: 15px "Times New Roman", "Microsoft YaHei", serif; }
+  .workspace { display: grid; grid-template-columns: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  aside { position: relative; z-index: 1; min-height: 0; width: clamp(338px, 24vw, 390px); border-right: 1px solid #dcdfe4; }
+  aside.collapsed { width: 0; border: 0; }
+  .collapsed #input-editor { display: none; }
+  .collapse {
+    position: absolute; right: 4px; top: 6px; z-index: 1; padding: 0; width: 24px; height: 24px;
+    border: 0; background: #fff; color: #26354a; cursor: pointer; font: 20px/24px "Times New Roman", serif;
+  }
+  .collapsed .collapse { left: 3px; }
+  .collapse:hover, .collapsed .collapse { background: #eef1f5; }
+  #input-editor { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
+  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 37px; border-bottom: 1px solid #dcdfe4; }
+  header small { font-size: 12px; letter-spacing: .05em; color: #687688; }
+  .editor { position: relative; min-width: 0; overflow: hidden; }
+  pre, textarea {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; padding: 9px 12px 14px;
+    font: 14px/20px "Times New Roman", "Microsoft YaHei", serif; font-variant-ligatures: none; tab-size: 2;
+    white-space: pre; overflow: auto; scrollbar-width: thin; scrollbar-color: #cdd3dc transparent;
+  }
+  pre { pointer-events: none; color: #182736; }
+  pre::-webkit-scrollbar-thumb { background: transparent; }
+  textarea { resize: none; color: transparent; caret-color: #111; background: transparent; outline: none; }
+  textarea::selection { background: #b8d6ff80; color: transparent; }
+  .key { color: #8b315a; }
+  .string { color: #176331; }
+  .number { color: #234da4; }
+  .literal { color: #853400; }
+  #error { color: #ad2c21; background: #fff6f3; border-top: 1px solid #f0d5cd; padding: 9px 12px;
+    overflow-wrap: anywhere; max-height: 26vh; overflow: auto; font: 13px/1.5 system-ui, sans-serif; }
+  main { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  #diagram { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+  #diagram:active { cursor: grabbing; }
+  .outline, .divider, .seam, .radius, .route { fill: none; vector-effect: non-scaling-stroke; }
+  .outline { stroke: #253343; stroke-width: 1.25; stroke-linejoin: round; }
+  .divider { stroke: #758397; stroke-width: .95; stroke-dasharray: 5 5; }
+  .seam { stroke: #c1cad5; stroke-width: .8; }
+  .deck { fill: #f8fafc; stroke: none; }
+  .edge-depth { fill: #c0cedc; stroke: none; pointer-events: none; }
+  .elevation { stroke: #a1aec0; stroke-dasharray: 3 3; fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .gesture { position: absolute; left: 15px; bottom: 10px; color: #748298; pointer-events: none;
+    font: 12px/1.4 "Microsoft YaHei", sans-serif; }
+  .radius { stroke: #96a4b6; stroke-dasharray: 4 5; }
+  .route { stroke-width: 1.3; opacity: .56; }
+  .route, .mark { transition: opacity 80ms; }
+  .inspecting .route, .inspecting .mark { opacity: .1; }
+  .inspecting .active { opacity: 1; }
+  .route.active { stroke-width: 2.1; }
+  #diagram text { text-anchor: middle; dominant-baseline: central; }
+  #tip { position: absolute; pointer-events: none; padding: 6px 10px; background: #fffffff7; border: 1px solid #d7dde5;
+    box-shadow: 0 2px 9px #20314e12; border-radius: 3px; font: 13px/1.65 system-ui, sans-serif; white-space: pre-line;
+    overflow-wrap: anywhere; max-width: min(360px, 95%); }
+  @media (max-width: 920px) { aside { width: 34vw; } }
+  @media (max-width: 760px) {
+    pre, textarea { padding-inline: 6px; }
+    header small, header svg { display: none; }
+    header { padding-left: 6px; }
+  }
+  @media (max-width: 540px) {
+    .workspace { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    aside { width: 100%; height: 34dvh; border: 0; border-bottom: 1px solid #dcdfe4; }
+    aside.collapsed { height: 0; }
+    .collapse { transform: rotate(90deg); }
+    header small { display: inline; }
+  }
+</style>
+</head>
+<body>
+<div class="workspace">
+  <aside>
+    <button class="collapse" aria-label="折叠 JSON 输入" aria-expanded="true" aria-controls="input-editor">‹</button>
+    <div id="input-editor">
+      <header>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke-width="1.4" aria-hidden="true">
+          <path d="M1 7H6Q12 7 12 1M19 13H14Q8 13 8 19" stroke="#2463cb"/>
+          <path d="M7 1V6Q7 13 1 13M13 19V14Q13 7 19 7" stroke="#34455e"/>
+        </svg>
+        <label for="json">Crossroads 3D</label><small>JSON</small>
+      </header>
+      <div class="editor">
+        <pre aria-hidden="true"></pre>
+        <textarea id="json" aria-label="Crossroads JSON" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-describedby="error"></textarea>
+      </div>
+      <div id="error" role="alert" hidden></div>
+    </div>
+  </aside>
+  <main>
+    <svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三维路口车道转移图"></svg>
+    <div class="gesture">左键旋转 · 右键平移 · 滚轮缩放 · 双击复位</div>
+    <div id="tip" hidden></div>
+  </main>
+</div>
+<script type="application/json" id="example">
+{
+  "nodes": {
+    "J1": {
+      "type": "crossroads",
+      "position": [0, 0, 0],
+      "radius": 32,
+      "ports": {
+        "N.in": {
+          "type": "in", "edge": "N:J1",
+          "position": [-5.25, 54, 0.55],
+          "direction": [0, -1, -0.04],
+          "lanes": 4
+        },
+        "N.out": {
+          "type": "out", "edge": "J1:N",
+          "position": [3.5, 54, 0.55],
+          "direction": [0, 1, 0.04],
+          "lanes": 2
+        },
+        "NE.out": {
+          "type": "out", "edge": "J1:NE",
+          "position": [42, 42, 0.66],
+          "direction": [1, 1, 0.056569],
+          "lanes": 2
+        },
+        "E.in": {
+          "type": "in", "edge": "E:J1",
+          "position": [71, 5.25, 1.15],
+          "direction": [-1, 0, -0.04],
+          "lanes": 5
+        },
+        "E.out": {
+          "type": "out", "edge": "J1:E",
+          "position": [71, -5.25, 1.15],
+          "direction": [1, 0, 0.04],
+          "lanes": 3
+        },
+        "S.in": {
+          "type": "in", "edge": "S:J1",
+          "position": [5.25, -54, -0.55],
+          "direction": [0, 1, 0.04],
+          "lanes": 3
+        },
+        "S.out": {
+          "type": "out", "edge": "J1:S",
+          "position": [-5.25, -54, -0.55],
+          "direction": [0, -1, -0.04],
+          "lanes": 3
+        },
+        "SW.in": {
+          "type": "in", "edge": "SW:J1",
+          "position": [-50.05, -41.6, -0.85],
+          "direction": [0.8, 0.6, 0.036],
+          "lanes": 2
+        },
+        "SW.out": {
+          "type": "out", "edge": "J1:SW",
+          "position": [-52.975, -37.7, -0.85],
+          "direction": [-0.8, -0.6, -0.036],
+          "lanes": 1
+        },
+        "W.in": {
+          "type": "in", "edge": "W:J1",
+          "position": [-71, -5.25, -1.15],
+          "direction": [1, 0, 0.04],
+          "lanes": 5
+        },
+        "W.out": {
+          "type": "out", "edge": "J1:W",
+          "position": [-71, 5.25, -1.15],
+          "direction": [-1, 0, -0.04],
+          "lanes": 3
+        }
+      },
+      "transition_matrix": [
+        {"from": "N.in", "to": "NE.out", "value": 0.07},
+        {"from": "N.in", "to": "E.out", "value": 0.23},
+        {"from": "N.in", "to": "S.out", "value": 0.56},
+        {"from": "N.in", "to": "SW.out", "value": 0.06},
+        {"from": "N.in", "to": "W.out", "value": 0.08},
+
+        {"from": "E.in", "to": "S.out", "value": 0.14},
+        {"from": "E.in", "to": "W.out", "value": 0.76},
+        {"from": "E.in", "to": "N.out", "value": 0.10},
+
+        {"from": "S.in", "to": "SW.out", "value": 0.12},
+        {"from": "S.in", "to": "W.out", "value": 0.24},
+        {"from": "S.in", "to": "N.out", "value": 0.46},
+        {"from": "S.in", "to": "NE.out", "value": 0.08},
+        {"from": "S.in", "to": "E.out", "value": 0.10},
+
+        {"from": "SW.in", "to": "N.out", "value": 0.22},
+        {"from": "SW.in", "to": "NE.out", "value": 0.56},
+        {"from": "SW.in", "to": "E.out", "value": 0.22},
+
+        {"from": "W.in", "to": "W.out", "value": 0.04},
+        {"from": "W.in", "to": "N.out", "value": 0.18},
+        {"from": "W.in", "to": "E.out", "value": 0.63},
+        {"from": "W.in", "to": "S.out", "value": 0.15}
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "N", "to": "J1",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-5.25, 76, 1.43],
+        "end": [-5.25, 54, 0.55]
+      }]
+    },
+    {
+      "from": "J1", "to": "N",
+      "lanes": 2, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [3.5, 54, 0.55],
+        "end": [3.5, 76, 1.43]
+      }]
+    },
+    {
+      "from": "J1", "to": "NE",
+      "lanes": 1, "lane_width": 3.25,
+      "geometry_paths": [{
+        "type": "arc",
+        "start": [42, 42, 0.66],
+        "center": [-138, 222, 0.66],
+        "clockwise": false,
+        "end": [59.829065, 61.801182, 1.83]
+      }]
+    },
+    {
+      "from": "E", "to": "J1",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "bezier",
+        "start": [103, 7.25, 2.43],
+        "control_points": [
+          [93, 5.93, 2.03],
+          [82, 5.25, 1.59]
+        ],
+        "end": [71, 5.25, 1.15]
+      }]
+    },
+    {
+      "from": "J1", "to": "E",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "bezier",
+        "start": [71, -5.25, 1.15],
+        "control_points": [
+          [82, -5.25, 1.59],
+          [93, -4.57, 2.03]
+        ],
+        "end": [103, -3.25, 2.43]
+      }]
+    },
+    {
+      "from": "S", "to": "J1",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [5.25, -76, -1.43],
+        "end": [5.25, -54, -0.55]
+      }]
+    },
+    {
+      "from": "J1", "to": "S",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-5.25, -54, -0.55],
+        "end": [-5.25, -76, -1.43]
+      }]
+    },
+    {
+      "from": "SW", "to": "J1",
+      "lanes": 2, "lane_width": 3.25,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-70.05, -56.6, -1.75],
+        "end": [-50.05, -41.6, -0.85]
+      }]
+    },
+    {
+      "from": "J1", "to": "SW",
+      "lanes": 1, "lane_width": 3.25,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-52.975, -37.7, -0.85],
+        "end": [-72.975, -52.7, -1.75]
+      }]
+    },
+    {
+      "from": "W", "to": "J1",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-99, -5.25, -2.27],
+        "end": [-71, -5.25, -1.15]
+      }]
+    },
+    {
+      "from": "J1", "to": "W",
+      "lanes": 3, "lane_width": 3.5,
+      "geometry_paths": [{
+        "type": "line",
+        "start": [-71, 5.25, -1.15],
+        "end": [-99, 5.25, -2.27]
+      }]
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+const TAU = 2 * Math.PI, EPS = 1e-8;
+const add = (p, v, k = 1) => [p[0] + k * v[0], p[1] + k * v[1]];
+const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+const angle = p => Math.atan2(p[1], p[0]);
+const wrap = a => ((a % TAU) + TAU) % TAU;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const range = n => Array.from({length: n}, (_, i) => i);
+const palette = ["#2563db", "#088aa9", "#008960", "#d4384f", "#8252bf", "#c27508", "#b44188"];
+const object = x => x && typeof x === "object" && !Array.isArray(x);
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function vector(value, field) {
+  check(Array.isArray(value) && [2, 3].includes(value.length) && value.every(Number.isFinite),
+    field + " 应为 [x, y] 或 [x, y, z]。");
+  return [value[0], -value[1]]; // 世界坐标 Y 向上，SVG 的 Y 向下。
+}
+function laneCount(value, field) {
+  check(Number.isSafeInteger(value) && value > 0, field + " 应为正整数。");
+  return value;
+}
+function readGraph(data) {
+  check(object(data), "请输入 Road Graph 或单个 Crossroads 节点。");
+  const [id, node] = data.ports ? ["", data] :
+    Object.entries(data.nodes ?? data).find(([, n]) => object(n?.ports)) ?? [];
+  check(node && object(node.ports) && Object.keys(node.ports).length, "未找到包含 ports 的路口。");
+  const origin = vector(node.position, "position"), R = node.radius;
+  check(Number.isFinite(R) && R > 0, "radius 应为正数。");
+  const edges = new Map(), colors = new Map(), ports = new Map();
+  check(Array.isArray(data.edges ?? []), "edges 应为数组。");
+  for (const edge of data.edges ?? []) {
+    check(object(edge) && edge.from != null && edge.to != null, "道路需要 from 和 to。");
+    const key = edge.from + ":" + edge.to;
+    check(!edges.has(key), "重复的道路 " + key);
+    edges.set(key, edge);
+  }
+
+  for (const [name, port] of Object.entries(node.ports)) {
+    check(object(port) && ["in", "out"].includes(port.type), name + ".type 应为 in 或 out。");
+    const incoming = port.type === "in", sign = incoming ? -1 : 1;
+    const edge = edges.get(port.edge);
+    check(!edges.size || edge, name + " 引用的道路不存在 " + port.edge);
+    check(!edge || !id || String(incoming ? edge.to : edge.from) === id, name + " 的道路方向与 type 不符。");
+    const remote = (incoming ? edge?.from : edge?.to) ??
+      (typeof port.edge === "string" ? port.edge.split(":")[incoming ? 0 : 1] : name);
+    if (!colors.has(remote)) {
+      const i = colors.size;
+      colors.set(remote, palette[i] ?? "hsl(" + (i * 137.5) + " 66% 42%)");
+    }
+    const pos = add(vector(port.position, name + ".position"), origin, -1);
+    const dir = vector(port.direction, name + ".direction"), length = Math.hypot(...dir);
+    check(length > 0, name + ".direction 的 XY 分量不能同时为零。");
+    const heading = dir.map(n => n / length);
+    // u 永远朝外，v 为朝外看时的右侧。车道号按行驶方向从左至右。
+    const u = heading.map(n => n * sign), v = [-u[1], u[0]];
+    const station = dot(pos, u), center = dot(pos, v);
+    check(station > 0, name + " 的 direction 应沿行驶方向，in 朝内，out 朝外。");
+    const n = laneCount(port.lanes, name + ".lanes");
+    const m = edge ? laneCount(edge.lanes, port.edge + ".lanes") : n;
+    const w = edge?.lane_width ?? 3.5;
+    check(Number.isFinite(w) && w > 0, name + " 的 lane_width 应为正数。");
+    const h = n * w / 2;
+    check(h < R, name + " 的车道总宽度达到或超过了转移区直径。");
+    check(Math.abs(center) < R, name + " 的方向线未穿过转移区。");
+    const p = { name, incoming, sign, color: colors.get(remote), remote, edge: port.edge,
+      heading, u, v, station, center, n, m, w, h, weights: new Map() };
+    p.point = (s, offset) => [s * u[0] + offset * v[0], s * u[1] + offset * v[1]];
+    p.lateral = i => p.offset + sign * (i + .5 - n / 2) * w;
+    p.mouth = offset => p.point(Math.min(station, Math.sqrt(Math.max(0, R * R - offset * offset))), offset);
+    ports.set(name, p);
+  }
+  const matrix = node.transition_matrix ?? [];
+  check(Array.isArray(matrix), "transition_matrix 应为数组。");
+  matrix.forEach((item, i) => {
+    const msg = "transition_matrix[" + i + "] ";
+    const a = ports.get(item?.from), b = ports.get(item?.to);
+    check(a?.incoming && b && !b.incoming, msg + "需要从 in 端口指向 out 端口。");
+    check(Number.isFinite(item.value) && item.value >= 0, msg + "的 value 应为非负数。");
+    check(!a.weights.has(b), msg + "重复定义了 " + a.name + " → " + b.name);
+    a.weights.set(b, item.value);
+  });
+  return { id, R, ports: [...ports.values()] };
+}
+
+// 每个横截面的两端在圆上各占一个角度。默认中心对齐，只有相邻开口
+// 重叠时才沿各自横向各退一段。端口本身的位置和行车方向始终不变。
+function placeMouths({ports, R}) {
+  const rad = x => Math.asin(clamp(x / R, -1, 1));
+  for (const p of ports) {
+    p.limit = R - p.h - EPS;
+    p.offset = clamp(p.center, -p.limit, p.limit);
+    p.order = wrap(angle(p.u) + rad(p.offset));
+    p.axis = p.order - rad(p.offset);
+  }
+  ports.sort((a, b) => a.order - b.order);
+  for (let pass = 0; pass < 100; pass++) {
+    let resolved = true;
+    for (let i = 0; i < ports.length; i++) {
+      const a = ports[i], b = ports[(i + 1) % ports.length];
+      const gap = b.axis - a.axis + (i === ports.length - 1 ? TAU : 0);
+      const overlap = shift => rad(Math.max(-a.limit, a.offset - shift) + a.h)
+        - rad(Math.min(b.limit, b.offset + shift) - b.h) - gap;
+      if (overlap(0) <= EPS) continue;
+      resolved = false;
+      let low = 0, high = 2 * R;
+      for (let k = 0; k < 36; k++) {
+        const mid = (high + low) / 2;
+        if (overlap(mid) > 0) low = mid;
+        else high = mid;
+      }
+      a.offset = Math.max(-a.limit, a.offset - high);
+      b.offset = Math.min(b.limit, b.offset + high);
+    }
+    if (resolved) return;
+  }
+  throw new Error("转移区周长或端口间距不足，无法容纳这些车道。请检查 radius 和端口方向。");
+}
+
+// 车道足够时保底一条，再按最大余数分配。相差不超过 0.01 条时按环形跳数优先。
+function allocate(targets, n) {
+  const m = targets.length;
+  if (!m) return [];
+  const lanes = targets.map(() => []);
+  const scale = Math.max(...targets.map(t => t.value));
+  const total = targets.reduce((sum, t) => sum + t.value / scale, 0);
+  const weights = targets.map(t => t.value / scale / total);
+  if (n >= m) {
+    const shares = weights.map(w => (n - m) * w);
+    const counts = shares.map(x => 1 + Math.floor(x));
+    const order = range(m).sort((i, j) => shares[j] % 1 - shares[i] % 1);
+    let extra = n - counts.reduce((sum, x) => sum + x, 0);
+    while (extra > 0) {
+      const top = shares[order[0]] % 1;
+      const tied = order.filter(i => top - shares[i] % 1 <= .01 + EPS);
+      tied.sort((i, j) => targets[j].distance - targets[i].distance);
+      for (const i of tied) {
+        counts[i]++;
+        order.splice(order.indexOf(i), 1);
+        if (--extra === 0) break;
+      }
+    }
+    let lane = 0;
+    counts.forEach((count, i) => {
+      for (let j = 0; j < count; j++) lanes[i].push(lane++);
+    });
+    return lanes;
+  }
+
+  // 不足时仅合并连续出口。动态规划最小化各组需求的平方和，
+  // 同等均衡时减少大流量和远出口与其他出口共用车道的次数。
+  const prefix = [0];
+  for (const w of weights) prefix.push(prefix.at(-1) + w);
+  const dp = Array.from({length: n + 1}, () => []);
+  dp[0][0] = { cost: 0, load: 0, hops: 0 };
+  for (let group = 1; group <= n; group++) {
+    for (let end = group; end <= m - (n - group); end++) {
+      let hops = 0;
+      for (let start = end - 1; start >= group - 1; start--) {
+        hops += targets[start].distance;
+        const prev = dp[group - 1][start];
+        if (!prev) continue;
+        const demand = prefix[end] - prefix[start], shared = end - start - 1;
+        const cost = prev.cost + demand * demand, load = prev.load + shared * demand;
+        const penalty = prev.hops + shared * hops, best = dp[group][end];
+        if (!best || cost < best.cost - EPS || (Math.abs(cost - best.cost) < EPS &&
+            (load < best.load - EPS || (Math.abs(load - best.load) < EPS && penalty < best.hops)))) {
+          dp[group][end] = { cost, load, hops: penalty, start };
+        }
+      }
+    }
+  }
+  let end = m;
+  for (let g = n; g > 0; g--) {
+    const start = dp[g][end].start;
+    for (let i = start; i < end; i++) lanes[i].push(g - 1);
+    end = start;
+  }
+  return lanes;
+}
+
+function plan(graph) {
+  placeMouths(graph);
+  const {ports} = graph, exits = ports.filter(p => !p.incoming), routes = [];
+  for (const p of ports) {
+    p.bearing = angle(p.mouth(p.offset));
+    p.turns = range(p.n).map(() => new Set());
+  }
+  for (const a of ports.filter(p => p.incoming)) {
+    // 在完整出口环上计数，矩阵里没有流量的出口也占一个位置。
+    const ring = exits.map(b => {
+      const turn = wrap(angle(b.heading) - angle(a.heading) + Math.PI) - Math.PI;
+      const back = (a.edge && b.edge && a.remote === b.remote) || Math.abs(turn) > Math.PI - EPS;
+      const kind = back ? "back" : Math.abs(turn) < Math.PI / 12 ? "straight" : turn < 0 ? "left" : "right";
+      return { b, value: a.weights.get(b) ?? 0, kind, order: back ? -1 : wrap(b.bearing - a.bearing) };
+    }).sort((x, y) => x.order - y.order);
+    const others = ring.filter(t => t.kind !== "back");
+    others.forEach((t, i) => t.distance = Math.min(i + 1, others.length - i));
+    const targets = ring.filter(t => t.value > 0);
+    for (const t of targets) t.distance ??= 0;
+    const lanes = allocate(targets, a.n);
+    targets.forEach(({b, value, kind}, j) => {
+      const from = lanes[j], count = Math.max(from.length, b.n);
+      // 两侧车道按行驶方向对应，宽侧的每条车道恰好参与一次。
+      for (let k = 0; k < count; k++) {
+        const i = from[Math.floor((k + .5) * from.length / count)];
+        const o = Math.floor((k + .5) * b.n / count);
+        a.turns[i].add(kind);
+        routes.push({ a, i, b, o, value });
+      }
+    });
+  }
+  return routes;
+}
+
+const svg = document.getElementById("diagram"), tip = document.getElementById("tip");
+const degrees = r => r * 360 / TAU;
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const percent = v => (v * 100).toLocaleString("zh-CN", {maximumFractionDigits: 3}) + "%";
+const at = p => ({ x: p[0], y: p[1] });
+function el(parent, name, attrs, text) {
+  const item = document.createElementNS(svg.namespaceURI, name);
+  for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+  if (text != null) item.textContent = text;
+  parent.append(item);
+  return item;
+}
+function path(parent, cls, d, attrs = {}) {
+  return el(parent, "path", { class: cls, d, ...attrs });
+}
+function cubic(s, u, t, v, reach) {
+  return " C" + add(s, u, reach) + " " + add(t, v, -reach) + " " + t;
+}
+function corner(layer, a, b, R) {
+  const s = a.mouth(a.offset + a.h), t = b.mouth(b.offset - b.h);
+  const gap = wrap(angle(t) - angle(s));
+  if (distance(s, t) < 1e-5 && a !== b) return;
+  let d = "M" + s;
+  if (gap > Math.PI + EPS) {
+    const mid = angle(s) + gap / 2;
+    const point = [.65 * R * Math.cos(mid), .65 * R * Math.sin(mid)];
+    const tangent = [-Math.sin(mid), Math.cos(mid)];
+    d = "M" + s + cubic(s, a.u.map(v => -v), point, tangent, R * .55)
+      + cubic(point, tangent, t, b.u, R * .55);
+  } else {
+    d += cubic(s, a.u.map(v => -v), t, b.u, Math.min(.62 * R, distance(s, t) * .42));
+  }
+  path(layer, "outline", d);
+}
+
+// 端口之外仅示意一小段相接道路。共用的分界线连续通过渐变段，新增线从路缘分出。
+function drawRoad(layer, p, R, unit) {
+  const { n, m, w, center, station, offset, point, sign } = p;
+  const g = el(layer, "g", { "data-port": p.name });
+  g.hit = { p };
+  const available = Math.max(0, station - R);
+  const run = Math.min(3.25 * w, available * .51);
+  const taper = Math.min(station, R + run), stub = Math.max(3 * w, 2.7 * unit);
+  const end = station + stub;
+  p.label = point(end, center);
+  const k = Math.max(n, m);
+  const align = (size, shift) => clamp(Math.floor((k - size) / 2 + shift / w + .5 - sign * .00001), 0, k - size);
+  const edgeStart = align(m, center - offset), portStart = align(n, offset - center);
+  const line = index => {
+    const outer = center + (clamp(index - edgeStart, 0, m) - m / 2) * w;
+    const inner = offset + (clamp(index - portStart, 0, n) - n / 2) * w;
+    const boundary = index === 0 || index === k;
+    const atMouth = boundary || (index > portStart && index < portStart + n);
+    const atEdge = boundary || (index > edgeStart && index < edgeStart + m);
+    const blend = (station - taper) * .42, tail = point(end, outer);
+    let d = atMouth ? "M" + p.mouth(inner) + " L" : "M";
+    d += point(taper, inner) + " C" + point(taper + blend, inner) + " " +
+      point(station - blend, outer) + " " + point(station, outer);
+    if (atEdge) d += " L" + tail;
+    return { d, tail };
+  };
+  path(g, "outline", "M" + line(0).tail + " L" + line(k).tail);
+  for (let i = 0; i <= k; i++) {
+    path(g, i === 0 || i === k ? "outline" : "divider", line(i).d);
+  }
+  if (station > R + EPS) {
+    path(g, "seam", "M" + point(station, center - m*w/2) + " L" + point(station, center + m*w/2));
+  }
+  // 接口距离较短时，将标记向外移至剩余直段。
+  const short = run < 2.35 * w && (n === m || run < w);
+  const base = short ? station : R;
+  const size = Math.min(w, (short ? stub : run) / 2.75, short ? w * m / n : w);
+  for (let lane = 0; lane < n; lane++) {
+    const group = el(g, "g", {class: "mark", "data-lane": lane + 1});
+    group.hit = { p, lane };
+    const y = short ? center + (p.lateral(lane) - offset) * m / n : p.lateral(lane);
+    const mid = point(base + 1.04 * size, y), number = point(base + 2.26 * size, y);
+    const transform = "translate(" + mid + ") rotate(" + (degrees(angle(p.heading)) + 90) + ") scale(" + size + ")";
+    const arrow = el(group, "g", { transform, stroke: "#192b3f", "stroke-width": .072,
+      "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" });
+    el(arrow, "rect", {x: -.49, y: -1, width: .98, height: 2, fill: "transparent", stroke: "none"});
+    const types = p.incoming ? p.turns[lane] : new Set(["straight"]);
+    let d = "";
+    if (!types.size) d = "M-.17 -.17L.17 .17M-.17 .17L.17 -.17";
+    if (types.has("straight")) d += "M0 .75V-.75M-.19 -.5L0 -.75L.19 -.5";
+    for (const dir of ["left", "right"]) {
+      if (!types.has(dir)) continue;
+      const top = types.has("straight") ? -.06 : -.59;
+      const x = dir === "left" ? -1 : 1;
+      path(arrow, "", "M0 .75 V.23 Q0 0 .23 0 H.39 M.23 -.16 L.39 0 L.23 .16", {
+        transform: "translate(0 " + top + ") scale(" + x + " 1)"
+      });
+      d += "M0 .75V" + (top + .25);
+    }
+    if (types.has("back")) d += "M0 .75V-.48C0 -.78 -.36 -.78 -.36 -.48V-.08M-.48 -.23L-.36 -.08L-.24 -.23";
+    path(arrow, "", d);
+    el(group, "text", { ...at(number), "font-size": size * .63, fill: "#465971" }, lane + 1);
+    p.marks.push(group);
+  }
+}
+
+function drawLabels(parent, ports, unit) {
+  const size = .82 * unit;
+  const labels = ports.map(p => {
+    const text = el(parent, "text", { fill: p.color, "data-label": p.name, "font-size": size }, p.name);
+    text.hit = { p };
+    const width = text.getComputedTextLength();
+    const shift = .84 * unit + Math.abs(p.u[0]) * width / 2 + Math.abs(p.u[1]) * size / 2;
+    return {text, width, pos: add(p.label, p.u, shift), u: p.u};
+  });
+  // 同一道路两侧的长端口名沿端面方向错开。
+  for (let i = 0; i < labels.length; i++) {
+    const a = labels[i];
+    for (const b of labels.slice(i + 1)) {
+      const dx = (a.width + b.width) / 2 + size * .55 - Math.abs(a.pos[0] - b.pos[0]);
+      const dy = size * 1.25 - Math.abs(a.pos[1] - b.pos[1]);
+      if (dx <= 0 || dy <= 0) continue;
+      const axis = Math.abs(a.u[0]) < Math.abs(a.u[1]) ? 0 : 1;
+      const move = (axis ? dy : dx) / 2 * (a.pos[axis] < b.pos[axis] ? -1 : 1);
+      a.pos[axis] += move;
+      b.pos[axis] -= move;
+    }
+  }
+  for (const {text, pos} of labels) text.setAttribute("transform", "translate(" + pos + ")");
+}
+
+function drawRoute(layer, link) {
+  const {a, i, b, o} = link, s = a.mouth(a.lateral(i)), t = b.mouth(b.lateral(o));
+  const turn = Math.acos(clamp(dot(a.heading, b.heading), -1, 1));
+  const reach = distance(s, t) / (3 * Math.cos(turn / 4) ** 2);
+  const d = "M" + s + cubic(s, a.heading, t, b.heading, reach);
+  const line = path(layer, "route", d, { stroke: a.color, "data-from": a.name, "data-to": b.name,
+    "data-in": i + 1, "data-out": o + 1 });
+  line.hit = { link };
+  link.line = line;
+}
+function drawPins(parent, p) {
+  for (let i = 0; i < p.n; i++) {
+    const [cx, cy] = p.mouth(p.lateral(i));
+    const pin = el(parent, "circle", {class: "mark", cx, cy, r: p.w * .164,
+      fill: p.incoming ? p.color : "#fff", stroke: p.color, "stroke-width": .068 * p.w });
+    pin.hit = { p, lane: i };
+    p.pins.push(pin);
+  }
+}
+let routes = [], marks = [], hover = null;
+function draw(graph, links) {
+  const {ports, R} = graph;
+  const unit = ports.map(p => p.w).sort((a, b) => a - b)[Math.floor(ports.length / 2)];
+  const scene = document.createElementNS(svg.namespaceURI, "g");
+  const roads = el(scene, "g", {}), flows = el(scene, "g", {}), pins = el(scene, "g", {});
+  el(roads, "circle", {class: "radius", cx: 0, cy: 0, r: R});
+  for (const [i, p] of ports.entries()) {
+    p.marks = [];
+    p.pins = [];
+    drawRoad(roads, p, R, unit);
+    corner(roads, p, ports[(i + 1) % ports.length], R);
+  }
+  for (const link of links) drawRoute(flows, link);
+  for (const p of ports) drawPins(pins, p);
+  clearHover();
+  svg.replaceChildren(scene);
+  svg.setAttribute("aria-label", (graph.id || "Crossroads") + "，转移半径 " + R + " 米，" + links.length + " 条车道连接");
+  drawLabels(scene, ports, unit);
+  routes = links;
+  marks = ports.flatMap(p => [...p.marks, ...p.pins]);
+  const box = scene.getBBox(), pad = unit * 1.2;
+  const next = {x: box.x - pad, y: box.y - pad, w: box.width + pad * 2, h: box.height + pad * 2};
+  if (!bounds || Object.keys(next).some(k => Math.abs(bounds[k] - next[k]) > .01)) {
+    bounds = next;
+    fit();
+  }
+}
+
+function clearHover() {
+  if (!hover) return;
+  hover = null;
+  svg.classList.remove("inspecting");
+  for (const item of [...marks, ...routes.map(r => r.line)]) item.classList.remove("active");
+  tip.hidden = true;
+}
+function inspect(event) {
+  let target = event.target;
+  while (target && target !== svg && !target.hit) target = target.parentNode;
+  const hit = target?.hit;
+  if (!hit) return clearHover();
+  if (hit !== hover) {
+    clearHover();
+    hover = hit;
+    const { link, p, lane } = hit;
+    const matched = link ? [link] : routes.filter(r =>
+      (r.a === p && (lane == null || lane === r.i)) || (r.b === p && (lane == null || lane === r.o)));
+    svg.classList.add("inspecting");
+    for (const r of matched) {
+      for (const item of [r.line, r.a.pins[r.i], r.a.marks[r.i], r.b.pins[r.o], r.b.marks[r.o]]) {
+        item.classList.add("active");
+      }
+    }
+    if (link) {
+      tip.textContent = link.a.name + " [" + (link.i + 1) + "] → " + link.b.name + " [" + (link.o + 1) + "]" +
+        "\n端口转移比例 " + percent(link.value);
+    } else {
+      if (lane != null) {
+        p.marks[lane].classList.add("active");
+        p.pins[lane].classList.add("active");
+      }
+      const heading = p.name + (lane == null ? "" : " [" + (lane + 1) + "]") + (p.incoming ? " · 驶入" : " · 驶出");
+      const info = "道路 " + p.m + " 车道 · 端口 " + p.n + " 车道 · " + p.w + " m";
+      const moves = [...new Set(matched.map(r => r.a.name + " → " + r.b.name + "   " + percent(r.value)))];
+      tip.textContent = [heading, info, ...moves].join("\n");
+    }
+    tip.hidden = false;
+  }
+  const box = svg.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = x < box.width / 2 && x > w + 16 || x + w + 16 > box.width;
+  const above = y < box.height / 2 && y > h + 16 || y + h + 16 > box.height;
+  tip.style.left = Math.max(4, left ? x - w - 16 : x + 16) + "px";
+  tip.style.top = Math.max(4, above ? y - h - 16 : y + 16) + "px";
+}
+
+let bounds, view, drag;
+function applyView() {
+  svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+}
+function fit() {
+  if (!bounds) return;
+  view = {...bounds};
+  applyView();
+}
+svg.addEventListener("wheel", e => {
+  if (!view) return;
+  e.preventDefault();
+  clearHover();
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const factor = clamp(view.w * Math.exp(clamp(e.deltaY * .001, -1, 1)), bounds.w / 50, bounds.w * 5) / view.w;
+  view.x += (p.x - view.x) * (1 - factor);
+  view.y += (p.y - view.y) * (1 - factor);
+  view.w *= factor;
+  view.h *= factor;
+  applyView();
+}, {passive: false});
+svg.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || !view) return;
+  clearHover();
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, scale: svg.getScreenCTM().a };
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove", e => {
+  if (!drag) return inspect(e);
+  if (drag.id !== e.pointerId) return;
+  view.x = drag.vx - (e.clientX - drag.x) / drag.scale;
+  view.y = drag.vy - (e.clientY - drag.y) / drag.scale;
+  applyView();
+});
+svg.addEventListener("pointerleave", clearHover);
+svg.addEventListener("lostpointercapture", () => drag = null);
+svg.addEventListener("dblclick", fit);
+
+const input = document.getElementById("json"), colors = document.querySelector("pre");
+const error = document.getElementById("error");
+const tokens = /"(?:[^"\\\r\n]|\\[^\r\n])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b/g;
+function syncScroll() {
+  colors.scrollTop = input.scrollTop;
+  colors.scrollLeft = input.scrollLeft;
+}
+function highlight() {
+  const source = input.value, fragment = document.createDocumentFragment();
+  let end = 0;
+  for (const match of source.matchAll(tokens)) {
+    const token = match[0], span = document.createElement("span");
+    fragment.append(source.slice(end, match.index), span);
+    end = match.index + token.length;
+    span.textContent = token;
+    span.className = token[0] === '"' ? (/^\s*:/.test(source.slice(end)) ? "key" : "string") :
+      /[\d-]/.test(token[0]) ? "number" : "literal";
+  }
+  fragment.append(source.slice(end));
+  if (source.endsWith("\n")) fragment.append("\u200b");
+  colors.replaceChildren(fragment);
+  syncScroll();
+}
+function update() {
+  try {
+    const graph = readGraph(JSON.parse(input.value));
+    draw(graph, plan(graph));
+    error.hidden = true;
+    error.textContent = "";
+    input.removeAttribute("aria-invalid");
+  } catch (e) {
+    error.textContent = e.message + (bounds ? " 图中保留上一次有效输入。" : "");
+    error.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+  }
+}
+const collapse = document.querySelector(".collapse");
+collapse.addEventListener("click", () => {
+  const closed = document.querySelector("aside").classList.toggle("collapsed");
+  collapse.textContent = closed ? "›" : "‹";
+  collapse.setAttribute("aria-expanded", String(!closed));
+  collapse.setAttribute("aria-label", (closed ? "展开" : "折叠") + " JSON 输入");
+  if (!closed) syncScroll();
+});
+let timer;
+input.addEventListener("scroll", syncScroll);
+input.addEventListener("input", () => {
+  clearTimeout(timer);
+  highlight();
+  timer = setTimeout(update, 120);
+});
+new ResizeObserver(syncScroll).observe(input);
+input.value = document.getElementById("example").textContent.trim();
+highlight();
+update();
+</script>
+</body>
+</html>
