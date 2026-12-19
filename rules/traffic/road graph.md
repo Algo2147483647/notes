@@ -156,7 +156,7 @@ Interchanges 继承所归属的 nodes  的属性 ports, position, transition_mat
 ```
 
 - interchanges.nodes, interchanges.edges 的几何坐标, 都是相对于 nodes . position 为原点的相对坐标.
-- interchanges.nodes 包含 ports 作为 direct 类型节点, ID 一致, 作为整个子图的对外端口. 外部边不包含在  interchanges.edges. 因为 ports 的 interchanges.nodes 已经记录.
+- interchanges.nodes 包含 ports 作为 direct 类型节点, ID 一致, 作为整个子图的对外端口. 外部边不包含在  interchanges.edges. 因为 ports 已经记录.
 - 父节点的 transition_matrix 代表整个立交的出行需求, 作为推荐和优先实现, 无法实现时不严格强求, 作为接近的目标.
 
 

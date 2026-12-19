@@ -317,7 +317,9 @@
 <script>
 "use strict";
 const TAU = 2 * Math.PI, EPS = 1e-8;
-const add = (p, v, k = 1) => [p[0] + k * v[0], p[1] + k * v[1]];
+const add = (p, v, k = 1) => p.map((x, i) => x + k * (v[i] ?? 0));
+const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+const dist3 = (a, b) => Math.hypot(...add(a, b, -1));
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
 const angle = p => Math.atan2(p[1], p[0]);
 const wrap = a => ((a % TAU) + TAU) % TAU;
@@ -331,7 +333,60 @@ function check(condition, message) {
 function vector(value, field) {
   check(Array.isArray(value) && [2, 3].includes(value.length) && value.every(Number.isFinite),
     field + " 应为 [x, y] 或 [x, y, z]。");
-  return [value[0], -value[1]]; // 世界坐标 Y 向上，SVG 的 Y 向下。
+  return [value[0], -value[1], value[2] ?? 0]; // 内部 XY 保持原图角序，Z 向上。
+}
+// geometry_paths 沿行驶方向给出。先在节点局部三维空间采样，再从端口向外排列。
+function roadPath(p, paths, origin) {
+  const local = (value, key) => add(vector(value, p.edge + "." + key), origin, -1);
+  const samples = [];
+  check(Array.isArray(paths), p.name + " 的 geometry_paths 应为数组。");
+  for (const segment of paths) {
+    check(object(segment), p.name + " 道路路径段格式错误。");
+    const a = local(segment.start, "start"), b = local(segment.end, "end");
+    if (samples.length) {
+      check(dist3(samples.at(-1), a) < .001, p.name + " 道路的相邻路径段未在三维空间相接。");
+    } else samples.push(a);
+    if (segment.type === "line") {
+      samples.push(b);
+    } else if (segment.type === "bezier") {
+      const controls = segment.control_points;
+      check(Array.isArray(controls) && controls.length, p.name + " 贝塞尔曲线缺少控制点。");
+      const points = [a, ...controls.map(q => local(q, "control_points")), b];
+      for (let i = 1; i <= 64; i++) {
+        const work = points.slice();
+        for (let n = work.length - 1; n > 0; n--)
+          for (let j = 0; j < n; j++) work[j] = mix(work[j], work[j + 1], i / 64);
+        samples.push(work[0]);
+      }
+    } else if (segment.type === "arc") {
+      // 水平投影为圆弧，Z 按水平弧长在起终点间线性变化。
+      const c = local(segment.center, "center"), r = distance(a, c);
+      check(r > EPS && Math.abs(distance(b, c) - r) < .001, p.name + " 圆弧两端的水平半径不一致。");
+      const start = angle(add(a, c, -1)), end = angle(add(b, c, -1));
+      const sign = segment.clockwise ? 1 : -1;
+      const sweep = sign * (wrap(sign * (end - start)) || TAU);
+      const steps = Math.max(12, Math.ceil(Math.abs(sweep) * 60));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps, theta = start + t * sweep;
+        samples.push([c[0] + r * Math.cos(theta), c[1] + r * Math.sin(theta), a[2] + (b[2] - a[2]) * t]);
+      }
+      samples.push(b);
+    } else throw new Error(p.name + " 的道路路径类型应为 line、bezier 或 arc。");
+  }
+  if (p.incoming) samples.reverse();
+  if (!samples.length) samples.push(p.pos, p.point(p.station + p.w * 3, p.center));
+  check(dist3(samples[0], p.pos) < .001, p.name + " 的道路端点与 port.position 不一致。");
+  samples[0] = p.pos;
+  let length = 0;
+  const sections = samples.map((point, i) => {
+    if (i) length += dist3(point, samples[i - 1]);
+    const prev = samples[Math.max(0, i - 1)], next = samples[Math.min(i + 1, samples.length - 1)];
+    const d = distance(prev, next);
+    check(d > EPS, p.name + " 的道路存在重合或竖直的路径段。");
+    const u = i ? [(next[0] - prev[0]) / d, (next[1] - prev[1]) / d] : p.u;
+    return {point, u, v: [-u[1], u[0]]};
+  });
+  return { sections, length, explicit: paths.length > 0 };
 }
 function laneCount(value, field) {
   check(Number.isSafeInteger(value) && value > 0, field + " 应为正整数。");
@@ -366,9 +421,9 @@ function readGraph(data) {
       colors.set(remote, palette[i] ?? "hsl(" + (i * 137.5) + " 66% 42%)");
     }
     const pos = add(vector(port.position, name + ".position"), origin, -1);
-    const dir = vector(port.direction, name + ".direction"), length = Math.hypot(...dir);
+    const dir = vector(port.direction, name + ".direction"), length = Math.hypot(dir[0], dir[1]);
     check(length > 0, name + ".direction 的 XY 分量不能同时为零。");
-    const heading = dir.map(n => n / length);
+    const heading = [dir[0] / length, dir[1] / length], grade = sign * dir[2] / length;
     // u 永远朝外，v 为朝外看时的右侧。车道号按行驶方向从左至右。
     const u = heading.map(n => n * sign), v = [-u[1], u[0]];
     const station = dot(pos, u), center = dot(pos, v);
@@ -381,10 +436,18 @@ function readGraph(data) {
     check(h < R, name + " 的车道总宽度达到或超过了转移区直径。");
     check(Math.abs(center) < R, name + " 的方向线未穿过转移区。");
     const p = { name, incoming, sign, color: colors.get(remote), remote, edge: port.edge,
-      heading, u, v, station, center, n, m, w, h, weights: new Map() };
-    p.point = (s, offset) => [s * u[0] + offset * v[0], s * u[1] + offset * v[1]];
+      heading, u, v, station, center, n, m, w, h, pos, grade, datum: origin[2], weights: new Map() };
+    // 路口圆内保持节点标高。连接段用 Hermite 曲线从水平切线过渡到端口纵坡。
+    p.height = s => {
+      if (s >= station) return pos[2] + grade * (s - station);
+      if (s <= R) return 0;
+      const t = (s - R) / (station - R);
+      return t * t * ((3 - 2 * t) * pos[2] + (t - 1) * grade * (station - R));
+    };
+    p.point = (s, offset) => [s * u[0] + offset * v[0], s * u[1] + offset * v[1], p.height(s)];
     p.lateral = i => p.offset + sign * (i + .5 - n / 2) * w;
     p.mouth = offset => p.point(Math.min(station, Math.sqrt(Math.max(0, R * R - offset * offset))), offset);
+    p.road = roadPath(p, edge?.geometry_paths ?? [], origin);
     ports.set(name, p);
   }
   const matrix = node.transition_matrix ?? [];
@@ -531,10 +594,31 @@ function plan(graph) {
 }
 
 const svg = document.getElementById("diagram"), tip = document.getElementById("tip");
-const degrees = r => r * 360 / TAU;
+// 正交相机。保留世界坐标，改变视角时只重新投影，不重新分配车道。
+const home = {yaw: -.28, pitch: .94};
+let camera = {...home}, projectors = [], currentScene, padding;
+let axisX, axisY;
+function setAxes() {
+  const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw), v = Math.sin(camera.pitch);
+  axisX = [c, -s];
+  axisY = [s * v, c * v, -Math.cos(camera.pitch)];
+}
+function project(q) {
+  return [dot(axisX, q), dot(axisY, q) + (q[2] ?? 0) * axisY[2]];
+}
+function projectedPath(parent, cls, make, attrs) {
+  const item = path(parent, cls, "", attrs);
+  projectors.push(() => item.setAttribute("d", make()));
+  return item;
+}
+function polyline(parent, cls, points, closed = false) {
+  return projectedPath(parent, cls, () => "M" + points.map(project).join(" L") + (closed ? " Z" : ""));
+}
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const percent = v => (v * 100).toLocaleString("zh-CN", {maximumFractionDigits: 3}) + "%";
-const at = p => ({ x: p[0], y: p[1] });
+function positionItem(item, point) {
+  projectors.push(() => item.setAttribute("transform", "translate(" + project(point) + ")"));
+}
 function el(parent, name, attrs, text) {
   const item = document.createElementNS(svg.namespaceURI, name);
   for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
@@ -546,70 +630,91 @@ function path(parent, cls, d, attrs = {}) {
   return el(parent, "path", { class: cls, d, ...attrs });
 }
 function cubic(s, u, t, v, reach) {
-  return " C" + add(s, u, reach) + " " + add(t, v, -reach) + " " + t;
+  return " C" + project(add(s, u, reach)) + " " + project(add(t, v, -reach)) + " " + project(t);
 }
 function corner(layer, a, b, R) {
   const s = a.mouth(a.offset + a.h), t = b.mouth(b.offset - b.h);
   const gap = wrap(angle(t) - angle(s));
   if (distance(s, t) < 1e-5 && a !== b) return;
-  let d = "M" + s;
+  const inward = a.u.map(v => -v);
   if (gap > Math.PI + EPS) {
     const mid = angle(s) + gap / 2;
     const point = [.65 * R * Math.cos(mid), .65 * R * Math.sin(mid)];
     const tangent = [-Math.sin(mid), Math.cos(mid)];
-    d = "M" + s + cubic(s, a.u.map(v => -v), point, tangent, R * .55)
-      + cubic(point, tangent, t, b.u, R * .55);
+    projectedPath(layer, "outline", () => "M" + project(s) + cubic(s, inward, point, tangent, R * .55)
+      + cubic(point, tangent, t, b.u, R * .55));
   } else {
-    d += cubic(s, a.u.map(v => -v), t, b.u, Math.min(.62 * R, distance(s, t) * .42));
+    const reach = Math.min(.62 * R, distance(s, t) * .42);
+    projectedPath(layer, "outline", () => "M" + project(s) + cubic(s, inward, t, b.u, reach));
   }
-  path(layer, "outline", d);
 }
 
-// 端口之外仅示意一小段相接道路。共用的分界线连续通过渐变段，新增线从路缘分出。
+// 同一横截面的车道共用标高。车道数的变化只发生在圆周与端口之间。
 function drawRoad(layer, p, R, unit) {
   const { n, m, w, center, station, offset, point, sign } = p;
   const g = el(layer, "g", { "data-port": p.name });
   g.hit = { p };
   const available = Math.max(0, station - R);
   const run = Math.min(3.25 * w, available * .51);
-  const taper = Math.min(station, R + run), stub = Math.max(3 * w, 2.7 * unit);
-  const end = station + stub;
-  p.label = point(end, center);
+  const taper = Math.min(station, R + run);
+  const {sections} = p.road;
+  const last = sections.at(-1);
+  p.label = last.point;
+  p.labelAxis = last.u;
   const k = Math.max(n, m);
   const align = (size, shift) => clamp(Math.floor((k - size) / 2 + shift / w + .5 - sign * .00001), 0, k - size);
   const edgeStart = align(m, center - offset), portStart = align(n, offset - center);
-  const line = index => {
-    const outer = center + (clamp(index - edgeStart, 0, m) - m / 2) * w;
-    const inner = offset + (clamp(index - portStart, 0, n) - n / 2) * w;
-    const boundary = index === 0 || index === k;
-    const atMouth = boundary || (index > portStart && index < portStart + n);
-    const atEdge = boundary || (index > edgeStart && index < edgeStart + m);
-    const blend = (station - taper) * .42, tail = point(end, outer);
-    let d = atMouth ? "M" + p.mouth(inner) + " L" : "M";
-    d += point(taper, inner) + " C" + point(taper + blend, inner) + " " +
-      point(station - blend, outer) + " " + point(station, outer);
-    if (atEdge) d += " L" + tail;
-    return { d, tail };
-  };
-  path(g, "outline", "M" + line(0).tail + " L" + line(k).tail);
-  for (let i = 0; i <= k; i++) {
-    path(g, i === 0 || i === k ? "outline" : "divider", line(i).d);
+  const boundaries = range(k + 1).map(i => {
+    const outer = center + (clamp(i - edgeStart, 0, m) - m / 2) * w;
+    const inner = offset + (clamp(i - portStart, 0, n) - n / 2) * w;
+    const boundary = i === 0 || i === k;
+    const atMouth = boundary || (i > portStart && i < portStart + n);
+    const atEdge = boundary || (i > edgeStart && i < edgeStart + m);
+    const points = [];
+    if (atMouth) {
+      points.push(p.mouth(inner));
+      for (let j = 0; j < 10; j++) points.push(point(Math.min(station, R + run * j / 10), inner));
+    }
+    for (let j = 0; j <= 32; j++) {
+      const t = j / 32, smooth = t * t * (3 - 2 * t);
+      points.push(point(taper + t * (station - taper), inner + smooth * (outer - inner)));
+    }
+    if (atEdge) {
+      for (const section of sections.slice(1)) points.push(add(section.point, section.v, outer - center));
+    }
+    return points;
+  });
+  const left = boundaries[0], right = boundaries[k], cap = [left.at(-1), right.at(-1)];
+  const rim = left.concat(right.slice().reverse());
+  const underside = rim.map(([x, y, z]) => [x, y, z - .16 * unit]);
+  // 路面侧缘给出厚度参照，虚线标示远端相对路口基面的高差。
+  if (Math.abs(p.label[2]) > EPS) {
+    polyline(g, "elevation", [p.label, [p.label[0], p.label[1], 0]]);
   }
+  polyline(g, "edge-depth", rim.concat(underside.reverse()), true);
+  polyline(g, "deck", rim, true);
+  polyline(g, "outline", cap);
+  boundaries.forEach((pts, i) => polyline(g, i === 0 || i === k ? "outline" : "divider", pts));
   if (station > R + EPS) {
-    path(g, "seam", "M" + point(station, center - m*w/2) + " L" + point(station, center + m*w/2));
+    polyline(g, "seam", [point(station, center - m*w/2), point(station, center + m*w/2)]);
   }
-  // 接口距离较短时，将标记向外移至剩余直段。
+  // 让箭头贴合三维路面，编号始终朝向屏幕。
   const short = run < 2.35 * w && (n === m || run < w);
   const base = short ? station : R;
-  const size = Math.min(w, (short ? stub : run) / 2.75, short ? w * m / n : w);
+  const size = Math.min(w, (short ? p.road.length : run) / 2.75, short ? w * m / n : w);
   for (let lane = 0; lane < n; lane++) {
     const group = el(g, "g", {class: "mark", "data-lane": lane + 1});
     group.hit = { p, lane };
     const y = short ? center + (p.lateral(lane) - offset) * m / n : p.lateral(lane);
-    const mid = point(base + 1.04 * size, y), number = point(base + 2.26 * size, y);
-    const transform = "translate(" + mid + ") rotate(" + (degrees(angle(p.heading)) + 90) + ") scale(" + size + ")";
-    const arrow = el(group, "g", { transform, stroke: "#192b3f", "stroke-width": .072,
+    const s = base + 1.04 * size;
+    const mid = point(s, y), number = point(base + 2.26 * size, y);
+    const side = add(mid, p.v, size * sign), back = point(s - size * sign, y);
+    const arrow = el(group, "g", { stroke: "#192b3f", "stroke-width": .072,
       "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" });
+    projectors.push(() => {
+      const o = project(mid), dx = add(project(side), o, -1), dy = add(project(back), o, -1);
+      arrow.setAttribute("transform", "matrix(" + [...dx, ...dy, ...o].join(" ") + ")");
+    });
     el(arrow, "rect", {x: -.49, y: -1, width: .98, height: 2, fill: "transparent", stroke: "none"});
     const types = p.incoming ? p.turns[lane] : new Set(["straight"]);
     let d = "";
@@ -626,7 +731,7 @@ function drawRoad(layer, p, R, unit) {
     }
     if (types.has("back")) d += "M0 .75V-.48C0 -.78 -.36 -.78 -.36 -.48V-.08M-.48 -.23L-.36 -.08L-.24 -.23";
     path(arrow, "", d);
-    el(group, "text", { ...at(number), "font-size": size * .63, fill: "#465971" }, lane + 1);
+    positionItem(el(group, "text", { "font-size": size * .63, fill: "#465971" }, lane + 1), number);
     p.marks.push(group);
   }
 }
@@ -637,9 +742,18 @@ function drawLabels(parent, ports, unit) {
     const text = el(parent, "text", { fill: p.color, "data-label": p.name, "font-size": size }, p.name);
     text.hit = { p };
     const width = text.getComputedTextLength();
-    const shift = .84 * unit + Math.abs(p.u[0]) * width / 2 + Math.abs(p.u[1]) * size / 2;
-    return {text, width, pos: add(p.label, p.u, shift), u: p.u};
+    return {text, width, p};
   });
+  projectors.push(() => arrangeLabels(labels, unit, size));
+}
+function arrangeLabels(labels, unit, size) {
+  for (const label of labels) {
+    const {p, width} = label;
+    const dir = project(p.labelAxis), u = dir.map(x => x / Math.hypot(...dir));
+    const shift = .84 * unit + Math.abs(u[0]) * width / 2 + Math.abs(u[1]) * size / 2;
+    label.u = u;
+    label.pos = add(project(p.label), u, shift);
+  }
   // 同一道路两侧的长端口名沿端面方向错开。
   for (let i = 0; i < labels.length; i++) {
     const a = labels[i];
@@ -660,28 +774,30 @@ function drawRoute(layer, link) {
   const {a, i, b, o} = link, s = a.mouth(a.lateral(i)), t = b.mouth(b.lateral(o));
   const turn = Math.acos(clamp(dot(a.heading, b.heading), -1, 1));
   const reach = distance(s, t) / (3 * Math.cos(turn / 4) ** 2);
-  const d = "M" + s + cubic(s, a.heading, t, b.heading, reach);
-  const line = path(layer, "route", d, { stroke: a.color, "data-from": a.name, "data-to": b.name,
+  const line = projectedPath(layer, "route", () => "M" + project(s) + cubic(s, a.heading, t, b.heading, reach),
+    { stroke: a.color, "data-from": a.name, "data-to": b.name,
     "data-in": i + 1, "data-out": o + 1 });
   line.hit = { link };
   link.line = line;
 }
 function drawPins(parent, p) {
   for (let i = 0; i < p.n; i++) {
-    const [cx, cy] = p.mouth(p.lateral(i));
-    const pin = el(parent, "circle", {class: "mark", cx, cy, r: p.w * .164,
+    const pin = el(parent, "circle", {class: "mark", r: p.w * .164,
       fill: p.incoming ? p.color : "#fff", stroke: p.color, "stroke-width": .068 * p.w });
+    positionItem(pin, p.mouth(p.lateral(i)));
     pin.hit = { p, lane: i };
     p.pins.push(pin);
   }
 }
 let routes = [], marks = [], hover = null;
 function draw(graph, links) {
+  projectors = [];
   const {ports, R} = graph;
   const unit = ports.map(p => p.w).sort((a, b) => a - b)[Math.floor(ports.length / 2)];
   const scene = document.createElementNS(svg.namespaceURI, "g");
   const roads = el(scene, "g", {}), flows = el(scene, "g", {}), pins = el(scene, "g", {});
-  el(roads, "circle", {class: "radius", cx: 0, cy: 0, r: R});
+  const circle = el(roads, "ellipse", {class: "radius", cx: 0, cy: 0, rx: R});
+  projectors.push(() => circle.setAttribute("ry", R * Math.sin(camera.pitch)));
   for (const [i, p] of ports.entries()) {
     p.marks = [];
     p.pins = [];
@@ -692,16 +808,27 @@ function draw(graph, links) {
   for (const p of ports) drawPins(pins, p);
   clearHover();
   svg.replaceChildren(scene);
-  svg.setAttribute("aria-label", (graph.id || "Crossroads") + "，转移半径 " + R + " 米，" + links.length + " 条车道连接");
+  svg.setAttribute("aria-label", (graph.id || "Crossroads") + " 三维路口，转移半径 " + R + " 米，" + links.length + " 条车道连接");
   drawLabels(scene, ports, unit);
   routes = links;
   marks = ports.flatMap(p => [...p.marks, ...p.pins]);
-  const box = scene.getBBox(), pad = unit * 1.2;
-  const next = {x: box.x - pad, y: box.y - pad, w: box.width + pad * 2, h: box.height + pad * 2};
-  if (!bounds || Object.keys(next).some(k => Math.abs(bounds[k] - next[k]) > .01)) {
-    bounds = next;
-    fit();
-  }
+  currentScene = scene;
+  padding = unit * 1.7;
+  renderCamera();
+}
+function renderCamera(reset = false) {
+  if (!currentScene) return;
+  setAxes();
+  for (const updateProjection of projectors) updateProjection();
+  const box = currentScene.getBBox();
+  const width = 2 * (Math.max(-box.x, box.x + box.width) + padding);
+  const height = 2 * (Math.max(-box.y, box.y + box.height) + padding);
+  const zoom = bounds && !reset ? view.w / bounds.w : 1;
+  const x = view && !reset ? view.x + view.w / 2 : 0;
+  const y = view && !reset ? view.y + view.h / 2 : 0;
+  bounds = { w: width, h: height };
+  view = { x: x - width*zoom/2, y: y - height*zoom/2, w: width*zoom, h: height*zoom };
+  applyView();
 }
 
 function clearHover() {
@@ -739,7 +866,9 @@ function inspect(event) {
       const heading = p.name + (lane == null ? "" : " [" + (lane + 1) + "]") + (p.incoming ? " · 驶入" : " · 驶出");
       const info = "道路 " + p.m + " 车道 · 端口 " + p.n + " 车道 · " + p.w + " m";
       const moves = [...new Set(matched.map(r => r.a.name + " → " + r.b.name + "   " + percent(r.value)))];
-      tip.textContent = [heading, info, ...moves].join("\n");
+      const height = "端口标高 " + (p.datum + p.pos[2]).toFixed(2) + " m · 行驶纵坡 " + percent(p.sign * p.grade);
+      const road = p.road.explicit ? ["道路长度 " + p.road.length.toFixed(2) + " m"] : [];
+      tip.textContent = [heading, info, height, ...road, ...moves].join("\n");
     }
     tip.hidden = false;
   }
