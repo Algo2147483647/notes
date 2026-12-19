@@ -184,56 +184,56 @@
       "ports": {
         "W.in": {
           "type": "in",
-          "position": [-1722.5, 960.05, -2.55],
-          "direction": [1, 0, -0.0336],
+          "position": [-1733, 960.05, -1.995429],
+          "direction": [1, 0, -0.0234025],
           "edge": "A1:西北立交"
         },
         "W.out": {
           "type": "out",
-          "position": [-1722.5, 974.95, -2.55],
-          "direction": [-1, 0, 0.0336],
+          "position": [-1733, 974.95, -1.995429],
+          "direction": [-1, 0, 0.0111913],
           "edge": "西北立交:A1"
         },
         "E.out": {
           "type": "out",
-          "position": [-1387.5, 960.05, -2.55],
-          "direction": [1, 0, 0],
+          "position": [-1392, 960.05, -2.2468125],
+          "direction": [1, 0, -0.042],
           "edge": "西北立交:A2"
         },
         "E.in": {
           "type": "in",
-          "position": [-1387.5, 974.95, -2.55],
-          "direction": [-1, 0, 0],
+          "position": [-1392, 974.95, -2.2468125],
+          "direction": [-1, 0, 0.0419983],
           "edge": "A2:西北立交"
         },
         "N.in": {
           "type": "in",
-          "position": [-1562.4, 1135, 2.55],
+          "position": [-1562.4, 1135, -5.039404],
           "direction": [0, -1, 0],
           "edge": "NW0.in:西北立交"
         },
         "N.out": {
           "type": "out",
-          "position": [-1547.6, 1135, 2.55],
+          "position": [-1547.6, 1135, -5.039404],
           "direction": [0, 1, 0],
           "edge": "西北立交:NW0"
         },
         "S.out": {
           "type": "out",
-          "position": [-1562.4, 800, 2.55],
-          "direction": [0, -1, -0.0435],
+          "position": [-1562.4, 790.5, -0.904901],
+          "direction": [0, -1, 0.0390871],
           "edge": "西北立交:B2"
         },
         "S.in": {
           "type": "in",
-          "position": [-1547.6, 800, 2.55],
-          "direction": [0, 1, 0.0435],
+          "position": [-1547.6, 790.5, -0.904901],
+          "direction": [0, 1, -0.0414576],
           "edge": "B2:西北立交"
         }
       },
       "transition_matrix": [
-        {"from": "W.in", "to": "E.out", "value": 0.875},
-        {"from": "W.in", "to": "N.out", "value": 0},
+        {"from": "W.in", "to": "E.out", "value": 0.75},
+        {"from": "W.in", "to": "N.out", "value": 0.125},
         {"from": "W.in", "to": "S.out", "value": 0.125},
         {"from": "E.in", "to": "W.out", "value": 0.75},
         {"from": "E.in", "to": "N.out", "value": 0.125},
@@ -241,9 +241,9 @@
         {"from": "N.in", "to": "W.out", "value": 0.125},
         {"from": "N.in", "to": "E.out", "value": 0.125},
         {"from": "N.in", "to": "S.out", "value": 0.75},
-        {"from": "S.in", "to": "W.out", "value": 0},
+        {"from": "S.in", "to": "W.out", "value": 0.125},
         {"from": "S.in", "to": "E.out", "value": 0.125},
-        {"from": "S.in", "to": "N.out", "value": 0.875}
+        {"from": "S.in", "to": "N.out", "value": 0.75}
       ]
     },
     "西南立交": {
@@ -253,48 +253,66 @@
       "ports": {
         "W.in": {
           "type": "in",
-          "position": [-1790, -609.95, 0],
-          "direction": [1, 0, 0],
+          "position": [-1888.5, -609.95, -0.0270613],
+          "direction": [1, 0, -0.0007127],
           "edge": "K0.in:西南立交"
         },
         "W.out": {
           "type": "out",
-          "position": [-1790, -595.05, 0],
+          "position": [-1888.5, -595.05, -0.0270613],
           "direction": [-1, 0, 0],
           "edge": "西南立交:K0"
         },
         "E.out": {
           "type": "out",
-          "position": [-1415, -609.95, 0],
+          "position": [-1316.5, -609.95, 0],
           "direction": [1, 0, 0],
           "edge": "西南立交:K1"
         },
         "E.in": {
           "type": "in",
-          "position": [-1415, -595.05, 0],
+          "position": [-1316.5, -595.05, 0],
           "direction": [-1, 0, 0],
           "edge": "K1:西南立交"
         },
         "N.in": {
           "type": "in",
-          "position": [-1609.9, -470, 0],
+          "position": [-1609.9, -453.5, 0],
           "direction": [0, -1, 0],
           "edge": "H2:西南立交"
         },
         "N.out": {
           "type": "out",
-          "position": [-1595.1, -470, 0],
+          "position": [-1595.1, -453.5, 0],
           "direction": [0, 1, 0],
           "edge": "西南立交:H2"
+        },
+        "S.in": {
+          "type": "in",
+          "position": [-1595.1, -814.5, -0.0088606],
+          "direction": [0, 1, -0.0003328],
+          "edge": "SW0.in:西南立交"
+        },
+        "S.out": {
+          "type": "out",
+          "position": [-1609.9, -814.5, -0.0088606],
+          "direction": [0, -1, 0.0007987],
+          "edge": "西南立交:SW0"
         }
       },
       "transition_matrix": [
-        {"from": "W.in", "to": "E.out", "value": 0.857},
-        {"from": "W.in", "to": "N.out", "value": 0.143},
-        {"from": "E.in", "to": "W.out", "value": 0.857},
-        {"from": "E.in", "to": "N.out", "value": 0.143},
-        {"from": "N.in", "to": "W.out", "value": 0.5},
-        {"from": "N.in", "to": "E.out", "value": 0.5}
+        {"from": "W.in", "to": "E.out", "value": 0.75},
+        {"from": "W.in", "to": "N.out", "value": 0.125},
+        {"from": "W.in", "to": "S.out", "value": 0.125},
+        {"from": "E.in", "to": "W.out", "value": 0.75},
+        {"from": "E.in", "to": "N.out", "value": 0.125},
+        {"from": "E.in", "to": "S.out", "value": 0.125},
+        {"from": "N.in", "to": "W.out", "value": 0.25},
+        {"from": "N.in", "to": "E.out", "value": 0.25},
+        {"from": "N.in", "to": "S.out", "value": 0.5},
+        {"from": "S.in", "to": "W.out", "value": 0.125},
+        {"from": "S.in", "to": "E.out", "value": 0.125},
+        {"from": "S.in", "to": "N.out", "value": 0.75}
       ]
     },
     "南部立交": {
@@ -9086,7 +9104,7 @@
       "ports": {
         "S.in": {
           "type": "in",
-          "position": [-1547.6, 1147.5, 2.55],
+          "position": [-1547.6, 1147.5, -5.039404],
           "direction": [0, 1, 0],
           "edge": "西北立交:NW0"
         }
@@ -9097,7 +9115,7 @@
       "ports": {
         "S.out": {
           "type": "out",
-          "position": [-1562.4, 1147.5, 2.55],
+          "position": [-1562.4, 1147.5, -5.039404],
           "direction": [0, -1, 0],
           "edge": "NW0.in:西北立交"
         }
@@ -9436,6 +9454,28 @@
           "edge": "YS.in:K7"
         }
       }
+    },
+    "SW0.in": {
+      "type": "direct",
+      "ports": {
+        "N.out": {
+          "type": "out",
+          "position": [-1595.1, -850, 0],
+          "direction": [0, 1, 0],
+          "edge": "SW0.in:西南立交"
+        }
+      }
+    },
+    "SW0": {
+      "type": "direct",
+      "ports": {
+        "N.in": {
+          "type": "in",
+          "position": [-1609.9, -850, 0],
+          "direction": [0, -1, 0],
+          "edge": "西南立交:SW0"
+        }
+      }
     }
   },
   "edges": [
@@ -9694,10 +9734,10 @@
           "type": "bezier",
           "start": [-1761, 961.8, -1.25],
           "control_points": [
-            [-1746.7403, 961.8, -1.7296],
-            [-1736.7597, 960.05, -2.0704]
+            [-1751.6484553, 961.8, -1.5642119],
+            [-1742.3515447, 960.05, -1.7765798]
           ],
-          "end": [-1722.5, 960.05, -2.55]
+          "end": [-1733, 960.05, -1.995429]
         }
       ]
     },
@@ -9710,10 +9750,10 @@
       "geometry_paths": [
         {
           "type": "bezier",
-          "start": [-1722.5, 974.95, -2.55],
+          "start": [-1733, 974.95, -1.995429],
           "control_points": [
-            [-1736.7597, 974.95, -2.0704],
-            [-1746.7403, 973.2, -1.7296]
+            [-1742.3515447, 974.95, -1.890773],
+            [-1751.6484553, 973.2, -1.5642119]
           ],
           "end": [-1761, 973.2, -1.25]
         }
@@ -9727,8 +9767,12 @@
       "speed_range": [0, 16.67],
       "geometry_paths": [
         {
-          "type": "line",
-          "start": [-1387.5, 960.05, -2.55],
+          "type": "bezier",
+          "start": [-1392, 960.05, -2.2468125],
+          "control_points": [
+            [-1388.5, 960.05, -2.3938125],
+            [-1385, 960.05, -2.55]
+          ],
           "end": [-1381.5, 960.05, -2.55]
         }
       ]
@@ -9741,9 +9785,13 @@
       "speed_range": [0, 16.67],
       "geometry_paths": [
         {
-          "type": "line",
+          "type": "bezier",
           "start": [-1381.5, 974.95, -2.55],
-          "end": [-1387.5, 974.95, -2.55]
+          "control_points": [
+            [-1385, 974.95, -2.55],
+            [-1388.5, 974.95, -2.3938067]
+          ],
+          "end": [-1392, 974.95, -2.2468125]
         }
       ]
     },
@@ -10842,10 +10890,10 @@
           "type": "bezier",
           "start": [-2010, -610.7, 0],
           "control_points": [
-            [-1928.5995, -610.7, 0],
-            [-1871.4005, -609.95, 0]
+            [-1969.4992284, -610.7, 0],
+            [-1929.0007716, -609.95, 0.0018041]
           ],
-          "end": [-1790, -609.95, 0]
+          "end": [-1888.5, -609.95, -0.0270613]
         }
       ]
     },
@@ -10858,10 +10906,10 @@
       "geometry_paths": [
         {
           "type": "bezier",
-          "start": [-1790, -595.05, 0],
+          "start": [-1888.5, -595.05, -0.0270613],
           "control_points": [
-            [-1871.4152, -595.05, 0],
-            [-1928.5848, -599.3, 0]
+            [-1929.0247695, -595.05, -0.0270613],
+            [-1969.4752305, -599.3, 0]
           ],
           "end": [-2010, -599.3, 0]
         }
@@ -10876,10 +10924,10 @@
       "geometry_paths": [
         {
           "type": "bezier",
-          "start": [-1415, -609.95, 0],
+          "start": [-1316.5, -609.95, 0],
           "control_points": [
-            [-1340.6272, -609.95, 0],
-            [-1288.3728, -608.2, 0]
+            [-1282.328354, -609.95, 0],
+            [-1248.171646, -608.2, 0]
           ],
           "end": [-1214, -608.2, 0]
         }
@@ -10896,10 +10944,10 @@
           "type": "bezier",
           "start": [-1214, -596.8, 0],
           "control_points": [
-            [-1288.3728, -596.8, 0],
-            [-1340.6272, -595.05, 0]
+            [-1248.171646, -596.8, 0],
+            [-1282.328354, -595.05, 0]
           ],
-          "end": [-1415, -595.05, 0]
+          "end": [-1316.5, -595.05, 0]
         }
       ]
     },
@@ -13512,8 +13560,8 @@
       "geometry_paths": [
         {
           "type": "line",
-          "start": [-1562.4, 1147.5, 2.55],
-          "end": [-1562.4, 1135, 2.55]
+          "start": [-1562.4, 1147.5, -5.039404],
+          "end": [-1562.4, 1135, -5.039404]
         }
       ]
     },
@@ -13526,8 +13574,8 @@
       "geometry_paths": [
         {
           "type": "line",
-          "start": [-1547.6, 1135, 2.55],
-          "end": [-1547.6, 1147.5, 2.55]
+          "start": [-1547.6, 1135, -5.039404],
+          "end": [-1547.6, 1147.5, -5.039404]
         }
       ]
     },
@@ -13540,10 +13588,10 @@
       "geometry_paths": [
         {
           "type": "bezier",
-          "start": [-1562.4, 800, 2.55],
+          "start": [-1562.4, 790.5, -0.904901],
           "control_points": [
-            [-1562.4, 778.3459, 1.6076],
-            [-1560.7, 763.1541, 0.9424]
+            [-1562.4, 774.1568397, -0.2660948],
+            [-1560.7, 757.8431603, 0.7109275]
           ],
           "end": [-1560.7, 741.5, 0]
         }
@@ -13560,10 +13608,10 @@
           "type": "bezier",
           "start": [-1549.3, 741.5, 0],
           "control_points": [
-            [-1549.3, 763.1541, 0.9424],
-            [-1547.6, 778.3459, 1.6076]
+            [-1549.3, 757.8431603, 0.7109275],
+            [-1547.6, 774.1568397, -0.2273528]
           ],
-          "end": [-1547.6, 800, 2.55]
+          "end": [-1547.6, 790.5, -0.904901]
         }
       ]
     },
@@ -13718,10 +13766,10 @@
           "type": "bezier",
           "start": [-1608.2, -431.5, 0],
           "control_points": [
-            [-1608.2, -445.7589, 0],
-            [-1609.9, -455.7411, 0]
+            [-1608.2, -438.8551947, 0],
+            [-1609.9, -446.1448053, 0]
           ],
-          "end": [-1609.9, -470, 0]
+          "end": [-1609.9, -453.5, 0]
         }
       ]
     },
@@ -13734,10 +13782,10 @@
       "geometry_paths": [
         {
           "type": "bezier",
-          "start": [-1595.1, -470, 0],
+          "start": [-1595.1, -453.5, 0],
           "control_points": [
-            [-1595.1, -455.7411, 0],
-            [-1596.8, -445.7589, 0]
+            [-1595.1, -446.1448053, 0],
+            [-1596.8, -438.8551947, 0]
           ],
           "end": [-1596.8, -431.5, 0]
         }
@@ -16606,6 +16654,42 @@
           "end": [1417.3485, -616.4791, 0]
         }
       ]
+    },
+    {
+      "from": "SW0.in",
+      "to": "西南立交",
+      "lanes": 3,
+      "lane_width": 3.5,
+      "speed_range": [0, 16.67],
+      "geometry_paths": [
+        {
+          "type": "bezier",
+          "start": [-1595.1, -850, 0],
+          "control_points": [
+            [-1595.1, -838.1666667, 0],
+            [-1595.1, -826.3333333, -0.0049225]
+          ],
+          "end": [-1595.1, -814.5, -0.0088606]
+        }
+      ]
+    },
+    {
+      "from": "西南立交",
+      "to": "SW0",
+      "lanes": 3,
+      "lane_width": 3.5,
+      "speed_range": [0, 16.67],
+      "geometry_paths": [
+        {
+          "type": "bezier",
+          "start": [-1609.9, -814.5, -0.0088606],
+          "control_points": [
+            [-1609.9, -826.3333333, 0.0005907],
+            [-1609.9, -838.1666667, 0]
+          ],
+          "end": [-1609.9, -850, 0]
+        }
+      ]
     }
   ],
   "interchanges": {
@@ -17916,8 +18000,8 @@
           "ports": {
             "E.out": {
               "type": "out",
-              "position": [-158.5, -7.45, -2.55],
-              "direction": [1, 0, 0],
+              "position": [-170, -7.45, -2.1826486],
+              "direction": [1, 0, -0.0234025],
               "edge": "W.in:W0"
             }
           }
@@ -17927,8 +18011,8 @@
           "ports": {
             "E.in": {
               "type": "in",
-              "position": [-158.5, 7.45, -2.55],
-              "direction": [-1, 0, 0],
+              "position": [-170, 7.45, -2.0849594],
+              "direction": [-1, 0, 0.0111913],
               "edge": "E3:W.out"
             }
           }
@@ -17938,8 +18022,8 @@
           "ports": {
             "W.in": {
               "type": "in",
-              "position": [158.5, -7.45, -2.55],
-              "direction": [1, 0, 0],
+              "position": [155, -7.45, -1.9108125],
+              "direction": [1, 0, -0.042],
               "edge": "W3:E.out"
             }
           }
@@ -17949,8 +18033,8 @@
           "ports": {
             "W.out": {
               "type": "out",
-              "position": [158.5, 7.45, -2.55],
-              "direction": [-1, 0, 0],
+              "position": [155, 7.45, -1.9108258],
+              "direction": [-1, 0, 0.0419983],
               "edge": "E.in:E0"
             }
           }
@@ -17960,7 +18044,7 @@
           "ports": {
             "S.out": {
               "type": "out",
-              "position": [-7.4, 158.5, 2.55],
+              "position": [-7.4, 159.5, -5.039404],
               "direction": [0, -1, 0],
               "edge": "N.in:N0"
             }
@@ -17971,7 +18055,7 @@
           "ports": {
             "S.in": {
               "type": "in",
-              "position": [7.4, 158.5, 2.55],
+              "position": [7.4, 159.5, -5.039404],
               "direction": [0, 1, 0],
               "edge": "S3:N.out"
             }
@@ -17982,8 +18066,8 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.4, -158.5, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, -169, -1.2175975],
+              "direction": [0, -1, 0.0390871],
               "edge": "N3:S.out"
             }
           }
@@ -17993,8 +18077,8 @@
           "ports": {
             "N.out": {
               "type": "out",
-              "position": [7.4, -158.5, 2.55],
-              "direction": [0, 1, 0],
+              "position": [7.4, -169, -1.2365617],
+              "direction": [0, 1, -0.0414576],
               "edge": "S.in:S0"
             }
           }
@@ -18004,26 +18088,26 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.4, 151.1, 2.55],
+              "position": [-7.4, 153, -5.039404],
               "direction": [0, -1, 0],
               "edge": "N.in:N0"
             },
             "S.out": {
               "type": "out",
-              "position": [-7.4, 108.9, 2.55],
+              "position": [-7.4, 109, -5.039404],
               "direction": [0, -1, 0],
               "edge": "N0:N1"
             },
             "SW.out": {
               "type": "out",
-              "position": [-17.2402092, 123.0665444, 2.3974125],
-              "direction": [-0.5655061, -0.8247441, -0.0319004],
-              "edge": "N0:E3"
+              "position": [-17.5, 116, -5.039404],
+              "direction": [-0.2249511, -0.9743701, 0],
+              "edge": "N0:西口汇"
             }
           },
           "transition_matrix": [
-            {"from": "N.in", "to": "S.out", "value": 0.918},
-            {"from": "N.in", "to": "SW.out", "value": 0.082}
+            {"from": "N.in", "to": "S.out", "value": 0.875},
+            {"from": "N.in", "to": "SW.out", "value": 0.125}
           ]
         },
         "N1": {
@@ -18031,26 +18115,26 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.4, 79.6, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, 74, -5.4957133],
+              "direction": [0, -1, -0.0148999],
               "edge": "N0:N1"
             },
             "S.out": {
               "type": "out",
-              "position": [-7.4, 23.9, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, 19, -6.3152074],
+              "direction": [0, -1, -0.0148999],
               "edge": "N1:N2"
             },
             "NW.in": {
               "type": "in",
-              "position": [-17.2244595, 55.4405577, 2.1902819],
-              "direction": [0.5793878, -0.815052, 0.0460524],
+              "position": [-17.5, 51, -5.144104],
+              "direction": [0.5299193, -0.8480481, -0.0348999],
               "edge": "E2:N1"
             }
           },
           "transition_matrix": [
-            {"from": "N.in", "to": "S.out", "value": 0.75},
-            {"from": "NW.in", "to": "S.out", "value": 0.25}
+            {"from": "N.in", "to": "S.out", "value": 0.875},
+            {"from": "NW.in", "to": "S.out", "value": 0.125}
           ]
         },
         "N2": {
@@ -18058,26 +18142,26 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.4, -23.9, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, -19, -6.4915315],
+              "direction": [0, -1, 0.0261392],
               "edge": "N1:N2"
             },
             "S.out": {
               "type": "out",
-              "position": [-7.4, -79.6, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, -74, -5.0538731],
+              "direction": [0, -1, 0.0261392],
               "edge": "N2:N3"
             },
             "SW.out": {
               "type": "out",
-              "position": [-17.249258, -55.7366552, 2.1782351],
-              "direction": [-0.557298, -0.8303126, -0.0460281],
+              "position": [-17.5, -51, -5.1800145],
+              "direction": [-0.5299193, -0.8480481, 0.0390843],
               "edge": "N2:W1"
             }
           },
           "transition_matrix": [
-            {"from": "N.in", "to": "S.out", "value": 0.75},
-            {"from": "N.in", "to": "SW.out", "value": 0.25}
+            {"from": "N.in", "to": "S.out", "value": 0.875},
+            {"from": "N.in", "to": "SW.out", "value": 0.125}
           ]
         },
         "N3": {
@@ -18085,107 +18169,26 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.4, -108.9, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, -112, -3.4455603],
+              "direction": [0, -1, 0.0390871],
               "edge": "N2:N3"
             },
             "S.out": {
               "type": "out",
-              "position": [-7.4, -151.1, 2.55],
-              "direction": [0, -1, 0],
+              "position": [-7.4, -157, -1.6866423],
+              "direction": [0, -1, 0.0390871],
               "edge": "N3:S.out"
             },
             "NW.in": {
               "type": "in",
-              "position": [-17.2402092, -123.0665444, 2.3974125],
-              "direction": [0.5655061, -0.8247441, 0.0319004],
-              "edge": "W0:N3"
+              "position": [-17.5, -120, -3.1857778],
+              "direction": [0.258819, -0.9659258, 0.0390871],
+              "edge": "西口分:N3"
             }
           },
           "transition_matrix": [
-            {"from": "N.in", "to": "S.out", "value": 0.918},
-            {"from": "NW.in", "to": "S.out", "value": 0.082}
-          ]
-        },
-        "E0": {
-          "type": "direct",
-          "ports": {
-            "E.in": {
-              "type": "in",
-              "position": [151.1, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E.in:E0"
-            },
-            "W.out": {
-              "type": "out",
-              "position": [108.9, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E0:E2"
-            },
-            "NW.out": {
-              "type": "out",
-              "position": [123.0665444, 17.2402092, -2.3974125],
-              "direction": [-0.8247441, 0.5655061, 0.0319004],
-              "edge": "E0:S3"
-            }
-          },
-          "transition_matrix": [
-            {"from": "E.in", "to": "W.out", "value": 0.918},
-            {"from": "E.in", "to": "NW.out", "value": 0.082}
-          ]
-        },
-        "E2": {
-          "type": "direct",
-          "ports": {
-            "E.in": {
-              "type": "in",
-              "position": [-23.9, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E0:E2"
-            },
-            "W.out": {
-              "type": "out",
-              "position": [-79.6, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E2:E3"
-            },
-            "NW.out": {
-              "type": "out",
-              "position": [-55.7366552, 17.249258, -2.1782351],
-              "direction": [-0.8303126, 0.557298, 0.0460281],
-              "edge": "E2:N1"
-            }
-          },
-          "transition_matrix": [
-            {"from": "E.in", "to": "W.out", "value": 0.75},
-            {"from": "E.in", "to": "NW.out", "value": 0.25}
-          ]
-        },
-        "E3": {
-          "type": "direct",
-          "ports": {
-            "NE.in": {
-              "type": "in",
-              "position": [-123.0665444, 17.2402092, -2.3974125],
-              "direction": [-0.8247441, -0.5655061, -0.0319004],
-              "edge": "N0:E3"
-            },
-            "E.in": {
-              "type": "in",
-              "position": [-108.9, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E2:E3"
-            },
-            "W.out": {
-              "type": "out",
-              "position": [-151.1, 7.4, -2.55],
-              "direction": [-1, 0, 0],
-              "edge": "E3:W.out"
-            }
-          },
-          "transition_matrix": [
-            {"from": "NE.in", "to": "W.out", "value": 0.082},
-            {"from": "E.in", "to": "W.out", "value": 0.918}
+            {"from": "N.in", "to": "S.out", "value": 0.875},
+            {"from": "NW.in", "to": "S.out", "value": 0.125}
           ]
         },
         "S0": {
@@ -18193,53 +18196,188 @@
           "ports": {
             "S.in": {
               "type": "in",
-              "position": [7.4, -151.1, 2.55],
-              "direction": [0, 1, 0],
+              "position": [7.4, -157, -1.7340529],
+              "direction": [0, 1, -0.0414576],
               "edge": "S.in:S0"
             },
             "N.out": {
               "type": "out",
-              "position": [7.4, -108.9, 2.55],
-              "direction": [0, 1, 0],
-              "edge": "S0:S3"
+              "position": [7.4, -119, -3.3094415],
+              "direction": [0, 1, -0.0414576],
+              "edge": "S0:南西分"
             },
             "NE.out": {
               "type": "out",
-              "position": [17.2402092, -123.0665444, 2.3974125],
-              "direction": [0.5655061, 0.8247441, -0.0319004],
+              "position": [17.4, -123, -3.2033138],
+              "direction": [0.3583679, 0.9335804, -0.0414576],
               "edge": "S0:W3"
             }
           },
           "transition_matrix": [
-            {"from": "S.in", "to": "N.out", "value": 0.918},
-            {"from": "S.in", "to": "NE.out", "value": 0.082}
+            {"from": "S.in", "to": "N.out", "value": 0.875},
+            {"from": "S.in", "to": "NE.out", "value": 0.125}
+          ]
+        },
+        "南西分": {
+          "type": "direct",
+          "ports": {
+            "S.in": {
+              "type": "in",
+              "position": [7.4, -107, -3.8069327],
+              "direction": [0, 1, -0.0414576],
+              "edge": "S0:南西分"
+            },
+            "N.out": {
+              "type": "out",
+              "position": [7.4, -67, -5.4652365],
+              "direction": [0, 1, -0.0414576],
+              "edge": "南西分:西北汇"
+            },
+            "NE.out": {
+              "type": "out",
+              "position": [17.3, -72, -5.3148783],
+              "direction": [0.3746066, 0.9271839, -0.0414576],
+              "edge": "南西分:西口汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "S.in", "to": "N.out", "value": 0.85714},
+            {"from": "S.in", "to": "NE.out", "value": 0.14286}
+          ]
+        },
+        "西北汇": {
+          "type": "direct",
+          "ports": {
+            "S.in": {
+              "type": "in",
+              "position": [7.4, 68, -5.6408805],
+              "direction": [0, 1, 0.0134221],
+              "edge": "南西分:西北汇"
+            },
+            "N.out": {
+              "type": "out",
+              "position": [7.4, 108, -5.1039978],
+              "direction": [0, 1, 0.0134221],
+              "edge": "西北汇:S3"
+            },
+            "SE.in": {
+              "type": "in",
+              "position": [17.3, 73, -6.0929457],
+              "direction": [-0.2249511, 0.9743701, 0.0271889],
+              "edge": "西口分:西北汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "S.in", "to": "N.out", "value": 0.85714},
+            {"from": "SE.in", "to": "N.out", "value": 0.14286}
           ]
         },
         "S3": {
           "type": "direct",
           "ports": {
-            "SE.in": {
-              "type": "in",
-              "position": [17.2402092, 123.0665444, 2.3974125],
-              "direction": [-0.5655061, 0.8247441, 0.0319004],
-              "edge": "E0:S3"
-            },
             "S.in": {
               "type": "in",
-              "position": [7.4, 108.9, 2.55],
+              "position": [7.4, 115, -5.039404],
               "direction": [0, 1, 0],
-              "edge": "S0:S3"
+              "edge": "西北汇:S3"
             },
             "N.out": {
               "type": "out",
-              "position": [7.4, 151.1, 2.55],
+              "position": [7.4, 153, -5.039404],
               "direction": [0, 1, 0],
               "edge": "S3:N.out"
+            },
+            "SE.in": {
+              "type": "in",
+              "position": [17.4, 120, -5.039404],
+              "direction": [-0.3420201, 0.9396926, 0],
+              "edge": "E0:S3"
             }
           },
           "transition_matrix": [
-            {"from": "SE.in", "to": "N.out", "value": 0.082},
-            {"from": "S.in", "to": "N.out", "value": 0.918}
+            {"from": "S.in", "to": "N.out", "value": 0.875},
+            {"from": "SE.in", "to": "N.out", "value": 0.125}
+          ]
+        },
+        "E0": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [148, 7.45, -1.6168375],
+              "direction": [-1, 0, 0.0419983],
+              "edge": "E.in:E0"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [105, 7.45, 0.1890909],
+              "direction": [-1, 0, 0.0419983],
+              "edge": "E0:E2"
+            },
+            "NW.out": {
+              "type": "out",
+              "position": [114, 17.5, -0.1278188],
+              "direction": [-0.9205049, 0.3907311, 0.0419983],
+              "edge": "E0:S3"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.875},
+            {"from": "E.in", "to": "NW.out", "value": 0.125}
+          ]
+        },
+        "E2": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [-19, 7.45, 0.4498006],
+              "direction": [-1, 0, -0.042],
+              "edge": "E0:E2"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-72, 7.45, -1.7761994],
+              "direction": [-1, 0, -0.042],
+              "edge": "E2:E3"
+            },
+            "NW.out": {
+              "type": "out",
+              "position": [-51, 17.6, -0.960188],
+              "direction": [-0.8571673, 0.5150381, -0.042],
+              "edge": "E2:N1"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.85714},
+            {"from": "E.in", "to": "NW.out", "value": 0.14286}
+          ]
+        },
+        "E3": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [-114, 7.45, -2.2638762],
+              "direction": [-1, 0, 0.0022017],
+              "edge": "E2:E3"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-161, 7.45, -2.1603978],
+              "direction": [-1, 0, 0.0022017],
+              "edge": "E3:W.out"
+            },
+            "NE.in": {
+              "type": "in",
+              "position": [-125, 18, -2.2429913],
+              "direction": [-0.9063078, -0.4226183, 0.0022017],
+              "edge": "西口汇:E3"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.75},
+            {"from": "NE.in", "to": "W.out", "value": 0.25}
           ]
         },
         "W0": {
@@ -18247,80 +18385,134 @@
           "ports": {
             "W.in": {
               "type": "in",
-              "position": [-151.1, -7.4, -2.55],
+              "position": [-161, -7.45, -2.3274513],
               "direction": [1, 0, 0],
               "edge": "W.in:W0"
             },
             "E.out": {
               "type": "out",
-              "position": [-108.9, -7.4, -2.55],
+              "position": [-114, -7.45, -2.3274513],
               "direction": [1, 0, 0],
               "edge": "W0:W1"
             },
             "SE.out": {
               "type": "out",
-              "position": [-123.0665444, -17.2402092, -2.3974125],
-              "direction": [0.8247441, -0.5655061, 0.0319004],
-              "edge": "W0:N3"
+              "position": [-125, -18, -2.3274513],
+              "direction": [0.9063078, -0.4226183, 0],
+              "edge": "W0:西口分"
             }
           },
           "transition_matrix": [
-            {"from": "W.in", "to": "E.out", "value": 0.918},
-            {"from": "W.in", "to": "SE.out", "value": 0.082}
+            {"from": "W.in", "to": "E.out", "value": 0.75},
+            {"from": "W.in", "to": "SE.out", "value": 0.25}
           ]
         },
         "W1": {
           "type": "direct",
           "ports": {
-            "SW.in": {
-              "type": "in",
-              "position": [-55.4405577, -17.2244595, -2.1902819],
-              "direction": [0.815052, 0.5793878, -0.0460524],
-              "edge": "N2:W1"
-            },
             "W.in": {
               "type": "in",
-              "position": [-88.6, -7.4, -2.55],
-              "direction": [1, 0, 0],
+              "position": [-72, -7.45, -1.7762013],
+              "direction": [1, 0, 0.042],
               "edge": "W0:W1"
             },
             "E.out": {
               "type": "out",
-              "position": [-23.9, -7.4, -2.55],
-              "direction": [1, 0, 0],
+              "position": [-19, -7.45, 0.4497987],
+              "direction": [1, 0, 0.042],
               "edge": "W1:W3"
+            },
+            "SW.in": {
+              "type": "in",
+              "position": [-51, -17.6, -0.9601899],
+              "direction": [0.8571673, 0.5150381, 0.042],
+              "edge": "N2:W1"
             }
           },
           "transition_matrix": [
-            {"from": "SW.in", "to": "E.out", "value": 0.25},
-            {"from": "W.in", "to": "E.out", "value": 0.75}
+            {"from": "W.in", "to": "E.out", "value": 0.85714},
+            {"from": "SW.in", "to": "E.out", "value": 0.14286}
           ]
         },
         "W3": {
           "type": "direct",
           "ports": {
-            "SW.in": {
-              "type": "in",
-              "position": [123.0665444, -17.2402092, -2.3974125],
-              "direction": [0.8247441, 0.5655061, -0.0319004],
-              "edge": "S0:W3"
-            },
             "W.in": {
               "type": "in",
-              "position": [108.9, -7.4, -2.55],
-              "direction": [1, 0, 0],
+              "position": [105, -7.45, 0.1891875],
+              "direction": [1, 0, -0.042],
               "edge": "W1:W3"
             },
             "E.out": {
               "type": "out",
-              "position": [151.1, -7.4, -2.55],
-              "direction": [1, 0, 0],
+              "position": [148, -7.45, -1.6168125],
+              "direction": [1, 0, -0.042],
               "edge": "W3:E.out"
+            },
+            "SW.in": {
+              "type": "in",
+              "position": [114, -17.5, -0.1277348],
+              "direction": [0.9135455, 0.4067366, -0.042],
+              "edge": "S0:W3"
             }
           },
           "transition_matrix": [
-            {"from": "SW.in", "to": "E.out", "value": 0.082},
-            {"from": "W.in", "to": "E.out", "value": 0.918}
+            {"from": "W.in", "to": "E.out", "value": 0.875},
+            {"from": "SW.in", "to": "E.out", "value": 0.125}
+          ]
+        },
+        "西口分": {
+          "type": "direct",
+          "ports": {
+            "NW.in": {
+              "type": "in",
+              "position": [-110, -26.5, -2.3274513],
+              "direction": [0.8480481, -0.5299193, 0],
+              "edge": "W0:西口分"
+            },
+            "SE.out": {
+              "type": "out",
+              "position": [-74, -65, -2.3274513],
+              "direction": [0.7071068, -0.7071068, 0],
+              "edge": "西口分:N3"
+            },
+            "E.out": {
+              "type": "out",
+              "position": [-72, -53, -2.3274513],
+              "direction": [0.7986355, -0.601815, 0],
+              "edge": "西口分:西北汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "NW.in", "to": "SE.out", "value": 0.5},
+            {"from": "NW.in", "to": "E.out", "value": 0.5}
+          ]
+        },
+        "西口汇": {
+          "type": "direct",
+          "ports": {
+            "SW.out": {
+              "type": "out",
+              "position": [-110, 26.5, -2.2810004],
+              "direction": [-0.8480481, -0.5299193, 0.0022017],
+              "edge": "西口汇:E3"
+            },
+            "NE.in": {
+              "type": "in",
+              "position": [-75, 61, -2.3892018],
+              "direction": [-0.898794, -0.4383711, 0.0022017],
+              "edge": "N0:西口汇"
+            },
+            "E.in": {
+              "type": "in",
+              "position": [-76, 53, -2.3759087],
+              "direction": [-0.819152, -0.5735764, 0.0022017],
+              "edge": "南西分:西口汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "NE.in", "to": "SW.out", "value": 0.5},
+            {"from": "E.in", "to": "SW.out", "value": 0.5}
           ]
         }
       },
@@ -18334,8 +18526,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [-7.4, 158.5, 2.55],
-              "end": [-7.4, 151.1, 2.55]
+              "start": [-7.4, 159.5, -5.039404],
+              "end": [-7.4, 153, -5.039404]
             }
           ]
         },
@@ -18347,9 +18539,13 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [-7.4, 108.9, 2.55],
-              "end": [-7.4, 79.6, 2.55]
+              "type": "bezier",
+              "start": [-7.4, 109, -5.039404],
+              "control_points": [
+                [-7.4, 97.3333333, -5.039404],
+                [-7.4, 85.6666667, -5.3218812]
+              ],
+              "end": [-7.4, 74, -5.4957133]
             }
           ]
         },
@@ -18361,9 +18557,13 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [-7.4, 23.9, 2.55],
-              "end": [-7.4, -23.9, 2.55]
+              "type": "bezier",
+              "start": [-7.4, 19, -6.3152074],
+              "control_points": [
+                [-7.4, 6.3333333, -6.5039393],
+                [-7.4, -6.3333333, -6.8226286]
+              ],
+              "end": [-7.4, -19, -6.4915315]
             }
           ]
         },
@@ -18375,9 +18575,13 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [-7.4, -79.6, 2.55],
-              "end": [-7.4, -108.9, 2.55]
+              "type": "bezier",
+              "start": [-7.4, -74, -5.0538731],
+              "control_points": [
+                [-7.4, -86.6666667, -4.722776],
+                [-7.4, -99.3333333, -3.9406631]
+              ],
+              "end": [-7.4, -112, -3.4455603]
             }
           ]
         },
@@ -18390,396 +18594,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [-7.4, -151.1, 2.55],
-              "end": [-7.4, -158.5, 2.55]
-            }
-          ]
-        },
-        {
-          "from": "N0",
-          "to": "E3",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [-17.2402092, 123.0665444, 2.3974125],
-              "control_points": [
-                [-22.9173076, 114.7869627, 2.077165],
-                [-29.7148133, 105.9889605, 1.722721]
-              ],
-              "end": [-37.2537, 97.0515, 1.3499]
-            },
-            {
-              "type": "bezier",
-              "start": [-37.2537, 97.0515, 1.3499],
-              "control_points": [
-                [-46.0115, 86.6691, 0.9169],
-                [-55.7697, 76.0985, 0.4583]
-              ],
-              "end": [-65.9341, 65.9341, 0]
-            },
-            {
-              "type": "bezier",
-              "start": [-65.9341, 65.9341, 0],
-              "control_points": [
-                [-76.0985, 55.7697, -0.4583],
-                [-86.6691, 46.0115, -0.9169]
-              ],
-              "end": [-97.0515, 37.2537, -1.3499]
-            },
-            {
-              "type": "bezier",
-              "start": [-97.0515, 37.2537, -1.3499],
-              "control_points": [
-                [-105.9889605, 29.7148133, -1.722721],
-                [-114.7869627, 22.9173076, -2.077165]
-              ],
-              "end": [-123.0665444, 17.2402092, -2.3974125]
-            }
-          ]
-        },
-        {
-          "from": "N2",
-          "to": "W1",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [-17.249258, -55.7366552, 2.1782351],
-              "control_points": [
-                [-17.5430763, -56.1744121, 2.1539682],
-                [-17.8391283, -56.5969858, 2.1302361]
-              ],
-              "end": [-18.1383, -57.0047, 2.107]
-            },
-            {
-              "type": "bezier",
-              "start": [-18.1383, -57.0047, 2.107],
-              "control_points": [
-                [-19.8107, -59.284, 1.9771],
-                [-21.5806, -61.0988, 1.8606]
-              ],
-              "end": [-23.6027, -62.5055, 1.7474]
-            },
-            {
-              "type": "bezier",
-              "start": [-23.6027, -62.5055, 1.7474],
-              "control_points": [
-                [-25.6248, -63.9122, 1.6342],
-                [-27.8992, -64.9108, 1.5201]
-              ],
-              "end": [-30.5805, -65.5578, 1.3933]
-            },
-            {
-              "type": "bezier",
-              "start": [-30.5805, -65.5578, 1.3933],
-              "control_points": [
-                [-33.2617, -66.2047, 1.2666],
-                [-36.35, -66.5, 1.124]
-              ],
-              "end": [-40, -66.5, 0.9563]
-            },
-            {
-              "type": "bezier",
-              "start": [-40, -66.5, 0.9563],
-              "control_points": [
-                [-43.65, -66.5, 0.7886],
-                [-47.1312, -65.7563, 0.625]
-              ],
-              "end": [-50.3, -64.4125, 0.4668]
-            },
-            {
-              "type": "bezier",
-              "start": [-50.3, -64.4125, 0.4668],
-              "control_points": [
-                [-53.4688, -63.0688, 0.3087],
-                [-56.325, -61.125, 0.1499]
-              ],
-              "end": [-58.725, -58.725, -0.006]
-            },
-            {
-              "type": "bezier",
-              "start": [-58.725, -58.725, -0.006],
-              "control_points": [
-                [-61.125, -56.325, -0.162],
-                [-63.0688, -53.4688, -0.3208]
-              ],
-              "end": [-64.4125, -50.3, -0.4789]
-            },
-            {
-              "type": "bezier",
-              "start": [-64.4125, -50.3, -0.4789],
-              "control_points": [
-                [-65.7563, -47.1312, -0.6371],
-                [-66.5, -43.65, -0.8007]
-              ],
-              "end": [-66.5, -40, -0.9684]
-            },
-            {
-              "type": "bezier",
-              "start": [-66.5, -40, -0.9684],
-              "control_points": [
-                [-66.5, -36.7885, -1.116],
-                [-66.1964, -33.9154, -1.2487]
-              ],
-              "end": [-65.5391, -31.3112, -1.3721]
-            },
-            {
-              "type": "bezier",
-              "start": [-65.5391, -31.3112, -1.3721],
-              "control_points": [
-                [-64.8818, -28.7069, -1.4956],
-                [-63.8707, -26.3716, -1.6125]
-              ],
-              "end": [-62.4557, -24.2357, -1.7302]
-            },
-            {
-              "type": "bezier",
-              "start": [-62.4557, -24.2357, -1.7302],
-              "control_points": [
-                [-61.0407, -22.0998, -1.848],
-                [-59.2217, -20.1633, -1.97]
-              ],
-              "end": [-56.9487, -18.357, -2.1035]
-            },
-            {
-              "type": "bezier",
-              "start": [-56.9487, -18.357, -2.1035],
-              "control_points": [
-                [-56.4665705, -17.9738586, -2.1317944],
-                [-55.9640167, -17.5965655, -2.1607052]
-              ],
-              "end": [-55.4405577, -17.2244595, -2.1902819]
-            }
-          ]
-        },
-        {
-          "from": "E.in",
-          "to": "E0",
-          "lanes": 3,
-          "lane_width": 3.5,
-          "speed_range": [0, 16.67],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [158.5, 7.45, -2.55],
-              "control_points": [
-                [155.7619, 7.45, -2.55],
-                [153.8381, 7.4, -2.55]
-              ],
-              "end": [151.1, 7.4, -2.55]
-            }
-          ]
-        },
-        {
-          "from": "E0",
-          "to": "E2",
-          "lanes": 3,
-          "lane_width": 3.5,
-          "speed_range": [0, 16.67],
-          "geometry_paths": [
-            {
-              "type": "line",
-              "start": [108.9, 7.4, -2.55],
-              "end": [-23.9, 7.4, -2.55]
-            }
-          ]
-        },
-        {
-          "from": "E2",
-          "to": "E3",
-          "lanes": 3,
-          "lane_width": 3.5,
-          "speed_range": [0, 16.67],
-          "geometry_paths": [
-            {
-              "type": "line",
-              "start": [-79.6, 7.4, -2.55],
-              "end": [-108.9, 7.4, -2.55]
-            }
-          ]
-        },
-        {
-          "from": "E3",
-          "to": "W.out",
-          "lanes": 3,
-          "lane_width": 3.5,
-          "speed_range": [0, 16.67],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [-151.1, 7.4, -2.55],
-              "control_points": [
-                [-153.8381, 7.4, -2.55],
-                [-155.7619, 7.45, -2.55]
-              ],
-              "end": [-158.5, 7.45, -2.55]
-            }
-          ]
-        },
-        {
-          "from": "E0",
-          "to": "S3",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [123.0665444, 17.2402092, -2.3974125],
-              "control_points": [
-                [114.7869627, 22.9173076, -2.077165],
-                [105.9889605, 29.7148133, -1.722721]
-              ],
-              "end": [97.0515, 37.2537, -1.3499]
-            },
-            {
-              "type": "bezier",
-              "start": [97.0515, 37.2537, -1.3499],
-              "control_points": [
-                [86.6691, 46.0115, -0.9169],
-                [76.0985, 55.7697, -0.4583]
-              ],
-              "end": [65.9341, 65.9341, 0]
-            },
-            {
-              "type": "bezier",
-              "start": [65.9341, 65.9341, 0],
-              "control_points": [
-                [55.7697, 76.0985, 0.4583],
-                [46.0115, 86.6691, 0.9169]
-              ],
-              "end": [37.2537, 97.0515, 1.3499]
-            },
-            {
-              "type": "bezier",
-              "start": [37.2537, 97.0515, 1.3499],
-              "control_points": [
-                [29.7148133, 105.9889605, 1.722721],
-                [22.9173076, 114.7869627, 2.077165]
-              ],
-              "end": [17.2402092, 123.0665444, 2.3974125]
-            }
-          ]
-        },
-        {
-          "from": "E2",
-          "to": "N1",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [-55.7366552, 17.249258, -2.1782351],
-              "control_points": [
-                [-56.1744121, 17.5430763, -2.1539682],
-                [-56.5969858, 17.8391283, -2.1302361]
-              ],
-              "end": [-57.0047, 18.1383, -2.107]
-            },
-            {
-              "type": "bezier",
-              "start": [-57.0047, 18.1383, -2.107],
-              "control_points": [
-                [-59.284, 19.8107, -1.9771],
-                [-61.0988, 21.5806, -1.8606]
-              ],
-              "end": [-62.5055, 23.6027, -1.7474]
-            },
-            {
-              "type": "bezier",
-              "start": [-62.5055, 23.6027, -1.7474],
-              "control_points": [
-                [-63.9122, 25.6248, -1.6342],
-                [-64.9108, 27.8992, -1.5201]
-              ],
-              "end": [-65.5578, 30.5805, -1.3933]
-            },
-            {
-              "type": "bezier",
-              "start": [-65.5578, 30.5805, -1.3933],
-              "control_points": [
-                [-66.2047, 33.2617, -1.2666],
-                [-66.5, 36.35, -1.124]
-              ],
-              "end": [-66.5, 40, -0.9563]
-            },
-            {
-              "type": "bezier",
-              "start": [-66.5, 40, -0.9563],
-              "control_points": [
-                [-66.5, 43.65, -0.7886],
-                [-65.7563, 47.1312, -0.625]
-              ],
-              "end": [-64.4125, 50.3, -0.4668]
-            },
-            {
-              "type": "bezier",
-              "start": [-64.4125, 50.3, -0.4668],
-              "control_points": [
-                [-63.0688, 53.4687, -0.3087],
-                [-61.125, 56.325, -0.1499]
-              ],
-              "end": [-58.725, 58.725, 0.006]
-            },
-            {
-              "type": "bezier",
-              "start": [-58.725, 58.725, 0.006],
-              "control_points": [
-                [-56.325, 61.125, 0.162],
-                [-53.4688, 63.0687, 0.3208]
-              ],
-              "end": [-50.3, 64.4125, 0.4789]
-            },
-            {
-              "type": "bezier",
-              "start": [-50.3, 64.4125, 0.4789],
-              "control_points": [
-                [-47.1312, 65.7563, 0.6371],
-                [-43.65, 66.5, 0.8007]
-              ],
-              "end": [-40, 66.5, 0.9684]
-            },
-            {
-              "type": "bezier",
-              "start": [-40, 66.5, 0.9684],
-              "control_points": [
-                [-36.7885, 66.5, 1.116],
-                [-33.9154, 66.1964, 1.2487]
-              ],
-              "end": [-31.3112, 65.5391, 1.3721]
-            },
-            {
-              "type": "bezier",
-              "start": [-31.3112, 65.5391, 1.3721],
-              "control_points": [
-                [-28.7069, 64.8818, 1.4956],
-                [-26.3716, 63.8707, 1.6125]
-              ],
-              "end": [-24.2357, 62.4557, 1.7302]
-            },
-            {
-              "type": "bezier",
-              "start": [-24.2357, 62.4557, 1.7302],
-              "control_points": [
-                [-22.0998, 61.0407, 1.848],
-                [-20.1633, 59.2217, 1.97]
-              ],
-              "end": [-18.357, 56.9487, 2.1035]
-            },
-            {
-              "type": "bezier",
-              "start": [-18.357, 56.9487, 2.1035],
-              "control_points": [
-                [-17.9738586, 56.4665705, 2.1317944],
-                [-17.5965655, 55.9640167, 2.1607052]
-              ],
-              "end": [-17.2244595, 55.4405577, 2.1902819]
+              "start": [-7.4, -157, -1.6866423],
+              "end": [-7.4, -169, -1.2175975]
             }
           ]
         },
@@ -18792,22 +18608,81 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [7.4, -158.5, 2.55],
-              "end": [7.4, -151.1, 2.55]
+              "start": [7.4, -169, -1.2365617],
+              "end": [7.4, -157, -1.7340529]
             }
           ]
         },
         {
           "from": "S0",
-          "to": "S3",
+          "to": "南西分",
           "lanes": 3,
           "lane_width": 3.5,
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
               "type": "line",
-              "start": [7.4, -108.9, 2.55],
-              "end": [7.4, 108.9, 2.55]
+              "start": [7.4, -119, -3.3094415],
+              "end": [7.4, -107, -3.8069327]
+            }
+          ]
+        },
+        {
+          "from": "南西分",
+          "to": "西北汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [7.4, -67, -5.4652365],
+              "control_points": [
+                [7.4, -55.75, -5.9316345],
+                [7.4, -44.5, -6.0045786]
+              ],
+              "end": [7.4, -33.25, -6.1562134]
+            },
+            {
+              "type": "bezier",
+              "start": [7.4, -33.25, -6.1562134],
+              "control_points": [
+                [7.4, -22, -6.3078483],
+                [7.4, -10.75, -6.6212736]
+              ],
+              "end": [7.4, 0.5, -6.5140438]
+            },
+            {
+              "type": "bezier",
+              "start": [7.4, 0.5, -6.5140438],
+              "control_points": [
+                [7.4, 11.75, -6.406814],
+                [7.4, 23, -6.2448736]
+              ],
+              "end": [7.4, 34.25, -6.0938753]
+            },
+            {
+              "type": "line",
+              "start": [7.4, 34.25, -6.0938753],
+              "end": [7.4, 68, -5.6408805]
+            }
+          ]
+        },
+        {
+          "from": "西北汇",
+          "to": "S3",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [7.4, 108, -5.1039978],
+              "control_points": [
+                [7.4, 110.3333333, -5.0726796],
+                [7.4, 112.6666667, -5.039404]
+              ],
+              "end": [7.4, 115, -5.039404]
             }
           ]
         },
@@ -18820,53 +18695,103 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [7.4, 151.1, 2.55],
-              "end": [7.4, 158.5, 2.55]
+              "start": [7.4, 153, -5.039404],
+              "end": [7.4, 159.5, -5.039404]
             }
           ]
         },
         {
-          "from": "S0",
-          "to": "W3",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
+          "from": "E.in",
+          "to": "E0",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "line",
+              "start": [155, 7.45, -1.9108258],
+              "end": [148, 7.45, -1.6168375]
+            }
+          ]
+        },
+        {
+          "from": "E0",
+          "to": "E2",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [17.2402092, -123.0665444, 2.3974125],
+              "start": [105, 7.45, 0.1890909],
               "control_points": [
-                [22.9173076, -114.7869627, 2.077165],
-                [29.7148133, -105.9889605, 1.722721]
+                [94.6666667, 7.45, 0.6230737],
+                [84.3333333, 7.45, 1.1586743]
               ],
-              "end": [37.2537, -97.0515, 1.3499]
+              "end": [74, 7.45, 1.651503]
             },
             {
               "type": "bezier",
-              "start": [37.2537, -97.0515, 1.3499],
+              "start": [74, 7.45, 1.651503],
               "control_points": [
-                [46.0115, -86.6691, 0.9169],
-                [55.7697, -76.0985, 0.4583]
+                [63.6666667, 7.45, 2.1443318],
+                [53.3333333, 7.45, 2.7213413]
               ],
-              "end": [65.9341, -65.9341, 0]
+              "end": [43, 7.45, 2.8774475]
             },
             {
               "type": "bezier",
-              "start": [65.9341, -65.9341, 0],
+              "start": [43, 7.45, 2.8774475],
               "control_points": [
-                [76.0985, -55.7697, -0.4583],
-                [86.6691, -46.0115, -0.9169]
+                [32.6666667, 7.45, 3.0335537],
+                [22.3333333, 7.45, 2.3932485]
               ],
-              "end": [97.0515, -37.2537, -1.3499]
+              "end": [12, 7.45, 1.9122256]
             },
             {
               "type": "bezier",
-              "start": [97.0515, -37.2537, -1.3499],
+              "start": [12, 7.45, 1.9122256],
               "control_points": [
-                [105.9889605, -29.7148133, -1.722721],
-                [114.7869627, -22.9173076, -2.077165]
+                [1.6666667, 7.45, 1.4312027],
+                [-8.6666667, 7.45, 0.8838006]
               ],
-              "end": [123.0665444, -17.2402092, -2.3974125]
+              "end": [-19, 7.45, 0.4498006]
+            }
+          ]
+        },
+        {
+          "from": "E2",
+          "to": "E3",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-72, 7.45, -1.7761994],
+              "control_points": [
+                [-86, 7.45, -2.3641994],
+                [-100, 7.45, -2.2946996]
+              ],
+              "end": [-114, 7.45, -2.2638762]
+            }
+          ]
+        },
+        {
+          "from": "E3",
+          "to": "W.out",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-161, 7.45, -2.1603978],
+              "control_points": [
+                [-164, 7.45, -2.1537928],
+                [-167, 7.45, -2.1185333]
+              ],
+              "end": [-170, 7.45, -2.0849594]
             }
           ]
         },
@@ -18879,12 +18804,12 @@
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [-158.5, -7.45, -2.55],
+              "start": [-170, -7.45, -2.1826486],
               "control_points": [
-                [-155.7619, -7.45, -2.55],
-                [-153.8381, -7.4, -2.55]
+                [-167, -7.45, -2.252856],
+                [-164, -7.45, -2.3274513]
               ],
-              "end": [-151.1, -7.4, -2.55]
+              "end": [-161, -7.45, -2.3274513]
             }
           ]
         },
@@ -18896,9 +18821,13 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [-108.9, -7.4, -2.55],
-              "end": [-88.6, -7.4, -2.55]
+              "type": "bezier",
+              "start": [-114, -7.45, -2.3274513],
+              "control_points": [
+                [-100, -7.45, -2.3274513],
+                [-86, -7.45, -2.3642013]
+              ],
+              "end": [-72, -7.45, -1.7762013]
             }
           ]
         },
@@ -18910,9 +18839,40 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [-23.9, -7.4, -2.55],
-              "end": [108.9, -7.4, -2.55]
+              "type": "bezier",
+              "start": [-19, -7.45, 0.4497987],
+              "control_points": [
+                [-8.6666667, -7.45, 0.8837987],
+                [1.6666667, -7.45, 1.4312494]
+              ],
+              "end": [12, -7.45, 1.9121398]
+            },
+            {
+              "type": "bezier",
+              "start": [12, -7.45, 1.9121398],
+              "control_points": [
+                [22.3333333, -7.45, 2.3930302],
+                [32.6666667, -7.45, 3.0386854]
+              ],
+              "end": [43, -7.45, 2.8605168]
+            },
+            {
+              "type": "bezier",
+              "start": [43, -7.45, 2.8605168],
+              "control_points": [
+                [53.3333333, -7.45, 2.6823482],
+                [63.6666667, -7.45, 2.080536]
+              ],
+              "end": [74, -7.45, 1.6036813]
+            },
+            {
+              "type": "bezier",
+              "start": [74, -7.45, 1.6036813],
+              "control_points": [
+                [84.3333333, -7.45, 1.1268265],
+                [94.6666667, -7.45, 0.6231875]
+              ],
+              "end": [105, -7.45, 0.1891875]
             }
           ]
         },
@@ -18924,18 +18884,239 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
+              "type": "line",
+              "start": [148, -7.45, -1.6168125],
+              "end": [155, -7.45, -1.9108125]
+            }
+          ]
+        },
+        {
+          "from": "E0",
+          "to": "S3",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
               "type": "bezier",
-              "start": [151.1, -7.4, -2.55],
+              "start": [114, 17.5, -0.1278188],
               "control_points": [
-                [153.8381, -7.4, -2.55],
-                [155.7619, -7.45, -2.55]
+                [101.5731845, 22.7748702, 0.4391587],
+                [90.5193472, 28.5296312, -0.1976507]
               ],
-              "end": [158.5, -7.45, -2.55]
+              "end": [80.6294074, 35.0168891, -0.7346484]
+            },
+            {
+              "type": "bezier",
+              "start": [80.6294074, 35.0168891, -0.7346484],
+              "control_points": [
+                [70.7394677, 41.5041471, -1.2716462],
+                [62.0134253, 48.723902, -1.7823997]
+              ],
+              "end": [54.2421997, 56.9287603, -2.2954807]
+            },
+            {
+              "type": "bezier",
+              "start": [54.2421997, 56.9287603, -2.2954807],
+              "control_points": [
+                [46.4709741, 65.1336186, -2.8085618],
+                [39.6545652, 74.3235802, -3.3245838]
+              ],
+              "end": [33.5838922, 84.7512513, -3.872401]
+            },
+            {
+              "type": "bezier",
+              "start": [33.5838922, 84.7512513, -3.872401],
+              "control_points": [
+                [27.5132191, 95.1789225, -4.4202181],
+                [22.188282, 106.8443033, -5.039404]
+              ],
+              "end": [17.4, 120, -5.039404]
+            }
+          ]
+        },
+        {
+          "from": "S0",
+          "to": "W3",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [17.4, -123, -3.2033138],
+              "control_points": [
+                [22.3275593, -110.1632691, -3.7733558],
+                [27.745623, -98.5238899, -3.2737539]
+              ],
+              "end": [33.8717705, -87.942298, -2.8581289]
+            },
+            {
+              "type": "bezier",
+              "start": [33.8717705, -87.942298, -2.8581289],
+              "control_points": [
+                [39.997918, -77.3607062, -2.4425039],
+                [46.8321492, -67.8369018, -2.0461714]
+              ],
+              "end": [54.5920434, -59.2313207, -1.6522822]
+            },
+            {
+              "type": "bezier",
+              "start": [54.5920434, -59.2313207, -1.6522822],
+              "control_points": [
+                [62.3519377, -50.6257396, -1.258393],
+                [71.037495, -42.9383818, -0.866626]
+              ],
+              "end": [80.8662947, -36.029683, -0.4582428]
+            },
+            {
+              "type": "bezier",
+              "start": [80.8662947, -36.029683, -0.4582428],
+              "control_points": [
+                [90.6950943, -29.1209843, -0.0498596],
+                [101.6671363, -22.9909447, 0.4392652]
+              ],
+              "end": [114, -17.5, -0.1277348]
+            }
+          ]
+        },
+        {
+          "from": "E2",
+          "to": "N1",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-51, 17.6, -0.960188],
+              "control_points": [
+                [-59.571673, 22.7503807, -1.380188],
+                [-63, 27.8, -1.6358627]
+              ],
+              "end": [-63, 39.8, -2.2123501]
+            },
+            {
+              "type": "bezier",
+              "start": [-63, 39.8, -2.2123501],
+              "control_points": [
+                [-63, 52.8, -2.836878],
+                [-52.9, 62, -3.3244558]
+              ],
+              "end": [-40.5, 62, -3.9279685]
+            },
+            {
+              "type": "bezier",
+              "start": [-40.5, 62, -3.9279685],
+              "control_points": [
+                [-28.5, 62, -4.5120131],
+                [-22.7991926, 59.480481, -4.7951051]
+              ],
+              "end": [-17.5, 51, -5.144104]
+            }
+          ]
+        },
+        {
+          "from": "N2",
+          "to": "W1",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-17.5, -51, -5.1800145],
+              "control_points": [
+                [-22.7991926, -59.480481, -4.789171],
+                [-28.5, -62, -4.5149815]
+              ],
+              "end": [-40.5, -62, -3.9292657]
+            },
+            {
+              "type": "bezier",
+              "start": [-40.5, -62, -3.9292657],
+              "control_points": [
+                [-52.9, -62, -3.324026],
+                [-63, -52.8, -2.8371267]
+              ],
+              "end": [-63, -39.8, -2.212352]
+            },
+            {
+              "type": "bezier",
+              "start": [-63, -39.8, -2.212352],
+              "control_points": [
+                [-63, -27.8, -1.6356369],
+                [-59.571673, -22.7503807, -1.3801899]
+              ],
+              "end": [-51, -17.6, -0.9601899]
             }
           ]
         },
         {
           "from": "W0",
+          "to": "西口分",
+          "lanes": 2,
+          "lane_width": 3.5,
+          "speed_range": [0, 13.89],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-125, -18, -2.3274513],
+              "control_points": [
+                [-118.6558455, -20.9583278, -2.3274513],
+                [-114.2402405, -23.8504037, -2.3274513]
+              ],
+              "end": [-110, -26.5, -2.3274513]
+            }
+          ]
+        },
+        {
+          "from": "西口汇",
+          "to": "E3",
+          "lanes": 2,
+          "lane_width": 3.5,
+          "speed_range": [0, 13.89],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-110, 26.5, -2.2810004],
+              "control_points": [
+                [-114.2402405, 23.8504037, -2.269992],
+                [-118.6558455, 20.9583278, -2.2584029]
+              ],
+              "end": [-125, 18, -2.2429913]
+            }
+          ]
+        },
+        {
+          "from": "N0",
+          "to": "西口汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-17.5, 116, -5.039404],
+              "control_points": [
+                [-20.8742658, 101.384449, -5.039404],
+                [-30.5305971, 89.9358975, -4.1477241]
+              ],
+              "end": [-41.7026962, 80.9905096, -3.5975989]
+            },
+            {
+              "type": "bezier",
+              "start": [-41.7026962, 80.9905096, -3.5975989],
+              "control_points": [
+                [-52.8747954, 72.0451216, -3.0474737],
+                [-65.5626625, 65.602897, -2.4123193]
+              ],
+              "end": [-75, 61, -2.3892018]
+            }
+          ]
+        },
+        {
+          "from": "西口分",
           "to": "N3",
           "lanes": 1,
           "lane_width": 3.25,
@@ -18943,39 +19124,183 @@
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [-123.0665444, -17.2402092, -2.3974125],
+              "start": [-74, -65, -2.3274513],
               "control_points": [
-                [-114.7869627, -22.9173076, -2.077165],
-                [-105.9889605, -29.7148133, -1.722721]
+                [-62.3327381, -76.6672619, -2.3274513],
+                [-49.6959476, -84.8631884, -2.7991257]
               ],
-              "end": [-97.0515, -37.2537, -1.3499]
+              "end": [-39.2318678, -92.9193362, -3.0382741]
             },
             {
               "type": "bezier",
-              "start": [-97.0515, -37.2537, -1.3499],
+              "start": [-39.2318678, -92.9193362, -3.0382741],
               "control_points": [
-                [-86.6691, -46.0115, -0.9169],
-                [-76.0985, -55.7697, -0.4583]
+                [-28.7677881, -100.9754839, -3.2774225],
+                [-20.476419, -108.891853, -3.635279]
               ],
-              "end": [-65.9341, -65.9341, 0]
+              "end": [-17.5, -120, -3.1857778]
+            }
+          ]
+        },
+        {
+          "from": "西口分",
+          "to": "西北汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-72, -53, -2.3274513],
+              "control_points": [
+                [-64.0136449, -59.0181502, -2.3274513],
+                [-57.7636449, -65.0181502, -1.8076984]
+              ],
+              "end": [-50.6352337, -69.5136127, -1.4137022]
             },
             {
               "type": "bezier",
-              "start": [-65.9341, -65.9341, 0],
+              "start": [-50.6352337, -69.5136127, -1.4137022],
               "control_points": [
-                [-55.7697, -76.0985, 0.4583],
-                [-46.0115, -86.6691, 0.9169]
+                [-43.5068224, -74.0090751, -1.019706],
+                [-35.5, -77, -0.6312037]
               ],
-              "end": [-37.2537, -97.0515, 1.3499]
+              "end": [-24, -77, -0.0935668]
             },
             {
               "type": "bezier",
-              "start": [-37.2537, -97.0515, 1.3499],
+              "start": [-24, -77, -0.0935668],
               "control_points": [
-                [-29.7148133, -105.9889605, 1.722721],
-                [-22.9173076, -114.7869627, 2.077165]
+                [-15.25, -77, 0.3155048],
+                [-7.3125, -74.1875, 0.827257]
               ],
-              "end": [-17.2402092, -123.0665444, 2.3974125]
+              "end": [-0.328125, -69.46875, 0.4814571]
+            },
+            {
+              "type": "bezier",
+              "start": [-0.328125, -69.46875, 0.4814571],
+              "control_points": [
+                [6.65625, -64.75, 0.1356573],
+                [12.6875, -58.125, -0.304814]
+              ],
+              "end": [17.625, -50.5, -0.7478595]
+            },
+            {
+              "type": "bezier",
+              "start": [17.625, -50.5, -0.7478595],
+              "control_points": [
+                [22.5625, -42.875, -1.190905],
+                [26.40625, -34.25, -1.6487233]
+              ],
+              "end": [29.015625, -25.53125, -2.0937548]
+            },
+            {
+              "type": "bezier",
+              "start": [29.015625, -25.53125, -2.0937548],
+              "control_points": [
+                [31.625, -16.8125, -2.5387863],
+                [33, -8, -2.9707789]
+              ],
+              "end": [33, 0, -3.3614878]
+            },
+            {
+              "type": "bezier",
+              "start": [33, 0, -3.3614878],
+              "control_points": [
+                [33, 11.5, -3.9231318],
+                [30.5371819, 23.4165946, -4.5103735]
+              ],
+              "end": [27.3432728, 35.6248919, -5.1274512]
+            },
+            {
+              "type": "bezier",
+              "start": [27.3432728, 35.6248919, -5.1274512],
+              "control_points": [
+                [24.1493637, 47.8331892, -5.7445289],
+                [20.2243637, 60.3331892, -6.4464016]
+              ],
+              "end": [17.3, 73, -6.0929457]
+            }
+          ]
+        },
+        {
+          "from": "南西分",
+          "to": "西口汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [17.3, -72, -5.3148783],
+              "control_points": [
+                [21.6079758, -61.3373857, -5.7916407],
+                [28.0329758, -49.8373857, -5.2209296]
+              ],
+              "end": [33.3809819, -37.8780393, -4.70925]
+            },
+            {
+              "type": "bezier",
+              "start": [33.3809819, -37.8780393, -4.70925],
+              "control_points": [
+                [38.7289879, -25.9186928, -4.1975705],
+                [43, -13.5, -3.6963184]
+              ],
+              "end": [43, -1, -3.086021]
+            },
+            {
+              "type": "bezier",
+              "start": [43, -1, -3.086021],
+              "control_points": [
+                [43, 9.25, -2.5855771],
+                [41.125, 19.1875, -2.0983632]
+              ],
+              "end": [37.734375, 28.328125, -1.6216369]
+            },
+            {
+              "type": "bezier",
+              "start": [37.734375, 28.328125, -1.6216369],
+              "control_points": [
+                [34.34375, 37.46875, -1.1449106],
+                [29.4375, 45.8125, -0.678854]
+              ],
+              "end": [23.375, 52.875, -0.2237588]
+            },
+            {
+              "type": "bezier",
+              "start": [23.375, 52.875, -0.2237588],
+              "control_points": [
+                [17.3125, 59.9375, 0.2313364],
+                [10.09375, 65.71875, 0.7186871]
+              ],
+              "end": [2.078125, 69.734375, 0.4665206]
+            },
+            {
+              "type": "bezier",
+              "start": [2.078125, 69.734375, 0.4665206],
+              "control_points": [
+                [-5.9375, 73.75, 0.2143542],
+                [-14.75, 76, -0.1206513]
+              ],
+              "end": [-24, 76, -0.4665206]
+            },
+            {
+              "type": "bezier",
+              "start": [-24, 76, -0.4665206],
+              "control_points": [
+                [-36, 76, -0.915216],
+                [-45.3138158, 72.831094, -1.2758362]
+              ],
+              "end": [-53.4707237, 68.3716409, -1.6234381]
+            },
+            {
+              "type": "bezier",
+              "start": [-53.4707237, 68.3716409, -1.6234381],
+              "control_points": [
+                [-61.6276316, 63.9121879, -1.97104],
+                [-68.6276316, 58.1621879, -2.3957237]
+              ],
+              "end": [-76, 53, -2.3759087]
             }
           ]
         }
@@ -20360,9 +20685,9 @@
           "ports": {
             "E.out": {
               "type": "out",
-              "position": [-176.5, -7.45, 0],
-              "direction": [1, 0, 0],
-              "edge": "W.in:西分"
+              "position": [-278, -7.45, -0.032763],
+              "direction": [1, 0, -0.0007127],
+              "edge": "W.in:西南分"
             }
           }
         },
@@ -20371,7 +20696,7 @@
           "ports": {
             "E.in": {
               "type": "in",
-              "position": [-176.5, 7.45, 0],
+              "position": [-278, 7.45, -0.0270613],
               "direction": [-1, 0, 0],
               "edge": "西汇:W.out"
             }
@@ -20382,9 +20707,9 @@
           "ports": {
             "W.in": {
               "type": "in",
-              "position": [176.5, -7.45, 0],
+              "position": [278, -7.45, 0],
               "direction": [1, 0, 0],
-              "edge": "东汇:E.out"
+              "edge": "东南汇:E.out"
             }
           }
         },
@@ -20393,7 +20718,7 @@
           "ports": {
             "W.out": {
               "type": "out",
-              "position": [176.5, 7.45, 0],
+              "position": [278, 7.45, 0],
               "direction": [-1, 0, 0],
               "edge": "E.in:东分"
             }
@@ -20404,7 +20729,7 @@
           "ports": {
             "S.out": {
               "type": "out",
-              "position": [-7.4, 121.5, 0],
+              "position": [-7.4, 141, 0],
               "direction": [0, -1, 0],
               "edge": "N.in:北分"
             }
@@ -20415,91 +20740,86 @@
           "ports": {
             "S.in": {
               "type": "in",
-              "position": [7.4, 121.5, 0],
+              "position": [7.4, 141, 0],
               "direction": [0, 1, 0],
               "edge": "北汇:N.out"
             }
           }
+        },
+        "S.in": {
+          "type": "direct",
+          "ports": {
+            "N.out": {
+              "type": "out",
+              "position": [7.4, -204, -0.0115229],
+              "direction": [0, 1, -0.0003328],
+              "edge": "S.in:南分"
+            }
+          }
+        },
+        "S.out": {
+          "type": "direct",
+          "ports": {
+            "N.in": {
+              "type": "in",
+              "position": [-7.4, -204, -0.0152502],
+              "direction": [0, -1, 0.0007987],
+              "edge": "南汇:S.out"
+            }
+          }
+        },
+        "西南分": {
+          "type": "direct",
+          "ports": {
+            "W.in": {
+              "type": "in",
+              "position": [-264, -7.45, -0.0427409],
+              "direction": [1, 0, -0.0007127],
+              "edge": "W.in:西南分"
+            },
+            "E.out": {
+              "type": "out",
+              "position": [-214, -7.45, -0.0783765],
+              "direction": [1, 0, -0.0007127],
+              "edge": "西南分:西分"
+            },
+            "SE.out": {
+              "type": "out",
+              "position": [-213, -17.8, -0.0798302],
+              "direction": [0.9781476, -0.2079117, -0.0007127],
+              "edge": "西南分:南汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "W.in", "to": "E.out", "value": 0.875},
+            {"from": "W.in", "to": "SE.out", "value": 0.125}
+          ]
         },
         "西分": {
           "type": "direct",
           "ports": {
             "W.in": {
               "type": "in",
-              "position": [-130.1, -7.5, 0],
-              "direction": [1, 0, 0],
-              "edge": "W.in:西分"
+              "position": [-196, -7.45, -0.0912053],
+              "direction": [1, 0, -0.0007127],
+              "edge": "西南分:西分"
             },
             "E.out": {
               "type": "out",
-              "position": [-87.9, -7.5, 0],
-              "direction": [1, 0, 0],
+              "position": [-134, -7.45, -0.1353934],
+              "direction": [1, 0, -0.0007127],
               "edge": "西分:东汇"
             },
             "SE.out": {
               "type": "out",
-              "position": [-93.4669689, -17.5106013, -0.6132836],
-              "direction": [0.9296008, -0.3685679, -0.0491635],
-              "edge": "西分:跨-1"
+              "position": [-146, -16.6, -0.1274327],
+              "direction": [0.9961947, -0.0871557, -0.0007127],
+              "edge": "西分:东北汇"
             }
           },
           "transition_matrix": [
-            {"from": "W.in", "to": "E.out", "value": 0.75},
-            {"from": "W.in", "to": "SE.out", "value": 0.25}
-          ]
-        },
-        "西汇": {
-          "type": "direct",
-          "ports": {
-            "E.in": {
-              "type": "in",
-              "position": [-91.9, 7.5, 0],
-              "direction": [-1, 0, 0],
-              "edge": "东分:西汇"
-            },
-            "W.out": {
-              "type": "out",
-              "position": [-130.1, 7.5, 0],
-              "direction": [-1, 0, 0],
-              "edge": "西汇:W.out"
-            },
-            "NE.in": {
-              "type": "in",
-              "position": [-95.5588046, 19.9900162, 0],
-              "direction": [-0.8542903, -0.5197961, 0],
-              "edge": "北分:西汇"
-            }
-          },
-          "transition_matrix": [
-            {"from": "E.in", "to": "W.out", "value": 0.652},
-            {"from": "NE.in", "to": "W.out", "value": 0.348}
-          ]
-        },
-        "东分": {
-          "type": "direct",
-          "ports": {
-            "E.in": {
-              "type": "in",
-              "position": [130.1, 7.5, 0],
-              "direction": [-1, 0, 0],
-              "edge": "E.in:东分"
-            },
-            "W.out": {
-              "type": "out",
-              "position": [91.9, 7.5, 0],
-              "direction": [-1, 0, 0],
-              "edge": "东分:西汇"
-            },
-            "NW.out": {
-              "type": "out",
-              "position": [95.5588046, 19.9900162, 0],
-              "direction": [-0.8542903, 0.5197961, 0],
-              "edge": "东分:北汇"
-            }
-          },
-          "transition_matrix": [
-            {"from": "E.in", "to": "W.out", "value": 0.6},
-            {"from": "E.in", "to": "NW.out", "value": 0.4}
+            {"from": "W.in", "to": "E.out", "value": 0.85714},
+            {"from": "W.in", "to": "SE.out", "value": 0.14286}
           ]
         },
         "东汇": {
@@ -20507,26 +20827,161 @@
           "ports": {
             "W.in": {
               "type": "in",
-              "position": [87.9, -7.5, 0],
-              "direction": [1, 0, 0],
+              "position": [134, -7.45, 0.0672411],
+              "direction": [1, 0, -0.0009943],
               "edge": "西分:东汇"
             },
             "E.out": {
               "type": "out",
-              "position": [130.1, -7.5, 0],
-              "direction": [1, 0, 0],
-              "edge": "东汇:E.out"
+              "position": [196, -7.45, 0.0055931],
+              "direction": [1, 0, -0.0009943],
+              "edge": "东汇:东南汇"
             },
             "SW.in": {
               "type": "in",
-              "position": [94.3466306, -17.4789015, 0.5751042],
-              "direction": [0.9100932, 0.4144036, -0.0493439],
-              "edge": "跨1:东汇"
+              "position": [147, -17.2, 0.0552701],
+              "direction": [0.9816272, 0.190809, -0.0009943],
+              "edge": "北西分:东汇"
             }
           },
           "transition_matrix": [
-            {"from": "W.in", "to": "E.out", "value": 0.6},
-            {"from": "SW.in", "to": "E.out", "value": 0.4}
+            {"from": "W.in", "to": "E.out", "value": 0.75},
+            {"from": "SW.in", "to": "E.out", "value": 0.25}
+          ]
+        },
+        "东南汇": {
+          "type": "direct",
+          "ports": {
+            "W.in": {
+              "type": "in",
+              "position": [214, -7.45, 0],
+              "direction": [1, 0, 0],
+              "edge": "东汇:东南汇"
+            },
+            "E.out": {
+              "type": "out",
+              "position": [264, -7.45, 0],
+              "direction": [1, 0, 0],
+              "edge": "东南汇:E.out"
+            },
+            "SW.in": {
+              "type": "in",
+              "position": [213, -17.8, 0],
+              "direction": [0.9781476, 0.2079117, 0],
+              "edge": "南分:东南汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "W.in", "to": "E.out", "value": 0.88889},
+            {"from": "SW.in", "to": "E.out", "value": 0.11111}
+          ]
+        },
+        "东分": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [264, 7.45, 0.0050039],
+              "direction": [-1, 0, 0.0005199],
+              "edge": "E.in:东分"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [207, 7.45, 0.0346371],
+              "direction": [-1, 0, 0.0005199],
+              "edge": "东分:东南环分"
+            },
+            "NW.out": {
+              "type": "out",
+              "position": [212, 19, 0.0326966],
+              "direction": [-0.9563048, 0.2923717, 0.0005199],
+              "edge": "东分:东北汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.875},
+            {"from": "E.in", "to": "NW.out", "value": 0.125}
+          ]
+        },
+        "东南环分": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [-17, 7.45, 3.3043457],
+              "direction": [-1, 0, -0.032974],
+              "edge": "东分:东南环分"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-75, 7.45, 1.3918523],
+              "direction": [-1, 0, -0.032974],
+              "edge": "东南环分:西内汇"
+            },
+            "NW.out": {
+              "type": "out",
+              "position": [-55, 17.3, 2.009922],
+              "direction": [-0.9205049, 0.3907311, -0.032974],
+              "edge": "东南环分:西环汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.85714},
+            {"from": "E.in", "to": "NW.out", "value": 0.14286}
+          ]
+        },
+        "西内汇": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [-126, 7.45, -0.0270613],
+              "direction": [-1, 0, 0],
+              "edge": "东南环分:西内汇"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-185, 7.45, -0.0270613],
+              "direction": [-1, 0, 0],
+              "edge": "西内汇:西汇"
+            },
+            "NE.in": {
+              "type": "in",
+              "position": [-141, 17.4, -0.0270613],
+              "direction": [-0.9271839, -0.3746066, 0],
+              "edge": "南西分:西内汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.85714},
+            {"from": "NE.in", "to": "W.out", "value": 0.14286}
+          ]
+        },
+        "西汇": {
+          "type": "direct",
+          "ports": {
+            "E.in": {
+              "type": "in",
+              "position": [-207, 7.45, -0.0270613],
+              "direction": [-1, 0, 0],
+              "edge": "西内汇:西汇"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-264, 7.45, -0.0270613],
+              "direction": [-1, 0, 0],
+              "edge": "西汇:W.out"
+            },
+            "NE.in": {
+              "type": "in",
+              "position": [-212, 19, -0.0270613],
+              "direction": [-0.9563048, -0.2923717, 0],
+              "edge": "北西分:西汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "W.out", "value": 0.77778},
+            {"from": "NE.in", "to": "W.out", "value": 0.22222}
           ]
         },
         "北分": {
@@ -20534,93 +20989,235 @@
           "ports": {
             "N.in": {
               "type": "in",
-              "position": [-7.5, 104.1, 0],
+              "position": [-7.4, 135, 0],
               "direction": [0, -1, 0],
               "edge": "N.in:北分"
             },
-            "SW.out": {
-              "type": "out",
-              "position": [-16.7631, 81.7369, 0],
-              "direction": [-0.7071, -0.7071, 0],
-              "edge": "北分:西汇"
-            },
             "S.out": {
               "type": "out",
-              "position": [-8.0658603, 72.4291863, 0.2546228],
-              "direction": [-0.2089864, -0.9779186, 0.046331],
-              "edge": "北分:跨1"
+              "position": [-7.4, 88, 0],
+              "direction": [0, -1, 0],
+              "edge": "北分:西环汇"
+            },
+            "SW.out": {
+              "type": "out",
+              "position": [-22, 102, 0.0328319],
+              "direction": [-0.6946584, -0.7193398, 0.0009098],
+              "edge": "北分:北西分"
             }
           },
           "transition_matrix": [
-            {"from": "N.in", "to": "SW.out", "value": 0.348},
-            {"from": "N.in", "to": "S.out", "value": 0.652}
+            {"from": "N.in", "to": "S.out", "value": 0.5},
+            {"from": "N.in", "to": "SW.out", "value": 0.5}
+          ]
+        },
+        "西环汇": {
+          "type": "direct",
+          "ports": {
+            "N.in": {
+              "type": "in",
+              "position": [-7.4, 64, -0.5150868],
+              "direction": [0, -1, -0.0286159],
+              "edge": "北分:西环汇"
+            },
+            "S.out": {
+              "type": "out",
+              "position": [-7.4, 14, -1.9458834],
+              "direction": [0, -1, -0.0286159],
+              "edge": "西环汇:南汇"
+            },
+            "NW.in": {
+              "type": "in",
+              "position": [-17, 49, -0.907334],
+              "direction": [0.2419219, -0.9702957, -0.0286159],
+              "edge": "东南环分:西环汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "N.in", "to": "S.out", "value": 0.8},
+            {"from": "NW.in", "to": "S.out", "value": 0.2}
+          ]
+        },
+        "南汇": {
+          "type": "direct",
+          "ports": {
+            "N.in": {
+              "type": "in",
+              "position": [-7.4, -128, -0.287636],
+              "direction": [0, -1, 0.0037802],
+              "edge": "西环汇:南汇"
+            },
+            "S.out": {
+              "type": "out",
+              "position": [-7.4, -188, -0.0608256],
+              "direction": [0, -1, 0.0037802],
+              "edge": "南汇:S.out"
+            },
+            "NW.in": {
+              "type": "in",
+              "position": [-17.7, -147, -0.2206286],
+              "direction": [0.190809, -0.9816272, 0.0037802],
+              "edge": "西南分:南汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "N.in", "to": "S.out", "value": 0.83333},
+            {"from": "NW.in", "to": "S.out", "value": 0.16667}
+          ]
+        },
+        "南分": {
+          "type": "direct",
+          "ports": {
+            "S.in": {
+              "type": "in",
+              "position": [7.4, -188, -0.0168476],
+              "direction": [0, 1, -0.0003328],
+              "edge": "S.in:南分"
+            },
+            "N.out": {
+              "type": "out",
+              "position": [7.4, -139, -0.0331543],
+              "direction": [0, 1, -0.0003328],
+              "edge": "南分:南西分"
+            },
+            "NE.out": {
+              "type": "out",
+              "position": [17.7, -147, -0.030916],
+              "direction": [0.190809, 0.9816272, -0.0003328],
+              "edge": "南分:东南汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "S.in", "to": "N.out", "value": 0.875},
+            {"from": "S.in", "to": "NE.out", "value": 0.125}
+          ]
+        },
+        "南西分": {
+          "type": "direct",
+          "ports": {
+            "S.in": {
+              "type": "in",
+              "position": [7.4, -124, -0.229203],
+              "direction": [0, 1, -0.0188595],
+              "edge": "南分:南西分"
+            },
+            "N.out": {
+              "type": "out",
+              "position": [7.4, -73, -1.1910379],
+              "direction": [0, 1, -0.0188595],
+              "edge": "南西分:北汇"
+            },
+            "NE.out": {
+              "type": "out",
+              "position": [17.7, -81, -1.0631025],
+              "direction": [0.2249511, 0.9743701, -0.0188595],
+              "edge": "南西分:西内汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "S.in", "to": "N.out", "value": 0.85714},
+            {"from": "S.in", "to": "NE.out", "value": 0.14286}
           ]
         },
         "北汇": {
           "type": "direct",
           "ports": {
+            "S.in": {
+              "type": "in",
+              "position": [7.4, 88, 0],
+              "direction": [0, 1, 0],
+              "edge": "南西分:北汇"
+            },
             "N.out": {
               "type": "out",
-              "position": [7.5, 104.1, 0],
+              "position": [7.4, 135, 0],
               "direction": [0, 1, 0],
               "edge": "北汇:N.out"
             },
             "SE.in": {
               "type": "in",
-              "position": [16.7631, 81.7369, 0],
-              "direction": [-0.7071, 0.7071, 0],
-              "edge": "东分:北汇"
-            },
-            "S.in": {
-              "type": "in",
-              "position": [7.9646793, 72.4196649, -0.2532254],
-              "direction": [-0.1745163, 0.9846543, 0.0460835],
-              "edge": "跨-1:北汇"
+              "position": [22, 102, 0],
+              "direction": [-0.6946584, 0.7193398, 0],
+              "edge": "东北汇:北汇"
             }
           },
           "transition_matrix": [
-            {"from": "SE.in", "to": "N.out", "value": 0.4},
-            {"from": "S.in", "to": "N.out", "value": 0.6}
+            {"from": "S.in", "to": "N.out", "value": 0.75},
+            {"from": "SE.in", "to": "N.out", "value": 0.25}
           ]
         },
-        "跨-1": {
+        "北西分": {
           "type": "direct",
           "ports": {
+            "NE.in": {
+              "type": "in",
+              "position": [-52, 84, 1.3318492],
+              "direction": [-0.9135455, -0.4067366, 0.042],
+              "edge": "北分:北西分"
+            },
+            "W.out": {
+              "type": "out",
+              "position": [-98, 68, 3.3773829],
+              "direction": [-0.9205049, -0.3907311, 0.042],
+              "edge": "北西分:西汇"
+            },
+            "SW.out": {
+              "type": "out",
+              "position": [-93, 54, 3.465598],
+              "direction": [-0.777146, -0.6293204, 0.042],
+              "edge": "北西分:东汇"
+            }
+          },
+          "transition_matrix": [
+            {"from": "NE.in", "to": "W.out", "value": 0.5},
+            {"from": "NE.in", "to": "SW.out", "value": 0.5}
+          ]
+        },
+        "东北汇": {
+          "type": "direct",
+          "ports": {
+            "NW.out": {
+              "type": "out",
+              "position": [52, 84, 1.264926],
+              "direction": [-0.9135455, 0.4067366, -0.042],
+              "edge": "东北汇:北汇"
+            },
+            "E.in": {
+              "type": "in",
+              "position": [98, 68, 3.3104597],
+              "direction": [-0.9205049, 0.3907311, -0.042],
+              "edge": "东分:东北汇"
+            },
             "SW.in": {
               "type": "in",
-              "position": [-9.7489, -13.9269, -5.1],
-              "direction": [0.5735, 0.8192, -0.0492],
-              "edge": "西分:跨-1"
-            },
-            "NE.out": {
-              "type": "out",
-              "position": [9.7489, 13.9269, -5.1],
-              "direction": [0.5735, 0.8192, 0.0458],
-              "edge": "跨-1:北汇"
+              "position": [93, 54, 3.3986748],
+              "direction": [-0.777146, 0.6293204, -0.042],
+              "edge": "西分:东北汇"
             }
-          }
-        },
-        "跨1": {
-          "type": "direct",
-          "ports": {
-            "NW.in": {
-              "type": "in",
-              "position": [-9.7489, 13.9269, 5.1],
-              "direction": [0.5735, -0.8192, 0.0459],
-              "edge": "北分:跨1"
-            },
-            "SE.out": {
-              "type": "out",
-              "position": [9.7489, -13.9269, 5.1],
-              "direction": [0.5735, -0.8192, -0.0493],
-              "edge": "跨1:东汇"
-            }
-          }
+          },
+          "transition_matrix": [
+            {"from": "E.in", "to": "NW.out", "value": 0.5},
+            {"from": "SW.in", "to": "NW.out", "value": 0.5}
+          ]
         }
       },
       "edges": [
         {
           "from": "W.in",
+          "to": "西南分",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "line",
+              "start": [-278, -7.45, -0.032763],
+              "end": [-264, -7.45, -0.0427409]
+            }
+          ]
+        },
+        {
+          "from": "西南分",
           "to": "西分",
           "lanes": 3,
           "lane_width": 3.5,
@@ -20628,8 +21225,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [-176.5, -7.45, 0],
-              "end": [-130.1, -7.5, 0]
+              "start": [-214, -7.45, -0.0783765],
+              "end": [-196, -7.45, -0.0912053]
             }
           ]
         },
@@ -20641,14 +21238,87 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
+              "type": "bezier",
+              "start": [-134, -7.45, -0.1353934],
+              "control_points": [
+                [-122.8333333, -7.45, -0.143352],
+                [-111.6666667, -7.45, 0.211391]
+              ],
+              "end": [-100.5, -7.45, 0.5675016]
+            },
+            {
+              "type": "bezier",
+              "start": [-100.5, -7.45, 0.5675016],
+              "control_points": [
+                [-89.3333333, -7.45, 0.9236122],
+                [-78.1666667, -7.45, 1.2909303]
+              ],
+              "end": [-67, -7.45, 1.6575892]
+            },
+            {
               "type": "line",
-              "start": [-87.9, -7.5, 0],
-              "end": [87.9, -7.5, 0]
+              "start": [-67, -7.45, 1.6575892],
+              "end": [-33.5, -7.45, 2.7575656]
+            },
+            {
+              "type": "bezier",
+              "start": [-33.5, -7.45, 2.7575656],
+              "control_points": [
+                [-22.3333333, -7.45, 3.1242244],
+                [-11.1666667, -7.45, 3.5923215]
+              ],
+              "end": [0, -7.45, 3.5532273]
+            },
+            {
+              "type": "bezier",
+              "start": [0, -7.45, 3.5532273],
+              "control_points": [
+                [11.1666667, -7.45, 3.514133],
+                [22.3333333, -7.45, 3.1153213]
+              ],
+              "end": [33.5, -7.45, 2.7376694]
+            },
+            {
+              "type": "line",
+              "start": [33.5, -7.45, 2.7376694],
+              "end": [67, -7.45, 1.6047137]
+            },
+            {
+              "type": "line",
+              "start": [67, -7.45, 1.6047137],
+              "end": [100.5, -7.45, 0.471758]
+            },
+            {
+              "type": "bezier",
+              "start": [100.5, -7.45, 0.471758],
+              "control_points": [
+                [111.6666667, -7.45, 0.0941061],
+                [122.8333333, -7.45, 0.0783444]
+              ],
+              "end": [134, -7.45, 0.0672411]
             }
           ]
         },
         {
           "from": "东汇",
+          "to": "东南汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [196, -7.45, 0.0055931],
+              "control_points": [
+                [202, -7.45, -0.0003729],
+                [208, -7.45, 0]
+              ],
+              "end": [214, -7.45, 0]
+            }
+          ]
+        },
+        {
+          "from": "东南汇",
           "to": "E.out",
           "lanes": 3,
           "lane_width": 3.5,
@@ -20656,8 +21326,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [130.1, -7.5, 0],
-              "end": [176.5, -7.45, 0]
+              "start": [264, -7.45, 0],
+              "end": [278, -7.45, 0]
             }
           ]
         },
@@ -20669,14 +21339,102 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
-              "type": "line",
-              "start": [176.5, 7.45, 0],
-              "end": [130.1, 7.5, 0]
+              "type": "bezier",
+              "start": [278, 7.45, 0],
+              "control_points": [
+                [273.3333333, 7.45, 0],
+                [268.6666667, 7.45, 0.0025777]
+              ],
+              "end": [264, 7.45, 0.0050039]
             }
           ]
         },
         {
           "from": "东分",
+          "to": "东南环分",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "line",
+              "start": [207, 7.45, 0.0346371],
+              "end": [179, 7.45, 0.0491938]
+            },
+            {
+              "type": "line",
+              "start": [179, 7.45, 0.0491938],
+              "end": [151, 7.45, 0.0637505]
+            },
+            {
+              "type": "line",
+              "start": [151, 7.45, 0.0637505],
+              "end": [123, 7.45, 0.0783072]
+            },
+            {
+              "type": "bezier",
+              "start": [123, 7.45, 0.0783072],
+              "control_points": [
+                [113.6666667, 7.45, 0.0831594],
+                [104.3333333, 7.45, 0.3421163]
+              ],
+              "end": [95, 7.45, 0.6577656]
+            },
+            {
+              "type": "line",
+              "start": [95, 7.45, 0.6577656],
+              "end": [67, 7.45, 1.6047137]
+            },
+            {
+              "type": "line",
+              "start": [67, 7.45, 1.6047137],
+              "end": [39, 7.45, 2.5516617]
+            },
+            {
+              "type": "bezier",
+              "start": [39, 7.45, 2.5516617],
+              "control_points": [
+                [29.6666667, 7.45, 2.8673111],
+                [20.3333333, 7.45, 3.1487435]
+              ],
+              "end": [11, 7.45, 3.4321888]
+            },
+            {
+              "type": "bezier",
+              "start": [11, 7.45, 3.4321888],
+              "control_points": [
+                [1.6666667, 7.45, 3.715634],
+                [-7.6666667, 7.45, 3.6121033]
+              ],
+              "end": [-17, 7.45, 3.3043457]
+            }
+          ]
+        },
+        {
+          "from": "东南环分",
+          "to": "西内汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "line",
+              "start": [-75, 7.45, 1.3918523],
+              "end": [-100.5, 7.45, 0.5510146]
+            },
+            {
+              "type": "bezier",
+              "start": [-100.5, 7.45, 0.5510146],
+              "control_points": [
+                [-109, 7.45, 0.2707354],
+                [-117.5, 7.45, -0.0270613]
+              ],
+              "end": [-126, 7.45, -0.0270613]
+            }
+          ]
+        },
+        {
+          "from": "西内汇",
           "to": "西汇",
           "lanes": 3,
           "lane_width": 3.5,
@@ -20684,8 +21442,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [91.9, 7.5, 0],
-              "end": [-91.9, 7.5, 0]
+              "start": [-185, 7.45, -0.0270613],
+              "end": [-207, 7.45, -0.0270613]
             }
           ]
         },
@@ -20698,8 +21456,8 @@
           "geometry_paths": [
             {
               "type": "line",
-              "start": [-130.1, 7.5, 0],
-              "end": [-176.5, 7.45, 0]
+              "start": [-264, 7.45, -0.0270613],
+              "end": [-278, 7.45, -0.0270613]
             }
           ]
         },
@@ -20711,13 +21469,163 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
+              "type": "line",
+              "start": [-7.4, 141, 0],
+              "end": [-7.4, 135, 0]
+            }
+          ]
+        },
+        {
+          "from": "北分",
+          "to": "西环汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
               "type": "bezier",
-              "start": [-7.4, 121.5, 0],
+              "start": [-7.4, 88, 0],
               "control_points": [
-                [-7.4, 115.0619, 0],
-                [-7.5, 110.5381, 0]
+                [-7.4, 80, 0],
+                [-7.4, 72, -0.2861593]
               ],
-              "end": [-7.5, 104.1, 0]
+              "end": [-7.4, 64, -0.5150868]
+            }
+          ]
+        },
+        {
+          "from": "西环汇",
+          "to": "南汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-7.4, 14, -1.9458834],
+              "control_points": [
+                [-7.4, 2.1666667, -2.2845053],
+                [-7.4, -9.6666667, -2.3853228]
+              ],
+              "end": [-7.4, -21.5, -2.162215]
+            },
+            {
+              "type": "bezier",
+              "start": [-7.4, -21.5, -2.162215],
+              "control_points": [
+                [-7.4, -33.3333333, -1.9391072],
+                [-7.4, -45.1666667, -1.7159426]
+              ],
+              "end": [-7.4, -57, -1.4927814]
+            },
+            {
+              "type": "line",
+              "start": [-7.4, -57, -1.4927814],
+              "end": [-7.4, -92.5, -0.8232978]
+            },
+            {
+              "type": "bezier",
+              "start": [-7.4, -92.5, -0.8232978],
+              "control_points": [
+                [-7.4, -104.3333333, -0.6001366],
+                [-7.4, -116.1666667, -0.3323681]
+              ],
+              "end": [-7.4, -128, -0.287636]
+            }
+          ]
+        },
+        {
+          "from": "南汇",
+          "to": "S.out",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-7.4, -188, -0.0608256],
+              "control_points": [
+                [-7.4, -193.3333333, -0.0406647],
+                [-7.4, -198.6666667, -0.0195099]
+              ],
+              "end": [-7.4, -204, -0.0152502]
+            }
+          ]
+        },
+        {
+          "from": "S.in",
+          "to": "南分",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "line",
+              "start": [7.4, -204, -0.0115229],
+              "end": [7.4, -188, -0.0168476]
+            }
+          ]
+        },
+        {
+          "from": "南分",
+          "to": "南西分",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [7.4, -139, -0.0331543],
+              "control_points": [
+                [7.4, -134, -0.0348183],
+                [7.4, -129, -0.1349054]
+              ],
+              "end": [7.4, -124, -0.229203]
+            }
+          ]
+        },
+        {
+          "from": "南西分",
+          "to": "北汇",
+          "lanes": 3,
+          "lane_width": 3.5,
+          "speed_range": [0, 16.67],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [7.4, -73, -1.1910379],
+              "control_points": [
+                [7.4, -59.5833333, -1.4440696],
+                [7.4, -46.1666667, -1.6970824]
+              ],
+              "end": [7.4, -32.75, -1.9500963]
+            },
+            {
+              "type": "bezier",
+              "start": [7.4, -32.75, -1.9500963],
+              "control_points": [
+                [7.4, -19.3333333, -2.2031101],
+                [7.4, -5.9166667, -2.4950057]
+              ],
+              "end": [7.4, 7.5, -2.1259124]
+            },
+            {
+              "type": "bezier",
+              "start": [7.4, 7.5, -2.1259124],
+              "control_points": [
+                [7.4, 20.9166667, -1.756819],
+                [7.4, 34.3333333, -1.3749661]
+              ],
+              "end": [7.4, 47.75, -0.9956651]
+            },
+            {
+              "type": "bezier",
+              "start": [7.4, 47.75, -0.9956651],
+              "control_points": [
+                [7.4, 61.1666667, -0.6163641],
+                [7.4, 74.5833333, 0]
+              ],
+              "end": [7.4, 88, 0]
             }
           ]
         },
@@ -20729,18 +21637,212 @@
           "speed_range": [0, 16.67],
           "geometry_paths": [
             {
+              "type": "line",
+              "start": [7.4, 135, 0],
+              "end": [7.4, 141, 0]
+            }
+          ]
+        },
+        {
+          "from": "西南分",
+          "to": "南汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
               "type": "bezier",
-              "start": [7.5, 104.1, 0],
+              "start": [-213, -17.8, -0.0798302],
               "control_points": [
-                [7.5, 110.5381, 0],
-                [7.4, 115.0619, 0]
+                [-201.7513026, -20.1909844, -0.0880263],
+                [-190.3790984, -21.9365537, -0.096224]
               ],
-              "end": [7.4, 121.5, 0]
+              "end": [-178.8976483, -23.5599595, -0.1044938]
+            },
+            {
+              "type": "bezier",
+              "start": [-178.8976483, -23.5599595, -0.1044938],
+              "control_points": [
+                [-167.4161983, -25.1833654, -0.1127636],
+                [-155.8255023, -26.6846078, -0.121098]
+              ],
+              "end": [-144.1398212, -28.5869387, -0.1295416]
+            },
+            {
+              "type": "bezier",
+              "start": [-144.1398212, -28.5869387, -0.1295416],
+              "control_points": [
+                [-132.4541401, -30.4892696, -0.1379853],
+                [-120.6734739, -32.7926889, -0.1465359]
+              ],
+              "end": [-108.8120834, -36.0204486, -0.1553028]
+            },
+            {
+              "type": "bezier",
+              "start": [-108.8120834, -36.0204486, -0.1553028],
+              "control_points": [
+                [-96.9506929, -39.2482082, -0.1640697],
+                [-85.0085782, -43.400308, -0.1730559]
+              ],
+              "end": [-73, -49, -0.1825055]
+            },
+            {
+              "type": "bezier",
+              "start": [-73, -49, -0.1825055],
+              "control_points": [
+                [-61.8977296, -54.1770737, -0.191242],
+                [-53.4150692, -60.1911358, -0.1985341]
+              ],
+              "end": [-46.8049244, -66.9749937, -0.2052892]
+            },
+            {
+              "type": "bezier",
+              "start": [-46.8049244, -66.9749937, -0.2052892],
+              "control_points": [
+                [-40.1947796, -73.7588516, -0.2120443],
+                [-35.4571505, -81.3125052, -0.2183045]
+              ],
+              "end": [-31.8449428, -89.568762, -0.2247315]
+            },
+            {
+              "type": "bezier",
+              "start": [-31.8449428, -89.568762, -0.2247315],
+              "control_points": [
+                [-28.2327352, -97.8250189, -0.2311586],
+                [-25.7459489, -106.7838788, -0.2377503]
+              ],
+              "end": [-23.6374899, -116.3781494, -0.2447456]
+            },
+            {
+              "type": "bezier",
+              "start": [-23.6374899, -116.3781494, -0.2447456],
+              "control_points": [
+                [-21.5290308, -125.9724199, -0.2517409],
+                [-19.7988989, -136.202101, -0.2622105]
+              ],
+              "end": [-17.7, -147, -0.2206286]
+            }
+          ]
+        },
+        {
+          "from": "南分",
+          "to": "东南汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [17.7, -147, -0.030916],
+              "control_points": [
+                [19.7988989, -136.202101, -0.0345767],
+                [21.5290308, -125.9724199, -0.0327767]
+              ],
+              "end": [23.6374899, -116.3781494, -0.0313803]
+            },
+            {
+              "type": "bezier",
+              "start": [23.6374899, -116.3781494, -0.0313803],
+              "control_points": [
+                [25.7459489, -106.7838788, -0.0299839],
+                [28.2327352, -97.8250189, -0.028668]
+              ],
+              "end": [31.8449428, -89.568762, -0.027385]
+            },
+            {
+              "type": "bezier",
+              "start": [31.8449428, -89.568762, -0.027385],
+              "control_points": [
+                [35.4571505, -81.3125052, -0.026102],
+                [40.1947796, -73.7588516, -0.0248524]
+              ],
+              "end": [46.8049244, -66.9749937, -0.0235039]
+            },
+            {
+              "type": "bezier",
+              "start": [46.8049244, -66.9749937, -0.0235039],
+              "control_points": [
+                [53.4150692, -60.1911358, -0.0221554],
+                [61.8977296, -54.1770737, -0.0206997]
+              ],
+              "end": [73, -49, -0.0189557]
+            },
+            {
+              "type": "bezier",
+              "start": [73, -49, -0.0189557],
+              "control_points": [
+                [85.0085782, -43.400308, -0.0170694],
+                [96.9506929, -39.2482082, -0.0152751]
+              ],
+              "end": [108.8120834, -36.0204486, -0.0135251]
+            },
+            {
+              "type": "bezier",
+              "start": [108.8120834, -36.0204486, -0.0135251],
+              "control_points": [
+                [120.6734739, -32.7926889, -0.011775],
+                [132.4541401, -30.4892696, -0.0100687]
+              ],
+              "end": [144.1398212, -28.5869387, -0.0083845]
+            },
+            {
+              "type": "bezier",
+              "start": [144.1398212, -28.5869387, -0.0083845],
+              "control_points": [
+                [155.8255023, -26.6846078, -0.0067003],
+                [167.4161983, -25.1833654, -0.0050378]
+              ],
+              "end": [178.8976483, -23.5599595, -0.0033882]
+            },
+            {
+              "type": "bezier",
+              "start": [178.8976483, -23.5599595, -0.0033882],
+              "control_points": [
+                [190.3790984, -21.9365537, -0.0017387],
+                [201.7513026, -20.1909844, 0]
+              ],
+              "end": [213, -17.8, 0]
             }
           ]
         },
         {
           "from": "北分",
+          "to": "北西分",
+          "lanes": 2,
+          "lane_width": 3.5,
+          "speed_range": [0, 13.89],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [-22, 102, 0.0328319],
+              "control_points": [
+                [-30.3359004, 93.3679224, 0.0437499],
+                [-40.1239091, 89.2875764, 0.7858492]
+              ],
+              "end": [-52, 84, 1.3318492]
+            }
+          ]
+        },
+        {
+          "from": "东北汇",
+          "to": "北汇",
+          "lanes": 2,
+          "lane_width": 3.5,
+          "speed_range": [0, 13.89],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [52, 84, 1.264926],
+              "control_points": [
+                [40.1239091, 89.2875764, 0.718926],
+                [30.3359004, 93.3679224, 0]
+              ],
+              "end": [22, 102, 0]
+            }
+          ]
+        },
+        {
+          "from": "北西分",
           "to": "西汇",
           "lanes": 2,
           "lane_width": 3.5,
@@ -20748,188 +21850,89 @@
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [-16.7631, 81.7369, 0],
+              "start": [-98, 68, 3.3773829],
               "control_points": [
-                [-40.8587299, 57.6412701, 0],
-                [-66.7173017, 37.538736, 0]
+                [-105.1339126, 64.9718338, 3.7028829],
+                [-113.9132594, 60.979994, 3.3390663]
               ],
-              "end": [-95.5588046, 19.9900162, 0]
+              "end": [-123.5476061, 56.5493921, 2.9794539]
+            },
+            {
+              "type": "bezier",
+              "start": [-123.5476061, 56.5493921, 2.9794539],
+              "control_points": [
+                [-133.1819529, 52.1187902, 2.6198415],
+                [-143.6712995, 47.2494261, 2.2276705]
+              ],
+              "end": [-154.2252118, 42.4662111, 1.834724]
+            },
+            {
+              "type": "bezier",
+              "start": [-154.2252118, 42.4662111, 1.834724],
+              "control_points": [
+                [-164.7791242, 37.6829961, 1.4417776],
+                [-175.3976022, 32.9859301, 1.0480697]
+              ],
+              "end": [-185.2902116, 28.8999245, 0.6851105]
+            },
+            {
+              "type": "bezier",
+              "start": [-185.2902116, 28.8999245, 0.6851105],
+              "control_points": [
+                [-195.1828211, 24.8139189, 0.3221514],
+                [-204.349562, 21.3389736, -0.0270613]
+              ],
+              "end": [-212, 19, -0.0270613]
             }
           ]
         },
         {
           "from": "东分",
-          "to": "北汇",
+          "to": "东北汇",
           "lanes": 2,
           "lane_width": 3.5,
           "speed_range": [0, 13.89],
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [95.5588046, 19.9900162, 0],
+              "start": [212, 19, 0.0326966],
               "control_points": [
-                [66.7173017, 37.538736, 0],
-                [40.8587299, 57.6412701, 0]
+                [204.349562, 21.3389736, 0.0368556],
+                [195.1828211, 24.8139189, 0.3735159]
               ],
-              "end": [16.7631, 81.7369, 0]
+              "end": [185.2902116, 28.8999245, 0.7236986]
+            },
+            {
+              "type": "bezier",
+              "start": [185.2902116, 28.8999245, 0.7236986],
+              "control_points": [
+                [175.3976022, 32.9859301, 1.0738813],
+                [164.7791242, 37.6829961, 1.4537305]
+              ],
+              "end": [154.2252118, 42.4662111, 1.832845]
+            },
+            {
+              "type": "bezier",
+              "start": [154.2252118, 42.4662111, 1.832845],
+              "control_points": [
+                [143.6712995, 47.2494261, 2.2119595],
+                [133.1819529, 52.1187902, 2.5903259]
+              ],
+              "end": [123.5476061, 56.5493921, 2.9372797]
+            },
+            {
+              "type": "bezier",
+              "start": [123.5476061, 56.5493921, 2.9372797],
+              "control_points": [
+                [113.9132594, 60.979994, 3.2842335],
+                [105.1339126, 64.9718338, 3.6359597]
+              ],
+              "end": [98, 68, 3.3104597]
             }
           ]
         },
         {
-          "from": "北分",
-          "to": "跨1",
-          "lanes": 1,
-          "lane_width": 3.25,
-          "speed_range": [0, 11.11],
-          "geometry_paths": [
-            {
-              "type": "bezier",
-              "start": [-8.0658603, 72.4291863, 0.2546228],
-              "control_points": [
-                [-8.3673942, 71.0182064, 0.321471],
-                [-8.7829748, 69.6785396, 0.3861207]
-              ],
-              "end": [-9.2969, 68.4156, 0.4487]
-            },
-            {
-              "type": "bezier",
-              "start": [-9.2969, 68.4156, 0.4487],
-              "control_points": [
-                [-10.4375, 65.6125, 0.5876],
-                [-12.0625, 63.1875, 0.7216]
-              ],
-              "end": [-14, 61.2, 0.849]
-            },
-            {
-              "type": "bezier",
-              "start": [-14, 61.2, 0.849],
-              "control_points": [
-                [-15.9375, 59.2125, 0.9764],
-                [-18.1875, 57.6625, 1.1018]
-              ],
-              "end": [-20.5781, 56.6094, 1.2217]
-            },
-            {
-              "type": "bezier",
-              "start": [-20.5781, 56.6094, 1.2217],
-              "control_points": [
-                [-22.9688, 55.5562, 1.3417],
-                [-25.5, 55, 1.4606]
-              ],
-              "end": [-28, 55, 1.5754]
-            },
-            {
-              "type": "bezier",
-              "start": [-28, 55, 1.5754],
-              "control_points": [
-                [-30.5, 55, 1.6901],
-                [-32.875, 54.5, 1.8015]
-              ],
-              "end": [-35.0312, 53.5938, 1.9089]
-            },
-            {
-              "type": "bezier",
-              "start": [-35.0312, 53.5938, 1.9089],
-              "control_points": [
-                [-37.1875, 52.6875, 2.0163],
-                [-39.125, 51.375, 2.1237]
-              ],
-              "end": [-40.75, 49.75, 2.2292]
-            },
-            {
-              "type": "bezier",
-              "start": [-40.75, 49.75, 2.2292],
-              "control_points": [
-                [-42.375, 48.125, 2.3347],
-                [-43.6875, 46.1875, 2.4421]
-              ],
-              "end": [-44.5938, 44.0312, 2.5495]
-            },
-            {
-              "type": "bezier",
-              "start": [-44.5938, 44.0312, 2.5495],
-              "control_points": [
-                [-45.5, 41.875, 2.6568],
-                [-46, 39.5, 2.7682]
-              ],
-              "end": [-46, 37, 2.883]
-            },
-            {
-              "type": "bezier",
-              "start": [-46, 37, 2.883],
-              "control_points": [
-                [-46, 34.5, 2.9978],
-                [-45.498, 32.1748, 3.1069]
-              ],
-              "end": [-44.5893, 30.0809, 3.2117]
-            },
-            {
-              "type": "bezier",
-              "start": [-44.5893, 30.0809, 3.2117],
-              "control_points": [
-                [-43.6805, 27.9869, 3.3165],
-                [-42.365, 26.1242, 3.4212]
-              ],
-              "end": [-40.7381, 24.549, 3.5251]
-            },
-            {
-              "type": "bezier",
-              "start": [-40.7381, 24.549, 3.5251],
-              "control_points": [
-                [-39.1111, 22.9739, 3.6291],
-                [-37.1726, 21.6863, 3.7359]
-              ],
-              "end": [-35.0178, 20.7427, 3.8439]
-            },
-            {
-              "type": "bezier",
-              "start": [-35.0178, 20.7427, 3.8439],
-              "control_points": [
-                [-32.8631, 19.799, 3.9519],
-                [-30.492, 19.1994, 4.0641]
-              ],
-              "end": [-28, 19, 4.1789]
-            },
-            {
-              "type": "bezier",
-              "start": [-28, 19, 4.1789],
-              "control_points": [
-                [-26.1117, 18.8489, 4.2658],
-                [-24.3324, 18.8928, 4.3475]
-              ],
-              "end": [-22.6492, 18.9345, 4.4248]
-            },
-            {
-              "type": "bezier",
-              "start": [-22.6492, 18.9345, 4.4248],
-              "control_points": [
-                [-20.966, 18.9761, 4.5021],
-                [-19.379, 19.0156, 4.575]
-              ],
-              "end": [-17.8752, 18.8557, 4.6444]
-            },
-            {
-              "type": "bezier",
-              "start": [-17.8752, 18.8557, 4.6444],
-              "control_points": [
-                [-16.3714, 18.6958, 4.7138],
-                [-14.9508, 18.3365, 4.7811]
-              ],
-              "end": [-13.6007, 17.5808, 4.8521]
-            },
-            {
-              "type": "bezier",
-              "start": [-13.6007, 17.5808, 4.8521],
-              "control_points": [
-                [-12.2506, 16.825, 4.9231],
-                [-10.971, 15.6728, 5.0022]
-              ],
-              "end": [-9.7489, 13.9269, 5.1]
-            }
-          ]
-        },
-        {
-          "from": "跨1",
+          "from": "北西分",
           "to": "东汇",
           "lanes": 1,
           "lane_width": 3.25,
@@ -20937,309 +21940,318 @@
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [9.7489, -13.9269, 5.1],
+              "start": [-93, 54, 3.465598],
               "control_points": [
-                [11.4692, -16.3846, 4.952],
-                [13.6576, -18.6181, 4.7977]
+                [-105.4343354, 43.9308737, 4.137598],
+                [-113, 38, 4.5970943]
               ],
-              "end": [16.2225, -20.5857, 4.6382]
+              "end": [-113, 24, 5.1850943]
             },
             {
               "type": "bezier",
-              "start": [16.2225, -20.5857, 4.6382],
+              "start": [-113, 24, 5.1850943],
               "control_points": [
-                [18.7874, -22.5534, 4.4787],
-                [21.7287, -24.2553, 4.311]
+                [-113, 9, 5.8150943],
+                [-106.5, -3, 6.327005]
               ],
-              "end": [24.955, -25.65, 4.1376]
+              "end": [-96, -11.25, 6.8768443]
             },
             {
               "type": "bezier",
-              "start": [24.955, -25.65, 4.1376],
+              "start": [-96, -11.25, 6.8768443],
               "control_points": [
-                [28.1813, -27.0447, 3.9641],
-                [31.6926, -28.1322, 3.7828]
+                [-85.5, -19.5, 7.4266837],
+                [-71, -24, 6.8952573]
               ],
-              "end": [35.3972, -28.871, 3.5964]
+              "end": [-55, -24, 6.3759635]
             },
             {
               "type": "bezier",
-              "start": [35.3972, -28.871, 3.5964],
+              "start": [-55, -24, 6.3759635],
               "control_points": [
-                [39.1019, -29.6099, 3.41],
-                [43, -30, 3.2167]
+                [-42, -24, 5.9540373],
+                [-29.4375, -24, 5.5463105]
               ],
-              "end": [47, -30, 3.0193]
+              "end": [-17.125, -24, 5.1466976]
             },
             {
               "type": "bezier",
-              "start": [47, -30, 3.0193],
+              "start": [-17.125, -24, 5.1466976],
               "control_points": [
-                [53.0505, -30, 2.7208],
-                [58.1394, -29.5987, 2.4689]
+                [-4.8125, -24, 4.7470848],
+                [7.25, -24, 4.3555859]
               ],
-              "end": [62.7593, -28.8272, 2.2378]
+              "end": [19.25, -24, 3.9661155]
             },
             {
               "type": "bezier",
-              "start": [62.7593, -28.8272, 2.2378],
+              "start": [19.25, -24, 3.9661155],
               "control_points": [
-                [67.3793, -28.0556, 2.0067],
-                [71.5304, -26.9138, 1.7942]
+                [31.25, -24, 3.5766452],
+                [43.1875, -24, 3.1892033]
               ],
-              "end": [75.7055, -25.4328, 1.5757]
+              "end": [55.25, -24, 2.7977044]
             },
             {
               "type": "bezier",
-              "start": [75.7055, -25.4328, 1.5757],
+              "start": [55.25, -24, 2.7977044],
               "control_points": [
-                [79.8805, -23.9517, 1.3571],
-                [84.0796, -22.1314, 1.1313]
+                [67.3125, -24, 2.4062055],
+                [79.5, -24, 2.0106497]
               ],
-              "end": [88.7954, -20.0028, 0.876]
+              "end": [92, -24, 1.6049514]
             },
             {
               "type": "bezier",
-              "start": [88.7954, -20.0028, 0.876],
+              "start": [92, -24, 1.6049514],
               "control_points": [
-                [90.5644172, -19.2043246, 0.7802325],
-                [92.406155, -18.3624814, 0.6803139]
+                [104, -24, 1.215481],
+                [113.5780845, -23.1109382, 0.9045149]
               ],
-              "end": [94.3466306, -17.4789015, 0.5751042]
+              "end": [122.2421267, -21.8164073, 0.6207297]
+            },
+            {
+              "type": "bezier",
+              "start": [122.2421267, -21.8164073, 0.6207297],
+              "control_points": [
+                [130.9061689, -20.5218765, 0.3369445],
+                [138.6561689, -18.8218765, 0.0637218]
+              ],
+              "end": [147, -17.2, 0.0552701]
             }
           ]
         },
         {
           "from": "西分",
-          "to": "跨-1",
+          "to": "东北汇",
           "lanes": 1,
           "lane_width": 3.25,
           "speed_range": [0, 11.11],
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [-93.4669689, -17.5106013, -0.6132836],
+              "start": [-146, -16.6, -0.1274327],
               "control_points": [
-                [-92.67674, -17.8239111, -0.6550762],
-                [-91.8777588, -18.137522, -0.6972741]
+                [-130.0608848, -17.9944919, -0.138836],
+                [-116, -18, 0.2124142]
               ],
-              "end": [-91.0714, -18.4506, -0.7398]
+              "end": [-99, -18, 0.7162693]
             },
             {
               "type": "bezier",
-              "start": [-91.0714, -18.4506, -0.7398],
+              "start": [-99, -18, 0.7162693],
               "control_points": [
-                [-86.0333, -20.4067, -1.0055],
-                [-80.7071, -22.342, -1.2841]
+                [-87, -18, 1.0719317],
+                [-74.75, -18, 1.4350037]
               ],
-              "end": [-75.428, -24.0531, -1.5569]
+              "end": [-62.34375, -18, 1.8027067]
             },
             {
               "type": "bezier",
-              "start": [-75.428, -24.0531, -1.5569],
+              "start": [-62.34375, -18, 1.8027067],
               "control_points": [
-                [-70.1489, -25.7641, -1.8297],
-                [-64.9169, -27.2508, -2.0971]
+                [-49.9375, -18, 2.1704097],
+                [-37.375, -18, 2.5427438]
               ],
-              "end": [-60.0672, -28.3098, -2.3411]
+              "end": [-24.75, -18, 2.9169302]
             },
             {
               "type": "bezier",
-              "start": [-60.0672, -28.3098, -2.3411],
+              "start": [-24.75, -18, 2.9169302],
               "control_points": [
-                [-55.2174, -29.3688, -2.5851],
-                [-50.75, -30, -2.8069]
+                [-12.125, -18, 3.2911167],
+                [0.5625, -18, 3.6671556]
               ],
-              "end": [-47, -30, -2.9913]
+              "end": [13.21875, -18, 4.0422682]
             },
             {
               "type": "bezier",
-              "start": [-47, -30, -2.9913],
+              "start": [13.21875, -18, 4.0422682],
               "control_points": [
-                [-42.9429, -30, -3.1907],
-                [-39.2405, -29.9302, -3.3727]
+                [25.875, -18, 4.4173809],
+                [38.5, -18, 4.7915674]
               ],
-              "end": [-35.8055, -29.5919, -3.5424]
+              "end": [51, -18, 5.162049]
             },
             {
               "type": "bezier",
-              "start": [-35.8055, -29.5919, -3.5424],
+              "start": [51, -18, 5.162049],
               "control_points": [
-                [-32.3704, -29.2535, -3.7121],
-                [-29.2027, -28.6465, -3.8707]
+                [69, -18, 5.6955426],
+                [84.5, -14.75, 6.1706464]
               ],
-              "end": [-26.2149, -27.5722, -4.0267]
+              "end": [95.5, -7.625, 6.2820628]
             },
             {
               "type": "bezier",
-              "start": [-26.2149, -27.5722, -4.0267],
+              "start": [95.5, -7.625, 6.2820628],
               "control_points": [
-                [-23.2271, -26.4979, -4.1828],
-                [-20.4193, -24.9561, -4.3403]
+                [106.5, -0.5, 6.3934791],
+                [113, 10.5, 5.7309742]
               ],
-              "end": [-17.7041, -22.7482, -4.5123]
+              "end": [113, 26, 5.0306301]
             },
             {
               "type": "bezier",
-              "start": [-17.7041, -22.7482, -4.5123],
+              "start": [113, 26, 5.0306301],
               "control_points": [
-                [-14.9889, -20.5402, -4.6844],
-                [-12.3663, -17.6661, -4.8756]
+                [113, 40, 4.3980612],
+                [105.4343354, 43.9308737, 4.0706748]
               ],
-              "end": [-9.7489, -13.9269, -5.1]
+              "end": [93, 54, 3.3986748]
             }
           ]
         },
         {
-          "from": "跨-1",
-          "to": "北汇",
+          "from": "东南环分",
+          "to": "西环汇",
           "lanes": 1,
           "lane_width": 3.25,
           "speed_range": [0, 11.11],
           "geometry_paths": [
             {
               "type": "bezier",
-              "start": [9.7489, 13.9269, -5.1],
+              "start": [-55, 17.3, 2.009922],
               "control_points": [
-                [10.7524, 15.3606, -5.0199],
-                [11.7719, 16.3447, -4.955]
+                [-66.0460582, 21.9887735, 1.6142337],
+                [-73, 30.5, 1.4176515]
               ],
-              "end": [12.8923, 17.0268, -4.895]
+              "end": [-73, 43.5, 1.1077201]
             },
             {
               "type": "bezier",
-              "start": [12.8923, 17.0268, -4.895],
+              "start": [-73, 43.5, 1.1077201],
               "control_points": [
-                [14.0128, 17.7089, -4.8349],
-                [15.2342, 18.089, -4.7764]
+                [-73, 59.5, 0.7262661],
+                [-60, 71.5, 0.4164177]
               ],
-              "end": [16.6417, 18.3149, -4.7111]
+              "end": [-45, 71.5, 0.0588046]
             },
             {
               "type": "bezier",
-              "start": [16.6417, 18.3149, -4.7111],
+              "start": [-45, 71.5, 0.0588046],
               "control_points": [
-                [18.0492, 18.5408, -4.6459],
-                [19.6428, 18.6124, -4.5729]
+                [-31, 71.5, -0.2749676],
+                [-20.1449846, 61.6138444, -0.5353269]
               ],
-              "end": [21.5074, 18.6773, -4.4875]
+              "end": [-17, 49, -0.907334]
+            }
+          ]
+        },
+        {
+          "from": "南西分",
+          "to": "西内汇",
+          "lanes": 1,
+          "lane_width": 3.25,
+          "speed_range": [0, 11.11],
+          "geometry_paths": [
+            {
+              "type": "bezier",
+              "start": [17.7, -81, -1.0631025],
+              "control_points": [
+                [20.1182238, -70.5255218, -1.2658423],
+                [22.9710858, -59.9132827, -1.5820418]
+              ],
+              "end": [25.8901277, -49.402443, -1.8747145]
             },
             {
               "type": "bezier",
-              "start": [21.5074, 18.6773, -4.4875],
+              "start": [25.8901277, -49.402443, -1.8747145],
               "control_points": [
-                [23.3721, 18.7423, -4.4021],
-                [25.508, 18.8006, -4.3043]
+                [28.8091697, -38.8916034, -2.1673872],
+                [31.7943917, -28.4821632, -2.4579149]
               ],
-              "end": [28, 19, -4.1898]
+              "end": [34.4773358, -18.4132827, -2.7374769]
             },
             {
               "type": "bezier",
-              "start": [28, 19, -4.1898],
+              "start": [34.4773358, -18.4132827, -2.7374769],
               "control_points": [
-                [30.492, 19.1994, -4.0754],
-                [32.8631, 19.799, -3.9634]
+                [37.1602798, -8.3444023, -3.0170389],
+                [39.5409459, 1.3839184, -3.2864126]
               ],
-              "end": [35.0178, 20.7427, -3.8558]
+              "end": [41.2508759, 10.532519, -3.5239933]
             },
             {
               "type": "bezier",
-              "start": [35.0178, 20.7427, -3.8558],
+              "start": [41.2508759, 10.532519, -3.5239933],
               "control_points": [
-                [37.1726, 21.6863, -3.7481],
-                [39.1111, 22.9739, -3.6416]
+                [42.960806, 19.6811195, -3.7615741],
+                [44, 28.25, -3.9801157]
               ],
-              "end": [40.7381, 24.549, -3.5379]
+              "end": [44, 36, -4.1773135]
             },
             {
               "type": "bezier",
-              "start": [40.7381, 24.549, -3.5379],
+              "start": [44, 36, -4.1773135],
               "control_points": [
-                [42.365, 26.1242, -3.4342],
-                [43.6805, 27.9869, -3.3299]
+                [44, 51, -4.5589866],
+                [38, 65, -4.9166009]
               ],
-              "end": [44.5893, 30.0809, -3.2254]
+              "end": [28.125, 75.25, -5.2744162]
             },
             {
               "type": "bezier",
-              "start": [44.5893, 30.0809, -3.2254],
+              "start": [28.125, 75.25, -5.2744162],
               "control_points": [
-                [45.498, 32.1748, -3.1209],
-                [46, 34.5, -3.012]
+                [18.25, 85.5, -5.6322314],
+                [4.5, 92, -6.0482899]
               ],
-              "end": [46, 37, -2.8976]
+              "end": [-11, 92, -5.4855636]
             },
             {
               "type": "bezier",
-              "start": [46, 37, -2.8976],
+              "start": [-11, 92, -5.4855636],
               "control_points": [
-                [46, 39.5, -2.7831],
-                [45.5, 41.875, -2.672]
+                [-19.25, 92, -5.1860481],
+                [-27.2247926, 90.4264967, -4.8931265]
               ],
-              "end": [44.5938, 44.0312, -2.565]
+              "end": [-34.9120333, 87.7252426, -4.5956581]
             },
             {
               "type": "bezier",
-              "start": [44.5938, 44.0312, -2.565],
+              "start": [-34.9120333, 87.7252426, -4.5956581],
               "control_points": [
-                [43.6875, 46.1875, -2.4579],
-                [42.375, 48.125, -2.3508]
+                [-42.5992741, 85.0239885, -4.2981898],
+                [-49.998963, 81.1949836, -3.9955841]
               ],
-              "end": [40.75, 49.75, -2.2456]
+              "end": [-57.0987556, 76.6839803, -3.6877352]
             },
             {
               "type": "bezier",
-              "start": [40.75, 49.75, -2.2456],
+              "start": [-57.0987556, 76.6839803, -3.6877352],
               "control_points": [
-                [39.125, 51.375, -2.1404],
-                [37.1875, 52.6875, -2.0333]
+                [-64.1985482, 72.172977, -3.3798864],
+                [-70.9984445, 66.9799754, -3.0671245]
               ],
-              "end": [35.0312, 53.5938, -1.9262]
+              "end": [-77.4861, 61.5507279, -2.7572198]
             },
             {
               "type": "bezier",
-              "start": [35.0312, 53.5938, -1.9262],
+              "start": [-77.4861, 61.5507279, -2.7572198],
               "control_points": [
-                [32.875, 54.5, -1.8191],
-                [30.5, 55, -1.708]
+                [-83.9737556, 56.1214803, -2.4473152],
+                [-90.1491704, 50.4559869, -2.1404022]
               ],
-              "end": [28, 55, -1.5936]
+              "end": [-96, 45, -1.8472785]
             },
             {
               "type": "bezier",
-              "start": [28, 55, -1.5936],
+              "start": [-96, 45, -1.8472785],
               "control_points": [
-                [24.9265, 55, -1.4529],
-                [22.1085, 55.5668, -1.3213]
+                [-102.2165065, 39.2030139, -1.5358346],
+                [-109.5259751, 33.895092, -1.2063102]
               ],
-              "end": [19.6103, 56.6332, -1.197]
+              "end": [-117.2515828, 29.2403775, -0.8757305]
             },
             {
               "type": "bezier",
-              "start": [19.6103, 56.6332, -1.197],
+              "start": [-117.2515828, 29.2403775, -0.8757305],
               "control_points": [
-                [17.1121, 57.6995, -1.0727],
-                [14.9338, 59.2653, -0.9499]
+                [-124.9771905, 24.585663, -0.5451507],
+                [-133.1189372, 20.584156, -0.0270613]
               ],
-              "end": [13.1397, 61.2634, -0.827]
-            },
-            {
-              "type": "bezier",
-              "start": [13.1397, 61.2634, -0.827],
-              "control_points": [
-                [11.3456, 63.2615, -0.704],
-                [9.9357, 65.6918, -0.5754]
-              ],
-              "end": [8.9743, 68.487, -0.4401]
-            },
-            {
-              "type": "bezier",
-              "start": [8.9743, 68.487, -0.4401],
-              "control_points": [
-                [8.5474854, 69.7279321, -0.3800334],
-                [8.2090668, 71.0407833, -0.3177594]
-              ],
-              "end": [7.9646793, 72.4196649, -0.2532254]
+              "end": [-141, 17.4, -0.0270613]
             }
           ]
         }
