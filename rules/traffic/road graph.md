@@ -92,7 +92,7 @@ config: 默认值,
                 "type": "in", // in , out
                 "position": [0,0,0], 
                 "direction": [1,0,0], // 表示车辆行驶方向，in 朝内、out 朝外。
-                "lanes": 2,
+                "lanes": 2, // crossroads 类型特有
                 "edge": "edge_id" // from + ":" + to
             }
         },
@@ -184,7 +184,19 @@ Interchanges 继承所归属的 nodes  的属性 ports, position, transition_mat
 - interchanges.nodes 包含 ports 作为 direct 类型节点, ID 一致, 作为整个子图的对外端口. 外部边不包含在  interchanges.edges. 因为 ports 已经记录.
 - 父节点的 transition_matrix 代表整个立交的出行需求, 作为推荐和优先实现, 无法实现时不严格强求, 作为接近的目标.
 
+| 父节点 Port | Direct 外侧 Port | Direct 内侧 Port |
+| ----------- | ---------------- | ---------------- |
+| in          | in，继承         | out，子图定义    |
+| out         | out，继承        | in，子图定义     |
 
 
 
+```
+             父节点 Port
+                  ↓
+                  ┌─── Direct: W.in ───┐
+外部 Edge ────────●════════════════════●────── 内部 Edge
+                  A                    B
+                  └──── 车道适配 ──────┘
+```
 
