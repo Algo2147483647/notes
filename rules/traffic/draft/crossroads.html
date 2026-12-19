@@ -43,11 +43,7 @@
   .outline { stroke: #253343; stroke-width: 1.25; stroke-linejoin: round; }
   .divider { stroke: #758397; stroke-width: .95; stroke-dasharray: 5 5; }
   .seam { stroke: #c1cad5; stroke-width: .8; }
-  .deck { fill: #f8fafc; stroke: none; }
-  .edge-depth { fill: #c0cedc; stroke: none; pointer-events: none; }
-  .elevation { stroke: #a1aec0; stroke-dasharray: 3 3; fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .gesture { position: absolute; left: 15px; bottom: 10px; color: #748298; pointer-events: none;
-    font: 12px/1.4 "Microsoft YaHei", sans-serif; }
+  .deck { fill: #ffffff; stroke: none; }
   .radius { stroke: #96a4b6; stroke-dasharray: 4 5; }
   .route { stroke-width: 1.3; opacity: .56; }
   .route, .mark { transition: opacity 80ms; }
@@ -94,7 +90,6 @@
   </aside>
   <main>
     <svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三维路口车道转移图"></svg>
-    <div class="gesture">左键旋转 · 右键平移 · 滚轮缩放 · 双击复位</div>
     <div id="tip" hidden></div>
   </main>
 </div>
@@ -594,30 +589,15 @@ function plan(graph) {
 }
 
 const svg = document.getElementById("diagram"), tip = document.getElementById("tip");
-// 正交相机。保留世界坐标，改变视角时只重新投影，不重新分配车道。
-const home = {yaw: -.28, pitch: .94};
-let camera = {...home}, projectors = [], currentScene, padding;
-let axisX, axisY;
-function setAxes() {
-  const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw), v = Math.sin(camera.pitch);
-  axisX = [c, -s];
-  axisY = [s * v, c * v, -Math.cos(camera.pitch)];
-}
-function project(q) {
-  return [dot(axisX, q), dot(axisY, q) + (q[2] ?? 0) * axisY[2]];
-}
-function projectedPath(parent, cls, make, attrs) {
-  const item = path(parent, cls, "", attrs);
-  projectors.push(() => item.setAttribute("d", make()));
-  return item;
-}
+// 三维道路按原有 XY 俯视图绘制，长度和纵坡使用完整三维坐标。
+const project = ([x, y]) => [x, y];
 function polyline(parent, cls, points, closed = false) {
-  return projectedPath(parent, cls, () => "M" + points.map(project).join(" L") + (closed ? " Z" : ""));
+  return path(parent, cls, "M" + points.map(project).join(" L") + (closed ? " Z" : ""));
 }
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const percent = v => (v * 100).toLocaleString("zh-CN", {maximumFractionDigits: 3}) + "%";
 function positionItem(item, point) {
-  projectors.push(() => item.setAttribute("transform", "translate(" + project(point) + ")"));
+  item.setAttribute("transform", "translate(" + project(point) + ")");
 }
 function el(parent, name, attrs, text) {
   const item = document.createElementNS(svg.namespaceURI, name);
@@ -641,11 +621,11 @@ function corner(layer, a, b, R) {
     const mid = angle(s) + gap / 2;
     const point = [.65 * R * Math.cos(mid), .65 * R * Math.sin(mid)];
     const tangent = [-Math.sin(mid), Math.cos(mid)];
-    projectedPath(layer, "outline", () => "M" + project(s) + cubic(s, inward, point, tangent, R * .55)
+    path(layer, "outline", "M" + project(s) + cubic(s, inward, point, tangent, R * .55)
       + cubic(point, tangent, t, b.u, R * .55));
   } else {
     const reach = Math.min(.62 * R, distance(s, t) * .42);
-    projectedPath(layer, "outline", () => "M" + project(s) + cubic(s, inward, t, b.u, reach));
+    path(layer, "outline", "M" + project(s) + cubic(s, inward, t, b.u, reach));
   }
 }
 
@@ -686,12 +666,6 @@ function drawRoad(layer, p, R, unit) {
   });
   const left = boundaries[0], right = boundaries[k], cap = [left.at(-1), right.at(-1)];
   const rim = left.concat(right.slice().reverse());
-  const underside = rim.map(([x, y, z]) => [x, y, z - .16 * unit]);
-  // 路面侧缘给出厚度参照，虚线标示远端相对路口基面的高差。
-  if (Math.abs(p.label[2]) > EPS) {
-    polyline(g, "elevation", [p.label, [p.label[0], p.label[1], 0]]);
-  }
-  polyline(g, "edge-depth", rim.concat(underside.reverse()), true);
   polyline(g, "deck", rim, true);
   polyline(g, "outline", cap);
   boundaries.forEach((pts, i) => polyline(g, i === 0 || i === k ? "outline" : "divider", pts));
@@ -711,10 +685,8 @@ function drawRoad(layer, p, R, unit) {
     const side = add(mid, p.v, size * sign), back = point(s - size * sign, y);
     const arrow = el(group, "g", { stroke: "#192b3f", "stroke-width": .072,
       "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" });
-    projectors.push(() => {
-      const o = project(mid), dx = add(project(side), o, -1), dy = add(project(back), o, -1);
-      arrow.setAttribute("transform", "matrix(" + [...dx, ...dy, ...o].join(" ") + ")");
-    });
+    const o = project(mid), dx = add(project(side), o, -1), dy = add(project(back), o, -1);
+    arrow.setAttribute("transform", "matrix(" + [...dx, ...dy, ...o].join(" ") + ")");
     el(arrow, "rect", {x: -.49, y: -1, width: .98, height: 2, fill: "transparent", stroke: "none"});
     const types = p.incoming ? p.turns[lane] : new Set(["straight"]);
     let d = "";
@@ -744,7 +716,7 @@ function drawLabels(parent, ports, unit) {
     const width = text.getComputedTextLength();
     return {text, width, p};
   });
-  projectors.push(() => arrangeLabels(labels, unit, size));
+  arrangeLabels(labels, unit, size);
 }
 function arrangeLabels(labels, unit, size) {
   for (const label of labels) {
@@ -774,7 +746,7 @@ function drawRoute(layer, link) {
   const {a, i, b, o} = link, s = a.mouth(a.lateral(i)), t = b.mouth(b.lateral(o));
   const turn = Math.acos(clamp(dot(a.heading, b.heading), -1, 1));
   const reach = distance(s, t) / (3 * Math.cos(turn / 4) ** 2);
-  const line = projectedPath(layer, "route", () => "M" + project(s) + cubic(s, a.heading, t, b.heading, reach),
+  const line = path(layer, "route", "M" + project(s) + cubic(s, a.heading, t, b.heading, reach),
     { stroke: a.color, "data-from": a.name, "data-to": b.name,
     "data-in": i + 1, "data-out": o + 1 });
   line.hit = { link };
@@ -791,13 +763,11 @@ function drawPins(parent, p) {
 }
 let routes = [], marks = [], hover = null;
 function draw(graph, links) {
-  projectors = [];
   const {ports, R} = graph;
   const unit = ports.map(p => p.w).sort((a, b) => a - b)[Math.floor(ports.length / 2)];
   const scene = document.createElementNS(svg.namespaceURI, "g");
   const roads = el(scene, "g", {}), flows = el(scene, "g", {}), pins = el(scene, "g", {});
-  const circle = el(roads, "ellipse", {class: "radius", cx: 0, cy: 0, rx: R});
-  projectors.push(() => circle.setAttribute("ry", R * Math.sin(camera.pitch)));
+  el(roads, "circle", {class: "radius", cx: 0, cy: 0, r: R});
   for (const [i, p] of ports.entries()) {
     p.marks = [];
     p.pins = [];
@@ -812,23 +782,12 @@ function draw(graph, links) {
   drawLabels(scene, ports, unit);
   routes = links;
   marks = ports.flatMap(p => [...p.marks, ...p.pins]);
-  currentScene = scene;
-  padding = unit * 1.7;
-  renderCamera();
-}
-function renderCamera(reset = false) {
-  if (!currentScene) return;
-  setAxes();
-  for (const updateProjection of projectors) updateProjection();
-  const box = currentScene.getBBox();
-  const width = 2 * (Math.max(-box.x, box.x + box.width) + padding);
-  const height = 2 * (Math.max(-box.y, box.y + box.height) + padding);
-  const zoom = bounds && !reset ? view.w / bounds.w : 1;
-  const x = view && !reset ? view.x + view.w / 2 : 0;
-  const y = view && !reset ? view.y + view.h / 2 : 0;
-  bounds = { w: width, h: height };
-  view = { x: x - width*zoom/2, y: y - height*zoom/2, w: width*zoom, h: height*zoom };
-  applyView();
+  const box = scene.getBBox(), pad = unit * 1.2;
+  const next = {x: box.x - pad, y: box.y - pad, w: box.width + pad * 2, h: box.height + pad * 2};
+  if (!bounds || Object.keys(next).some(k => Math.abs(bounds[k] - next[k]) > .01)) {
+    bounds = next;
+    fit();
+  }
 }
 
 function clearHover() {
