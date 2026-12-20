@@ -1,5 +1,7 @@
 # Road Graph
 
+[TOC]
+
 In the road network topology, intersections are modeled as nodes, and unidirectional roads are represented as directed edges. Nodes support hierarchical representation, allowing complex interchanges to be modeled as composite nodes that can be expanded into subgraphs containing internal roads and their topological connectivity.
 
 ```json
@@ -25,6 +27,7 @@ In the road network topology, intersections are modeled as nodes, and unidirecti
 {
     "edges": [
         {
+          "id": "edges_id",   // 优先采用 from + ":" + to
           "from": "node_id_1",
           "to": "node_id_2",
           "lanes": 2,
@@ -84,7 +87,6 @@ config: 默认值,
 "nodes": {
     "crossroads_1": { 
         "type": "crossroads" // crossroads, interchange, direct
-        "interchange": "interchange_id", // 有字段有关联则该节点可展开为子图, 无关联则不写该字段.
         "position": [0, 0, 0], 
         "radius": 10, // 路口内部转移区域的半径 // crossroads 类型特有
         "ports": { // 交叉口端口集合
@@ -93,7 +95,23 @@ config: 默认值,
                 "position": [0,0,0], 
                 "direction": [1,0,0], // 表示车辆行驶方向，in 朝内、out 朝外。
                 "lanes": 2, // crossroads 类型特有
-                "edge": "edge_id" // from + ":" + to
+                "edge": "edge_id"
+            }
+        },
+        "transition_matrix": [
+			{"from": "ports_id_1", "to": "ports_id_2", "value": 0.2}
+        ]
+    },
+    "crossroads_1": { 
+        "type": "interchange" // crossroads, interchange, direct
+        "interchange": "interchange_id", // 有字段有关联则该节点可展开为子图, 无关联则不写该字段.
+        "position": [0, 0, 0], 
+        "ports": { // 交叉口端口集合
+            "ports_id" :{
+                "type": "in", // in , out
+                "position": [0,0,0], 
+                "direction": [1,0,0], // 表示车辆行驶方向，in 朝内、out 朝外。
+                "edge": "edge_id"
             }
         },
         "transition_matrix": [
@@ -107,7 +125,7 @@ config: 默认值,
                 "type": "in", // in , out
                 "position": [0,0,0], 
                 "direction": [1,0,0], // 表示车辆行驶方向，in 朝内、out 朝外。
-                "edge": "edge_id" // from + ":" + to
+                "edge": "edge_id"
             }
         },
         "transition_matrix": [ // direct 多对一, 一对多时存在字段
@@ -116,6 +134,12 @@ config: 默认值,
     }
 }
 ```
+
+### Transition Matrix
+
+Transition Matrix 本质是先验的特征数据, 通过将现实中的各种影响, 总结成一组特征值, 给抽象的道路进行自己生成. 从而实现现实和抽象设计之间的解耦.
+
+- ports.edge  用来约束 edge 的接入位置. 并给 Transition Matrix 提供索引指示.
 
 ### Direct
 
@@ -254,4 +278,36 @@ Interchanges 继承所归属的 nodes  的属性 ports, position, transition_mat
                   A                    B
                   └──── 车道适配 ──────┘
 ```
+
+
+
+## 路径规划
+
+交给交通图进行计算. 对于地图上随机一对起终点. 首先两者找到欧式距离最近的路面作为 "上路", 然后通过 A* 算法和交通图完成最优路径搜索. 以 Port 为顶点，道路及节点内部转移为有向边，采用三维几何长度作为边权。
+
+上路: 计算起终点到各道路路面的最短欧氏距离, 确定最近路面后，投影至对应 Road 的中心线，得到上路点. 距离计算包括去路面这段的距离.
+
+上路点距离计算: 将起终点投影至 Road 中心线，得到投影点 \(P\)。沿道路行驶方向，以中心线起点为基准，计算投影点对应的累计弧长 \(s\)。弧长（Arc Length）是沿任意曲线测量的长度，适用于直线、圆弧、贝塞尔曲线以及它们组成的分段路径。对于包含多个 `geometry_paths` 的道路，累计弧长为投影点所在路径段之前所有路径段的长度之和，加上当前路径段起点至投影点的三维弧长。
+
+```
+道路起点 ────────── P ────────────── 道路终点
+             s              L - s
+```
+
+
+
+距离计算: 
+
+- Road：道路三维中心线几何长度, 几何路径固定, 这个长度是确定值。
+- 节点:
+  - Direct: 允许转移的 Port 之间的内部衔接曲线长度。
+  - Crossroads：根据 transition_matrix 确定允许的转向，权重为内部转移路径长度。
+  - Interchanges：展开子图，共用父节点边界 Port，参与统一寻路。
+
+A* 搜索. 根据上路点在 Road 中的位置及行驶方向，计算起点至道路末端、道路起端至终点的剩余距离，参与路径搜索。评价函数为：\[ f(n)=g(n)+h(n) \]
+
+- \(g(n)\) 为起点到当前 Port 的累计行驶距离。
+- \(h(n)\) 为当前 Port 到终点的三维欧氏距离。
+
+选取总行驶距离最短的路径。起终点位于同一条有向道路时，若行驶方向允许，则直接计算两点之间的道路长度，否则参与正常路径搜索。
 
