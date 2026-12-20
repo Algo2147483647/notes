@@ -41,7 +41,7 @@ In the road network topology, intersections are modeled as nodes, and unidirecti
 
 Edge 几何路径固定, Edge 的几何路径表示道路中心参考线。edge 距离由路径自动计算给出, 因为已经固定所有直接存在确定值。geometry_paths:
 
-```
+```json
 {
   "type": "line",
   "start": [0, 0, 0],

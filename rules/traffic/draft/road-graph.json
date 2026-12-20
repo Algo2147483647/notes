@@ -107,13 +107,13 @@
           "type": "in",
           "position": [-1562.4, 1135, -5.039404],
           "direction": [0, -1, 0],
-          "edge": "NW0.in:西北立交"
+          "edge": "西北立交:西北立交"
         },
         "N.out": {
           "type": "out",
           "position": [-1547.6, 1135, -5.039404],
           "direction": [0, 1, 0],
-          "edge": "西北立交:NW0"
+          "edge": "西北立交:西北立交"
         },
         "S.out": {
           "type": "out",
@@ -152,13 +152,13 @@
           "type": "in",
           "position": [-1888.5, -609.95, -0.0270613],
           "direction": [1, 0, -0.0007127],
-          "edge": "K0.in:西南立交"
+          "edge": "西南立交:西南立交#K0"
         },
         "W.out": {
           "type": "out",
           "position": [-1888.5, -595.05, -0.0270613],
           "direction": [-1, 0, 0],
-          "edge": "西南立交:K0"
+          "edge": "西南立交:西南立交#K0"
         },
         "E.out": {
           "type": "out",
@@ -188,13 +188,13 @@
           "type": "in",
           "position": [-1595.1, -814.5, -0.0088606],
           "direction": [0, 1, -0.0003328],
-          "edge": "SW0.in:西南立交"
+          "edge": "西南立交:西南立交#SW0"
         },
         "S.out": {
           "type": "out",
           "position": [-1609.9, -814.5, -0.0088606],
           "direction": [0, -1, 0.0007987],
-          "edge": "西南立交:SW0"
+          "edge": "西南立交:西南立交#SW0"
         }
       },
       "transition_matrix": [
@@ -257,13 +257,13 @@
           "type": "out",
           "position": [-4.9, -770.5, -0.5348255],
           "direction": [0, -1, 0.0122961],
-          "edge": "南部立交:AxS"
+          "edge": "南部立交:南部立交"
         },
         "S.in": {
           "type": "in",
           "position": [9.9, -770.5, -0.5348255],
           "direction": [0, 1, -0.0133352],
-          "edge": "AxS.in:南部立交"
+          "edge": "南部立交:南部立交"
         }
       },
       "transition_matrix": [
@@ -326,13 +326,13 @@
           "type": "out",
           "position": [483.55, -680, 1.9],
           "direction": [0, -1, -0.011],
-          "edge": "南站东立交:EastS"
+          "edge": "南站东立交:南站东立交"
         },
         "S.in": {
           "type": "in",
           "position": [491.45, -680, 1.9],
           "direction": [0, 1, 0.011],
-          "edge": "EastS.in:南站东立交"
+          "edge": "南站东立交:南站东立交"
         }
       },
       "transition_matrix": [
@@ -370,13 +370,13 @@
           "type": "in",
           "position": [-12.45, 1116, -0.74],
           "direction": [0, -1, 0],
-          "edge": "A7N.in:A7"
+          "edge": "A7:A7"
         },
         "N.out": {
           "type": "out",
           "position": [2.45, 1116, -0.74],
           "direction": [0, 1, 0],
-          "edge": "A7:A7N"
+          "edge": "A7:A7"
         },
         "W.in": {
           "type": "in",
@@ -419,17 +419,6 @@
       ],
       "interchange": "A7"
     },
-    "A0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2010, 973.2, 0],
-          "direction": [-1, 0, 0.0065],
-          "edge": "A1:A0"
-        }
-      }
-    },
     "A1": {
       "type": "crossroads",
       "position": [-1790, 967.5, -1.25],
@@ -440,14 +429,14 @@
           "position": [-1819, 961.8, -1.25],
           "direction": [1, 0, -0.0065],
           "lanes": 3,
-          "edge": "A0.in:A1"
+          "edge": "A1:A1#A0"
         },
         "W.out": {
           "type": "out",
           "position": [-1819, 973.2, -1.25],
           "direction": [-1, 0, 0.0065],
           "lanes": 3,
-          "edge": "A1:A0"
+          "edge": "A1:A1#A0"
         },
         "E.out": {
           "type": "out",
@@ -468,14 +457,14 @@
           "position": [-1792.075, 996.5, -1.25],
           "direction": [0, -1, -0.0083],
           "lanes": 1,
-          "edge": "A1N.in:A1"
+          "edge": "A1:A1#A1N"
         },
         "N.out": {
           "type": "out",
           "position": [-1787.925, 996.5, -1.25],
           "direction": [0, 1, 0.0083],
           "lanes": 1,
-          "edge": "A1:A1N"
+          "edge": "A1:A1#A1N"
         },
         "S.out": {
           "type": "out",
@@ -602,14 +591,14 @@
           "position": [-1124.575, 994, 0],
           "direction": [0, -1, 0],
           "lanes": 1,
-          "edge": "A3N.in:A3"
+          "edge": "A3:A3"
         },
         "N.out": {
           "type": "out",
           "position": [-1120.425, 994, 0],
           "direction": [0, 1, 0],
           "lanes": 1,
-          "edge": "A3:A3N"
+          "edge": "A3:A3"
         },
         "S.out": {
           "type": "out",
@@ -679,14 +668,14 @@
           "position": [-976.683, 991.5254, 0],
           "direction": [-0.0135, -0.9999, 0],
           "lanes": 1,
-          "edge": "A4N.in:A4"
+          "edge": "A4:A4"
         },
         "N.out": {
           "type": "out",
           "position": [-972.5333, 991.4693, 0],
           "direction": [0.0135, 0.9999, 0],
           "lanes": 1,
-          "edge": "A4:A4N"
+          "edge": "A4:A4"
         },
         "S.out": {
           "type": "out",
@@ -756,14 +745,14 @@
           "position": [-626.45, 984, 0],
           "direction": [0, -1, 0],
           "lanes": 3,
-          "edge": "A5N.in:A5"
+          "edge": "A5:A5"
         },
         "N.out": {
           "type": "out",
           "position": [-618.55, 984, 0],
           "direction": [0, 1, 0],
           "lanes": 2,
-          "edge": "A5:A5N"
+          "edge": "A5:A5"
         },
         "S.out": {
           "type": "out",
@@ -833,14 +822,14 @@
           "position": [-397.075, 981.5, 0],
           "direction": [0, -1, 0],
           "lanes": 1,
-          "edge": "A6N.in:A6"
+          "edge": "A6:A6"
         },
         "N.out": {
           "type": "out",
           "position": [-392.925, 981.5, 0],
           "direction": [0, 1, 0],
           "lanes": 1,
-          "edge": "A6:A6N"
+          "edge": "A6:A6"
         },
         "S.out": {
           "type": "out",
@@ -910,14 +899,14 @@
           "position": [332.0816, 913.5727, 0],
           "direction": [-0.0291, -0.9996, 0],
           "lanes": 1,
-          "edge": "A8:A8S"
+          "edge": "A8:A8"
         },
         "S.in": {
           "type": "in",
           "position": [336.2298, 913.4519, 0],
           "direction": [0.0291, 0.9996, 0],
           "lanes": 1,
-          "edge": "A8S.in:A8"
+          "edge": "A8:A8"
         }
       },
       "transition_matrix": [
@@ -967,14 +956,14 @@
           "position": [488.55, 961.5, 0],
           "direction": [0, -1, 0],
           "lanes": 3,
-          "edge": "A9N.in:A9"
+          "edge": "A9:A9"
         },
         "N.out": {
           "type": "out",
           "position": [496.45, 961.5, 0],
           "direction": [0, 1, 0],
           "lanes": 2,
-          "edge": "A9:A9N"
+          "edge": "A9:A9"
         },
         "S.out": {
           "type": "out",
@@ -1044,14 +1033,14 @@
           "position": [680.7473, 951.5213, 0],
           "direction": [-0.0111, -0.9999, 0],
           "lanes": 1,
-          "edge": "A10N.in:A10"
+          "edge": "A10:A10"
         },
         "N.out": {
           "type": "out",
           "position": [684.8971, 951.4752, 0],
           "direction": [0.0111, 0.9999, 0],
           "lanes": 1,
-          "edge": "A10:A10N"
+          "edge": "A10:A10"
         },
         "S.out": {
           "type": "out",
@@ -1121,14 +1110,14 @@
           "position": [882.925, 941.5, 0],
           "direction": [0, -1, 0],
           "lanes": 1,
-          "edge": "A11N.in:A11"
+          "edge": "A11:A11"
         },
         "N.out": {
           "type": "out",
           "position": [887.075, 941.5, 0],
           "direction": [0, 1, 0],
           "lanes": 1,
-          "edge": "A11:A11N"
+          "edge": "A11:A11"
         },
         "S.out": {
           "type": "out",
@@ -1198,14 +1187,14 @@
           "position": [1076.05, 931.5, 0],
           "direction": [0, -1, 0],
           "lanes": 3,
-          "edge": "A12N.in:A12"
+          "edge": "A12:A12"
         },
         "N.out": {
           "type": "out",
           "position": [1083.95, 931.5, 0],
           "direction": [0, 1, 0],
           "lanes": 2,
-          "edge": "A12:A12N"
+          "edge": "A12:A12"
         },
         "S.out": {
           "type": "out",
@@ -1332,14 +1321,14 @@
           "position": [1481.05, 924, 0],
           "direction": [0, -1, 0],
           "lanes": 3,
-          "edge": "A14N.in:A14"
+          "edge": "A14:A14"
         },
         "N.out": {
           "type": "out",
           "position": [1488.95, 924, 0],
           "direction": [0, 1, 0],
           "lanes": 2,
-          "edge": "A14:A14N"
+          "edge": "A14:A14"
         },
         "S.out": {
           "type": "out",
@@ -1466,14 +1455,14 @@
           "position": [1912.3569, 921.4537, 0],
           "direction": [0.0196, -0.9998, 0],
           "lanes": 1,
-          "edge": "A16N.in:A16"
+          "edge": "A16:A16"
         },
         "N.out": {
           "type": "out",
           "position": [1916.5061, 921.5351, 0],
           "direction": [-0.0196, 0.9998, 0],
           "lanes": 1,
-          "edge": "A16:A16N"
+          "edge": "A16:A16"
         },
         "S.out": {
           "type": "out",
@@ -1529,28 +1518,28 @@
           "position": [2091.5, 886.8, 0],
           "direction": [1, 0, 0],
           "lanes": 3,
-          "edge": "A17:A18"
+          "edge": "A17:A17#A18"
         },
         "E.in": {
           "type": "in",
           "position": [2091.5, 898.2, 0],
           "direction": [-1, 0, 0],
           "lanes": 3,
-          "edge": "A18.in:A17"
+          "edge": "A17:A17#A18"
         },
         "N.in": {
           "type": "in",
           "position": [2056.516, 921.4427, 0],
           "direction": [0.0098, -1, 0],
           "lanes": 3,
-          "edge": "A17N.in:A17"
+          "edge": "A17:A17#A17N"
         },
         "N.out": {
           "type": "out",
           "position": [2067.9154, 921.5545, 0],
           "direction": [-0.0098, 1, 0],
           "lanes": 3,
-          "edge": "A17:A17N"
+          "edge": "A17:A17#A17N"
         },
         "S.out": {
           "type": "out",
@@ -1582,50 +1571,6 @@
         {"from": "S.in", "to": "N.out", "value": 0.75}
       ]
     },
-    "A18": {
-      "type": "direct",
-      "ports": {
-        "W.in": {
-          "type": "in",
-          "position": [2240, 886.8, 0],
-          "direction": [1, 0, 0],
-          "edge": "A17:A18"
-        }
-      }
-    },
-    "A0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010, 961.8, 0],
-          "direction": [1, 0, -0.0065],
-          "edge": "A0.in:A1"
-        }
-      }
-    },
-    "A18.in": {
-      "type": "direct",
-      "ports": {
-        "W.out": {
-          "type": "out",
-          "position": [2240, 898.2, 0],
-          "direction": [-1, 0, 0],
-          "edge": "A18.in:A17"
-        }
-      }
-    },
-    "M0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2010, 3.2, 0],
-          "direction": [-1, 0, 0],
-          "edge": "M1:M0"
-        }
-      }
-    },
     "M1": {
       "type": "crossroads",
       "position": [-1802.5, -2.5, 0],
@@ -1636,14 +1581,14 @@
           "position": [-1831.5, -8.2, 0],
           "direction": [1, 0, 0],
           "lanes": 3,
-          "edge": "M0.in:M1"
+          "edge": "M1:M1"
         },
         "W.out": {
           "type": "out",
           "position": [-1831.5, 3.2, 0],
           "direction": [-1, 0, 0],
           "lanes": 3,
-          "edge": "M1:M0"
+          "edge": "M1:M1"
         },
         "E.out": {
           "type": "out",
@@ -2688,14 +2633,14 @@
           "position": [2086.5, -18.2, 0],
           "direction": [1, 0, 0],
           "lanes": 3,
-          "edge": "M15:M16"
+          "edge": "M15:M15"
         },
         "E.in": {
           "type": "in",
           "position": [2086.5, -6.8, 0],
           "direction": [-1, 0, 0],
           "lanes": 3,
-          "edge": "M16.in:M15"
+          "edge": "M15:M15"
         },
         "N.in": {
           "type": "in",
@@ -2740,50 +2685,6 @@
         {"from": "S.in", "to": "E.out", "value": 0.125},
         {"from": "S.in", "to": "N.out", "value": 0.75}
       ]
-    },
-    "M16": {
-      "type": "direct",
-      "ports": {
-        "W.in": {
-          "type": "in",
-          "position": [2240, -18.2, 0],
-          "direction": [1, 0, 0],
-          "edge": "M15:M16"
-        }
-      }
-    },
-    "M0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010, -8.2, 0],
-          "direction": [1, 0, 0],
-          "edge": "M0.in:M1"
-        }
-      }
-    },
-    "M16.in": {
-      "type": "direct",
-      "ports": {
-        "W.out": {
-          "type": "out",
-          "position": [2240, -6.8, 0],
-          "direction": [-1, 0, 0],
-          "edge": "M16.in:M15"
-        }
-      }
-    },
-    "K0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2010, -599.3, 0],
-          "direction": [-1, 0, 0],
-          "edge": "西南立交:K0"
-        }
-      }
     },
     "K1": {
       "type": "crossroads",
@@ -3179,14 +3080,14 @@
           "position": [1413.1987, -616.5183, 0],
           "direction": [0.0094, -1, 0],
           "lanes": 1,
-          "edge": "K7:YS"
+          "edge": "K7:K7"
         },
         "S.in": {
           "type": "in",
           "position": [1417.3485, -616.4791, 0],
           "direction": [-0.0094, 1, 0],
           "lanes": 1,
-          "edge": "YS.in:K7"
+          "edge": "K7:K7"
         }
       },
       "transition_matrix": [
@@ -3242,14 +3143,14 @@
           "position": [1665.4393, -590.1622, 0],
           "direction": [-0.1961, -0.9806, 0],
           "lanes": 2,
-          "edge": "K8:ES"
+          "edge": "K8:K8"
         },
         "S.in": {
           "type": "in",
           "position": [1673.1859, -591.7115, 0],
           "direction": [0.1961, 0.9806, 0],
           "lanes": 3,
-          "edge": "ES.in:K8"
+          "edge": "K8:K8"
         }
       },
       "transition_matrix": [
@@ -3285,14 +3186,14 @@
           "position": [1906.5, -553.2, 0],
           "direction": [1, 0, 0],
           "lanes": 3,
-          "edge": "K9:K10"
+          "edge": "K9:K9"
         },
         "E.in": {
           "type": "in",
           "position": [1906.5, -541.8, 0],
           "direction": [-1, 0, 0],
           "lanes": 3,
-          "edge": "K10.in:K9"
+          "edge": "K9:K9"
         },
         "N.in": {
           "type": "in",
@@ -3318,50 +3219,6 @@
         {"from": "N.in", "to": "E.out", "value": 0.5}
       ]
     },
-    "K0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010, -610.7, 0],
-          "direction": [1, 0, 0],
-          "edge": "K0.in:西南立交"
-        }
-      }
-    },
-    "K10": {
-      "type": "direct",
-      "ports": {
-        "W.in": {
-          "type": "in",
-          "position": [2240, -550.7, 0],
-          "direction": [1, 0, 0],
-          "edge": "K9:K10"
-        }
-      }
-    },
-    "K10.in": {
-      "type": "direct",
-      "ports": {
-        "W.out": {
-          "type": "out",
-          "position": [2240, -539.3, 0],
-          "direction": [-1, 0, 0],
-          "edge": "K10.in:K9"
-        }
-      }
-    },
-    "B0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2009.9092, 731.449, 0],
-          "direction": [-0.9997, 0.023, 0],
-          "edge": "B1:B0"
-        }
-      }
-    },
     "B1": {
       "type": "crossroads",
       "position": [-1792.5, 722.5, 0],
@@ -3372,14 +3229,14 @@
           "position": [-1814.585, 719.0567, 0],
           "direction": [0.9997, -0.023, 0],
           "lanes": 2,
-          "edge": "B0.in:B1"
+          "edge": "B1:B1"
         },
         "W.out": {
           "type": "out",
           "position": [-1814.4034, 726.9546, 0],
           "direction": [-0.9997, 0.023, 0],
           "lanes": 2,
-          "edge": "B1:B0"
+          "edge": "B1:B1"
         },
         "E.out": {
           "type": "out",
@@ -3841,28 +3698,6 @@
         {"from": "S.in", "to": "NE.out", "value": 0.857}
       ]
     },
-    "B0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010.0908, 723.551, 0],
-          "direction": [0.9997, -0.023, 0],
-          "edge": "B0.in:B1"
-        }
-      }
-    },
-    "C0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2009.9512, 379.5744, 0],
-          "direction": [-0.9997, 0.0235, 0],
-          "edge": "C1:C0"
-        }
-      }
-    },
     "C1": {
       "type": "crossroads",
       "position": [-1797.5, 372.5, 0],
@@ -3873,14 +3708,14 @@
           "position": [-1814.5441, 370.8255, 0],
           "direction": [0.9997, -0.0235, 0],
           "lanes": 1,
-          "edge": "C0.in:C1"
+          "edge": "C1:C1"
         },
         "W.out": {
           "type": "out",
           "position": [-1814.4465, 374.9743, 0],
           "direction": [-0.9997, 0.0235, 0],
           "lanes": 1,
-          "edge": "C1:C0"
+          "edge": "C1:C1"
         },
         "E.out": {
           "type": "out",
@@ -4419,28 +4254,6 @@
         {"from": "S.in", "to": "N.out", "value": 0.857}
       ]
     },
-    "C0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010.0488, 375.4256, 0],
-          "direction": [0.9997, -0.0235, 0],
-          "edge": "C0.in:C1"
-        }
-      }
-    },
-    "F0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2009.9753, 229.5749, 0],
-          "direction": [-0.9999, 0.0119, 0],
-          "edge": "F1:F0"
-        }
-      }
-    },
     "F1": {
       "type": "crossroads",
       "position": [-1800, 225, 0],
@@ -4451,14 +4264,14 @@
           "position": [-1817.0235, 223.1275, 0],
           "direction": [0.9999, -0.0119, 0],
           "lanes": 1,
-          "edge": "F0.in:F1"
+          "edge": "F1:F1"
         },
         "W.out": {
           "type": "out",
           "position": [-1816.9741, 227.2772, 0],
           "direction": [-0.9999, 0.0119, 0],
           "lanes": 1,
-          "edge": "F1:F0"
+          "edge": "F1:F1"
         },
         "E.out": {
           "type": "out",
@@ -4574,17 +4387,6 @@
         {"from": "S.in", "to": "W.out", "value": 0.053},
         {"from": "S.in", "to": "N.out", "value": 0.947}
       ]
-    },
-    "F0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010.0247, 225.4251, 0],
-          "direction": [0.9999, -0.0119, 0],
-          "edge": "F0.in:F1"
-        }
-      }
     },
     "F3": {
       "type": "crossroads",
@@ -4911,17 +4713,6 @@
         {"from": "S.in", "to": "N.out", "value": 0.857}
       ]
     },
-    "G0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2009.9747, -195.4252, 0],
-          "direction": [-0.9999, 0.0122, 0],
-          "edge": "G1:G0"
-        }
-      }
-    },
     "G1": {
       "type": "crossroads",
       "position": [-1805, -200, 0],
@@ -4932,14 +4723,14 @@
           "position": [-1822.024, -201.8675, 0],
           "direction": [0.9999, -0.0122, 0],
           "lanes": 1,
-          "edge": "G0.in:G1"
+          "edge": "G1:G1"
         },
         "W.out": {
           "type": "out",
           "position": [-1821.9734, -197.7179, 0],
           "direction": [-0.9999, 0.0122, 0],
           "lanes": 1,
-          "edge": "G1:G0"
+          "edge": "G1:G1"
         },
         "E.out": {
           "type": "out",
@@ -5806,28 +5597,6 @@
         {"from": "S.in", "to": "N.out", "value": 0.923}
       ]
     },
-    "G0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010.0253, -199.5748, 0],
-          "direction": [0.9999, -0.0122, 0],
-          "edge": "G0.in:G1"
-        }
-      }
-    },
-    "H0": {
-      "type": "direct",
-      "ports": {
-        "E.in": {
-          "type": "in",
-          "position": [-2009.9747, -410.4252, 0],
-          "direction": [-0.9999, 0.0122, 0],
-          "edge": "H1:H0"
-        }
-      }
-    },
     "H1": {
       "type": "crossroads",
       "position": [-1805, -415, 0],
@@ -5838,14 +5607,14 @@
           "position": [-1822.024, -416.8675, 0],
           "direction": [0.9999, -0.0122, 0],
           "lanes": 1,
-          "edge": "H0.in:H1"
+          "edge": "H1:H1"
         },
         "W.out": {
           "type": "out",
           "position": [-1821.9734, -412.7179, 0],
           "direction": [-0.9999, 0.0122, 0],
           "lanes": 1,
-          "edge": "H1:H0"
+          "edge": "H1:H1"
         },
         "E.out": {
           "type": "out",
@@ -5941,17 +5710,6 @@
         {"from": "S.in", "to": "W.out", "value": 0.053},
         {"from": "S.in", "to": "N.out", "value": 0.947}
       ]
-    },
-    "H0.in": {
-      "type": "direct",
-      "ports": {
-        "E.out": {
-          "type": "out",
-          "position": [-2010.0253, -414.5748, 0],
-          "direction": [0.9999, -0.0122, 0],
-          "edge": "H0.in:H1"
-        }
-      }
     },
     "H3": {
       "type": "crossroads",
@@ -7870,14 +7628,14 @@
           "position": [487.1374, 758.1148, 0],
           "direction": [-0.0465, -0.9989, 0],
           "lanes": 1,
-          "edge": "T0:T0S"
+          "edge": "T0:T0"
         },
         "S.in": {
           "type": "in",
           "position": [491.2829, 757.922, 0],
           "direction": [0.0465, 0.9989, 0],
           "lanes": 1,
-          "edge": "T0S.in:T0"
+          "edge": "T0:T0"
         }
       },
       "transition_matrix": [
@@ -7927,14 +7685,14 @@
           "position": [677.4261, 748.0684, 0],
           "direction": [-0.0294, -0.9996, 0],
           "lanes": 1,
-          "edge": "T1:T1S"
+          "edge": "T1:T1"
         },
         "S.in": {
           "type": "in",
           "position": [681.5743, 747.9463, 0],
           "direction": [0.0294, 0.9996, 0],
           "lanes": 1,
-          "edge": "T1S.in:T1"
+          "edge": "T1:T1"
         },
         "N.in": {
           "type": "in",
@@ -8004,14 +7762,14 @@
           "position": [872.1058, 745.6202, 0],
           "direction": [-0.0483, -0.9988, 0],
           "lanes": 1,
-          "edge": "T2:T2S"
+          "edge": "T2:T2"
         },
         "S.in": {
           "type": "in",
           "position": [876.251, 745.4196, 0],
           "direction": [0.0483, 0.9988, 0],
           "lanes": 1,
-          "edge": "T2S.in:T2"
+          "edge": "T2:T2"
         },
         "N.in": {
           "type": "in",
@@ -8315,14 +8073,14 @@
           "position": [2086.4323, -270.3684, 0],
           "direction": [0.9996, -0.0274, 0],
           "lanes": 1,
-          "edge": "U4:U5"
+          "edge": "U4:U4#U5"
         },
         "E.in": {
           "type": "in",
           "position": [2086.546, -266.22, 0],
           "direction": [-0.9996, 0.0274, 0],
           "lanes": 1,
-          "edge": "U5.in:U4"
+          "edge": "U4:U4#U5"
         },
         "N.in": {
           "type": "in",
@@ -8343,14 +8101,14 @@
           "position": [2051.8, -296.5, 0],
           "direction": [0, -1, 0],
           "lanes": 3,
-          "edge": "U4:ER"
+          "edge": "U4:U4#ER"
         },
         "S.in": {
           "type": "in",
           "position": [2063.2, -296.5, 0],
           "direction": [0, 1, 0],
           "lanes": 3,
-          "edge": "ER.in:U4"
+          "edge": "U4:U4#ER"
         }
       },
       "transition_matrix": [
@@ -8367,28 +8125,6 @@
         {"from": "S.in", "to": "E.out", "value": 0.05},
         {"from": "S.in", "to": "N.out", "value": 0.9}
       ]
-    },
-    "U5": {
-      "type": "direct",
-      "ports": {
-        "W.in": {
-          "type": "in",
-          "position": [2239.9432, -274.5742, 0],
-          "direction": [0.9996, -0.0274, 0],
-          "edge": "U4:U5"
-        }
-      }
-    },
-    "U5.in": {
-      "type": "direct",
-      "ports": {
-        "W.out": {
-          "type": "out",
-          "position": [2240.0568, -270.4258, 0],
-          "direction": [-0.9996, 0.0274, 0],
-          "edge": "U5.in:U4"
-        }
-      }
     },
     "L1": {
       "type": "crossroads",
@@ -8414,14 +8150,14 @@
           "position": [488.55, 222, 0],
           "direction": [0, -1, 0],
           "lanes": 2,
-          "edge": "Park.in:L1"
+          "edge": "L1:L1"
         },
         "N.out": {
           "type": "out",
           "position": [496.45, 222, 0],
           "direction": [0, 1, 0],
           "lanes": 2,
-          "edge": "L1:Park"
+          "edge": "L1:L1"
         },
         "S.out": {
           "type": "out",
@@ -8485,314 +8221,6 @@
         {"from": "W.in", "to": "S.out", "value": 1.0},
         {"from": "S.in", "to": "W.out", "value": 1.0}
       ]
-    },
-    "A1N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-1787.925, 1147.5, 0],
-          "direction": [0, 1, 0.0083],
-          "edge": "A1:A1N"
-        }
-      }
-    },
-    "A1N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-1792.075, 1147.5, 0],
-          "direction": [0, -1, -0.0083],
-          "edge": "A1N.in:A1"
-        }
-      }
-    },
-    "A3N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-1120.425, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A3:A3N"
-        }
-      }
-    },
-    "A3N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-1124.575, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A3N.in:A3"
-        }
-      }
-    },
-    "A4N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-970.4252, 1147.472, 0],
-          "direction": [0.0135, 0.9999, 0],
-          "edge": "A4:A4N"
-        }
-      }
-    },
-    "A4N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-974.5748, 1147.528, 0],
-          "direction": [-0.0135, -0.9999, 0],
-          "edge": "A4N.in:A4"
-        }
-      }
-    },
-    "A5N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-618.55, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A5:A5N"
-        }
-      }
-    },
-    "A5N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-626.45, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A5N.in:A5"
-        }
-      }
-    },
-    "A6N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-392.925, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A6:A6N"
-        }
-      }
-    },
-    "A6N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-397.075, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A6N.in:A6"
-        }
-      }
-    },
-    "A7N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [0.6873, 1147.88, 0],
-          "direction": [-0.0667, 0.9978, 0],
-          "edge": "A7:A7N"
-        }
-      }
-    },
-    "A7N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-10.6873, 1147.88, 0],
-          "direction": [-0.0667, -0.9978, 0],
-          "edge": "A7N.in:A7"
-        }
-      }
-    },
-    "A9N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [496.45, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A9:A9N"
-        }
-      }
-    },
-    "A9N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [488.55, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A9N.in:A9"
-        }
-      }
-    },
-    "A10N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [687.0749, 1147.4769, 0],
-          "direction": [0.0111, 0.9999, 0],
-          "edge": "A10:A10N"
-        }
-      }
-    },
-    "A10N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [682.9251, 1147.5231, 0],
-          "direction": [-0.0111, -0.9999, 0],
-          "edge": "A10N.in:A10"
-        }
-      }
-    },
-    "A11N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [887.075, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A11:A11N"
-        }
-      }
-    },
-    "A11N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [882.925, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A11N.in:A11"
-        }
-      }
-    },
-    "A12N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [1083.95, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A12:A12N"
-        }
-      }
-    },
-    "A12N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [1076.05, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A12N.in:A12"
-        }
-      }
-    },
-    "A14N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [1488.95, 1147.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "A14:A14N"
-        }
-      }
-    },
-    "A14N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [1481.05, 1147.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "A14N.in:A14"
-        }
-      }
-    },
-    "A16N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [1912.0746, 1147.5407, 0],
-          "direction": [-0.0196, 0.9998, 0],
-          "edge": "A16:A16N"
-        }
-      }
-    },
-    "A16N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [1907.9254, 1147.4593, 0],
-          "direction": [0.0196, -0.9998, 0],
-          "edge": "A16N.in:A16"
-        }
-      }
-    },
-    "A17N": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [2065.6997, 1147.5559, 0],
-          "direction": [-0.0098, 1, 0],
-          "edge": "A17:A17N"
-        }
-      }
-    },
-    "A17N.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [2054.3003, 1147.4441, 0],
-          "direction": [0.0098, -1, 0],
-          "edge": "A17N.in:A17"
-        }
-      }
-    },
-    "NW0": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [-1547.6, 1147.5, -5.039404],
-          "direction": [0, 1, 0],
-          "edge": "西北立交:NW0"
-        }
-      }
-    },
-    "NW0.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [-1562.4, 1147.5, -5.039404],
-          "direction": [0, -1, 0],
-          "edge": "NW0.in:西北立交"
-        }
-      }
     },
     "Bend": {
       "type": "crossroads",
@@ -8907,280 +8335,46 @@
         {"from": "NW.in", "to": "N.out", "value": 0.385},
         {"from": "NW.in", "to": "S.out", "value": 0.615}
       ]
-    },
-    "AxS": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [-0.6997, -852.557, 0],
-          "direction": [0.01, -1, -0.0139],
-          "edge": "南部立交:AxS"
-        }
-      }
-    },
-    "AxS.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [10.6997, -852.443, 0],
-          "direction": [-0.01, 1, 0.0139],
-          "edge": "AxS.in:南部立交"
-        }
-      }
-    },
-    "EastS": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [478.5508, -852.4226, 0],
-          "direction": [-0.0196, -0.9998, -0.011],
-          "edge": "南站东立交:EastS"
-        }
-      }
-    },
-    "EastS.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [486.4492, -852.5774, 0],
-          "direction": [0.0196, 0.9998, 0.011],
-          "edge": "EastS.in:南站东立交"
-        }
-      }
-    },
-    "A8S": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [325.4259, 685.0604, 0],
-          "direction": [-0.0291, -0.9996, 0],
-          "edge": "A8:A8S"
-        }
-      }
-    },
-    "A8S.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [329.5741, 684.9396, 0],
-          "direction": [0.0291, 0.9996, 0],
-          "edge": "A8S.in:A8"
-        }
-      }
-    },
-    "T0S": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [482.9272, 667.5964, 0],
-          "direction": [-0.0465, -0.9989, 0],
-          "edge": "T0:T0S"
-        }
-      }
-    },
-    "T0S.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [487.0728, 667.4036, 0],
-          "direction": [0.0465, 0.9989, 0],
-          "edge": "T0S.in:T0"
-        }
-      }
-    },
-    "T1S": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [675.4259, 680.061, 0],
-          "direction": [-0.0294, -0.9996, 0],
-          "edge": "T1:T1S"
-        }
-      }
-    },
-    "T1S.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [679.5741, 679.939, 0],
-          "direction": [0.0294, 0.9996, 0],
-          "edge": "T1S.in:T1"
-        }
-      }
-    },
-    "T2S": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [865.4274, 607.6003, 0],
-          "direction": [-0.0483, -0.9988, 0],
-          "edge": "T2:T2S"
-        }
-      }
-    },
-    "T2S.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [869.5726, 607.3997, 0],
-          "direction": [0.0483, 0.9988, 0],
-          "edge": "T2S.in:T2"
-        }
-      }
-    },
-    "Park": {
-      "type": "direct",
-      "ports": {
-        "S.in": {
-          "type": "in",
-          "position": [496.45, 272.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "L1:Park"
-        }
-      }
-    },
-    "Park.in": {
-      "type": "direct",
-      "ports": {
-        "S.out": {
-          "type": "out",
-          "position": [488.55, 272.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "Park.in:L1"
-        }
-      }
-    },
-    "ER": {
-      "type": "direct",
-      "ports": {
-        "W.in": {
-          "type": "in",
-          "position": [2240, -483.2, 0],
-          "direction": [1, 0, 0],
-          "edge": "U4:ER"
-        }
-      }
-    },
-    "ER.in": {
-      "type": "direct",
-      "ports": {
-        "W.out": {
-          "type": "out",
-          "position": [2240, -471.8, 0],
-          "direction": [-1, 0, 0],
-          "edge": "ER.in:U4"
-        }
-      }
-    },
-    "ES": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [1661.05, -852.5, 0],
-          "direction": [0, -1, 0],
-          "edge": "K8:ES"
-        }
-      }
-    },
-    "ES.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [1668.95, -852.5, 0],
-          "direction": [0, 1, 0],
-          "edge": "ES.in:K8"
-        }
-      }
-    },
-    "YS": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [1415.4251, -852.5196, 0],
-          "direction": [0.0094, -1, 0],
-          "edge": "K7:YS"
-        }
-      }
-    },
-    "YS.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [1419.5749, -852.4804, 0],
-          "direction": [-0.0094, 1, 0],
-          "edge": "YS.in:K7"
-        }
-      }
-    },
-    "SW0.in": {
-      "type": "direct",
-      "ports": {
-        "N.out": {
-          "type": "out",
-          "position": [-1595.1, -850, 0],
-          "direction": [0, 1, 0],
-          "edge": "SW0.in:西南立交"
-        }
-      }
-    },
-    "SW0": {
-      "type": "direct",
-      "ports": {
-        "N.in": {
-          "type": "in",
-          "position": [-1609.9, -850, 0],
-          "direction": [0, -1, 0],
-          "edge": "西南立交:SW0"
-        }
-      }
     }
   },
   "edges": [
     {
-      "from": "A0.in",
+      "id": "A1:A1#A0",
+      "from": "A1",
       "to": "A1",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
       "geometry_paths": [
         {
-          "type": "line",
+          "type": "bezier",
+          "start": [-1819, 973.2, -1.25],
+          "control_points": [
+            [-1882.666666667, 973.2, -0.833333333],
+            [-1946.333333333, 973.2, 0]
+          ],
+          "end": [-2010, 973.2, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2010, 973.2, 0],
+          "end": [-2010, 961.8, 0],
+          "center": [-2010, 967.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "bezier",
           "start": [-2010, 961.8, 0],
+          "control_points": [
+            [-1946.333333333, 961.8, 0],
+            [-1882.666666667, 961.8, -0.833333333]
+          ],
           "end": [-1819, 961.8, -1.25]
         }
       ]
     },
     {
-      "from": "A1",
-      "to": "A0",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-1819, 973.2, -1.25],
-          "end": [-2010, 973.2, 0]
-        }
-      ]
-    },
-    {
+      "id": "A1:西北立交",
       "from": "A1",
       "to": "西北立交",
       "lanes": 3,
@@ -9199,6 +8393,7 @@
       ]
     },
     {
+      "id": "西北立交:A1",
       "from": "西北立交",
       "to": "A1",
       "lanes": 3,
@@ -9217,6 +8412,7 @@
       ]
     },
     {
+      "id": "西北立交:A2",
       "from": "西北立交",
       "to": "A2",
       "lanes": 3,
@@ -9235,6 +8431,7 @@
       ]
     },
     {
+      "id": "A2:西北立交",
       "from": "A2",
       "to": "西北立交",
       "lanes": 3,
@@ -9253,6 +8450,7 @@
       ]
     },
     {
+      "id": "A2:A3",
       "from": "A2",
       "to": "A3",
       "lanes": 3,
@@ -9271,6 +8469,7 @@
       ]
     },
     {
+      "id": "A3:A2",
       "from": "A3",
       "to": "A2",
       "lanes": 3,
@@ -9289,6 +8488,7 @@
       ]
     },
     {
+      "id": "A3:A4",
       "from": "A3",
       "to": "A4",
       "lanes": 3,
@@ -9307,6 +8507,7 @@
       ]
     },
     {
+      "id": "A4:A3",
       "from": "A4",
       "to": "A3",
       "lanes": 3,
@@ -9325,6 +8526,7 @@
       ]
     },
     {
+      "id": "A4:A5",
       "from": "A4",
       "to": "A5",
       "lanes": 3,
@@ -9343,6 +8545,7 @@
       ]
     },
     {
+      "id": "A5:A4",
       "from": "A5",
       "to": "A4",
       "lanes": 3,
@@ -9361,6 +8564,7 @@
       ]
     },
     {
+      "id": "A5:A6",
       "from": "A5",
       "to": "A6",
       "lanes": 3,
@@ -9379,6 +8583,7 @@
       ]
     },
     {
+      "id": "A6:A5",
       "from": "A6",
       "to": "A5",
       "lanes": 3,
@@ -9397,6 +8602,7 @@
       ]
     },
     {
+      "id": "A6:A7",
       "from": "A6",
       "to": "A7",
       "lanes": 3,
@@ -9415,6 +8621,7 @@
       ]
     },
     {
+      "id": "A7:A6",
       "from": "A7",
       "to": "A6",
       "lanes": 3,
@@ -9433,6 +8640,7 @@
       ]
     },
     {
+      "id": "A7:A8",
       "from": "A7",
       "to": "A8",
       "lanes": 3,
@@ -9451,6 +8659,7 @@
       ]
     },
     {
+      "id": "A8:A7",
       "from": "A8",
       "to": "A7",
       "lanes": 3,
@@ -9469,6 +8678,7 @@
       ]
     },
     {
+      "id": "A8:A9",
       "from": "A8",
       "to": "A9",
       "lanes": 3,
@@ -9487,6 +8697,7 @@
       ]
     },
     {
+      "id": "A9:A8",
       "from": "A9",
       "to": "A8",
       "lanes": 3,
@@ -9505,6 +8716,7 @@
       ]
     },
     {
+      "id": "A9:A10",
       "from": "A9",
       "to": "A10",
       "lanes": 3,
@@ -9523,6 +8735,7 @@
       ]
     },
     {
+      "id": "A10:A9",
       "from": "A10",
       "to": "A9",
       "lanes": 3,
@@ -9541,6 +8754,7 @@
       ]
     },
     {
+      "id": "A10:A11",
       "from": "A10",
       "to": "A11",
       "lanes": 3,
@@ -9559,6 +8773,7 @@
       ]
     },
     {
+      "id": "A11:A10",
       "from": "A11",
       "to": "A10",
       "lanes": 3,
@@ -9577,6 +8792,7 @@
       ]
     },
     {
+      "id": "A11:A12",
       "from": "A11",
       "to": "A12",
       "lanes": 3,
@@ -9595,6 +8811,7 @@
       ]
     },
     {
+      "id": "A12:A11",
       "from": "A12",
       "to": "A11",
       "lanes": 3,
@@ -9613,6 +8830,7 @@
       ]
     },
     {
+      "id": "A12:A13",
       "from": "A12",
       "to": "A13",
       "lanes": 3,
@@ -9631,6 +8849,7 @@
       ]
     },
     {
+      "id": "A13:A12",
       "from": "A13",
       "to": "A12",
       "lanes": 3,
@@ -9649,6 +8868,7 @@
       ]
     },
     {
+      "id": "A13:A14",
       "from": "A13",
       "to": "A14",
       "lanes": 3,
@@ -9667,6 +8887,7 @@
       ]
     },
     {
+      "id": "A14:A13",
       "from": "A14",
       "to": "A13",
       "lanes": 3,
@@ -9685,6 +8906,7 @@
       ]
     },
     {
+      "id": "A14:A15",
       "from": "A14",
       "to": "A15",
       "lanes": 3,
@@ -9699,6 +8921,7 @@
       ]
     },
     {
+      "id": "A15:A14",
       "from": "A15",
       "to": "A14",
       "lanes": 3,
@@ -9713,6 +8936,7 @@
       ]
     },
     {
+      "id": "A15:A16",
       "from": "A15",
       "to": "A16",
       "lanes": 3,
@@ -9731,6 +8955,7 @@
       ]
     },
     {
+      "id": "A16:A15",
       "from": "A16",
       "to": "A15",
       "lanes": 3,
@@ -9749,6 +8974,7 @@
       ]
     },
     {
+      "id": "A16:A17",
       "from": "A16",
       "to": "A17",
       "lanes": 3,
@@ -9763,6 +8989,7 @@
       ]
     },
     {
+      "id": "A17:A16",
       "from": "A17",
       "to": "A16",
       "lanes": 3,
@@ -9777,8 +9004,9 @@
       ]
     },
     {
+      "id": "A17:A17#A18",
       "from": "A17",
-      "to": "A18",
+      "to": "A17",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -9787,16 +9015,14 @@
           "type": "line",
           "start": [2091.5, 886.8, 0],
           "end": [2240, 886.8, 0]
-        }
-      ]
-    },
-    {
-      "from": "A18.in",
-      "to": "A17",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2240, 886.8, 0],
+          "end": [2240, 898.2, 0],
+          "center": [2240, 892.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [2240, 898.2, 0],
@@ -9805,22 +9031,9 @@
       ]
     },
     {
-      "from": "M0.in",
-      "to": "M1",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010, -8.2, 0],
-          "end": [-1831.5, -8.2, 0]
-        }
-      ]
-    },
-    {
+      "id": "M1:M1",
       "from": "M1",
-      "to": "M0",
+      "to": "M1",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -9829,10 +9042,23 @@
           "type": "line",
           "start": [-1831.5, 3.2, 0],
           "end": [-2010, 3.2, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2010, 3.2, 0],
+          "end": [-2010, -8.2, 0],
+          "center": [-2010, -2.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010, -8.2, 0],
+          "end": [-1831.5, -8.2, 0]
         }
       ]
     },
     {
+      "id": "M1:M2",
       "from": "M1",
       "to": "M2",
       "lanes": 3,
@@ -9847,6 +9073,7 @@
       ]
     },
     {
+      "id": "M2:M1",
       "from": "M2",
       "to": "M1",
       "lanes": 3,
@@ -9861,6 +9088,7 @@
       ]
     },
     {
+      "id": "M2:M3",
       "from": "M2",
       "to": "M3",
       "lanes": 3,
@@ -9875,6 +9103,7 @@
       ]
     },
     {
+      "id": "M3:M2",
       "from": "M3",
       "to": "M2",
       "lanes": 3,
@@ -9889,6 +9118,7 @@
       ]
     },
     {
+      "id": "M3:M4",
       "from": "M3",
       "to": "M4",
       "lanes": 3,
@@ -9907,6 +9137,7 @@
       ]
     },
     {
+      "id": "M4:M3",
       "from": "M4",
       "to": "M3",
       "lanes": 3,
@@ -9925,6 +9156,7 @@
       ]
     },
     {
+      "id": "M4:M5",
       "from": "M4",
       "to": "M5",
       "lanes": 3,
@@ -9939,6 +9171,7 @@
       ]
     },
     {
+      "id": "M5:M4",
       "from": "M5",
       "to": "M4",
       "lanes": 3,
@@ -9953,6 +9186,7 @@
       ]
     },
     {
+      "id": "M5:M6",
       "from": "M5",
       "to": "M6",
       "lanes": 3,
@@ -9967,6 +9201,7 @@
       ]
     },
     {
+      "id": "M6:M5",
       "from": "M6",
       "to": "M5",
       "lanes": 3,
@@ -9981,6 +9216,7 @@
       ]
     },
     {
+      "id": "M6:M7",
       "from": "M6",
       "to": "M7",
       "lanes": 3,
@@ -9995,6 +9231,7 @@
       ]
     },
     {
+      "id": "M7:M6",
       "from": "M7",
       "to": "M6",
       "lanes": 3,
@@ -10009,6 +9246,7 @@
       ]
     },
     {
+      "id": "M7:中央立交",
       "from": "M7",
       "to": "中央立交",
       "lanes": 3,
@@ -10027,6 +9265,7 @@
       ]
     },
     {
+      "id": "中央立交:M7",
       "from": "中央立交",
       "to": "M7",
       "lanes": 3,
@@ -10045,6 +9284,7 @@
       ]
     },
     {
+      "id": "中央立交:M8",
       "from": "中央立交",
       "to": "M8",
       "lanes": 3,
@@ -10063,6 +9303,7 @@
       ]
     },
     {
+      "id": "M8:中央立交",
       "from": "M8",
       "to": "中央立交",
       "lanes": 3,
@@ -10081,6 +9322,7 @@
       ]
     },
     {
+      "id": "M8:M9",
       "from": "M8",
       "to": "M9",
       "lanes": 3,
@@ -10099,6 +9341,7 @@
       ]
     },
     {
+      "id": "M9:M8",
       "from": "M9",
       "to": "M8",
       "lanes": 3,
@@ -10117,6 +9360,7 @@
       ]
     },
     {
+      "id": "M9:M10",
       "from": "M9",
       "to": "M10",
       "lanes": 3,
@@ -10135,6 +9379,7 @@
       ]
     },
     {
+      "id": "M10:M9",
       "from": "M10",
       "to": "M9",
       "lanes": 3,
@@ -10153,6 +9398,7 @@
       ]
     },
     {
+      "id": "M10:M11",
       "from": "M10",
       "to": "M11",
       "lanes": 3,
@@ -10167,6 +9413,7 @@
       ]
     },
     {
+      "id": "M11:M10",
       "from": "M11",
       "to": "M10",
       "lanes": 3,
@@ -10181,6 +9428,7 @@
       ]
     },
     {
+      "id": "M11:M12",
       "from": "M11",
       "to": "M12",
       "lanes": 3,
@@ -10199,6 +9447,7 @@
       ]
     },
     {
+      "id": "M12:M11",
       "from": "M12",
       "to": "M11",
       "lanes": 3,
@@ -10217,6 +9466,7 @@
       ]
     },
     {
+      "id": "M12:M13",
       "from": "M12",
       "to": "M13",
       "lanes": 3,
@@ -10231,6 +9481,7 @@
       ]
     },
     {
+      "id": "M13:M12",
       "from": "M13",
       "to": "M12",
       "lanes": 3,
@@ -10245,6 +9496,7 @@
       ]
     },
     {
+      "id": "M13:M14",
       "from": "M13",
       "to": "M14",
       "lanes": 3,
@@ -10263,6 +9515,7 @@
       ]
     },
     {
+      "id": "M14:M13",
       "from": "M14",
       "to": "M13",
       "lanes": 3,
@@ -10281,6 +9534,7 @@
       ]
     },
     {
+      "id": "M14:M15",
       "from": "M14",
       "to": "M15",
       "lanes": 3,
@@ -10295,6 +9549,7 @@
       ]
     },
     {
+      "id": "M15:M14",
       "from": "M15",
       "to": "M14",
       "lanes": 3,
@@ -10309,8 +9564,9 @@
       ]
     },
     {
+      "id": "M15:M15",
       "from": "M15",
-      "to": "M16",
+      "to": "M15",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -10319,16 +9575,14 @@
           "type": "line",
           "start": [2086.5, -18.2, 0],
           "end": [2240, -18.2, 0]
-        }
-      ]
-    },
-    {
-      "from": "M16.in",
-      "to": "M15",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2240, -18.2, 0],
+          "end": [2240, -6.8, 0],
+          "center": [2240, -12.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [2240, -6.8, 0],
@@ -10337,26 +9591,9 @@
       ]
     },
     {
-      "from": "K0.in",
-      "to": "西南立交",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
-        {
-          "type": "bezier",
-          "start": [-2010, -610.7, 0],
-          "control_points": [
-            [-1969.4992284, -610.7, 0],
-            [-1929.0007716, -609.95, 0.0018041]
-          ],
-          "end": [-1888.5, -609.95, -0.0270613]
-        }
-      ]
-    },
-    {
+      "id": "西南立交:西南立交#K0",
       "from": "西南立交",
-      "to": "K0",
+      "to": "西南立交",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -10369,10 +9606,27 @@
             [-1969.4752305, -599.3, 0]
           ],
           "end": [-2010, -599.3, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2010, -599.3, 0],
+          "end": [-2010, -610.7, 0],
+          "center": [-2010, -605, 0],
+          "clockwise": false
+        },
+        {
+          "type": "bezier",
+          "start": [-2010, -610.7, 0],
+          "control_points": [
+            [-1969.4992284, -610.7, 0],
+            [-1929.0007716, -609.95, 0.0018041]
+          ],
+          "end": [-1888.5, -609.95, -0.0270613]
         }
       ]
     },
     {
+      "id": "西南立交:K1",
       "from": "西南立交",
       "to": "K1",
       "lanes": 3,
@@ -10391,6 +9645,7 @@
       ]
     },
     {
+      "id": "K1:西南立交",
       "from": "K1",
       "to": "西南立交",
       "lanes": 3,
@@ -10409,6 +9664,7 @@
       ]
     },
     {
+      "id": "K1:K2",
       "from": "K1",
       "to": "K2",
       "lanes": 3,
@@ -10423,6 +9679,7 @@
       ]
     },
     {
+      "id": "K2:K1",
       "from": "K2",
       "to": "K1",
       "lanes": 3,
@@ -10437,6 +9694,7 @@
       ]
     },
     {
+      "id": "K2:K3",
       "from": "K2",
       "to": "K3",
       "lanes": 3,
@@ -10451,6 +9709,7 @@
       ]
     },
     {
+      "id": "K3:K2",
       "from": "K3",
       "to": "K2",
       "lanes": 3,
@@ -10465,6 +9724,7 @@
       ]
     },
     {
+      "id": "K3:南部立交",
       "from": "K3",
       "to": "南部立交",
       "lanes": 3,
@@ -10483,6 +9743,7 @@
       ]
     },
     {
+      "id": "南部立交:K3",
       "from": "南部立交",
       "to": "K3",
       "lanes": 3,
@@ -10501,6 +9762,7 @@
       ]
     },
     {
+      "id": "南部立交:K4",
       "from": "南部立交",
       "to": "K4",
       "lanes": 3,
@@ -10519,6 +9781,7 @@
       ]
     },
     {
+      "id": "K4:南部立交",
       "from": "K4",
       "to": "南部立交",
       "lanes": 3,
@@ -10537,6 +9800,7 @@
       ]
     },
     {
+      "id": "K4:南站东立交",
       "from": "K4",
       "to": "南站东立交",
       "lanes": 3,
@@ -10555,6 +9819,7 @@
       ]
     },
     {
+      "id": "南站东立交:K4",
       "from": "南站东立交",
       "to": "K4",
       "lanes": 3,
@@ -10573,6 +9838,7 @@
       ]
     },
     {
+      "id": "南站东立交:K5",
       "from": "南站东立交",
       "to": "K5",
       "lanes": 3,
@@ -10591,6 +9857,7 @@
       ]
     },
     {
+      "id": "K5:南站东立交",
       "from": "K5",
       "to": "南站东立交",
       "lanes": 3,
@@ -10609,6 +9876,7 @@
       ]
     },
     {
+      "id": "K5:K6",
       "from": "K5",
       "to": "K6",
       "lanes": 3,
@@ -10627,6 +9895,7 @@
       ]
     },
     {
+      "id": "K6:K5",
       "from": "K6",
       "to": "K5",
       "lanes": 3,
@@ -10645,6 +9914,7 @@
       ]
     },
     {
+      "id": "K6:K7",
       "from": "K6",
       "to": "K7",
       "lanes": 3,
@@ -10663,6 +9933,7 @@
       ]
     },
     {
+      "id": "K7:K6",
       "from": "K7",
       "to": "K6",
       "lanes": 3,
@@ -10681,6 +9952,7 @@
       ]
     },
     {
+      "id": "K7:K8",
       "from": "K7",
       "to": "K8",
       "lanes": 3,
@@ -10699,6 +9971,7 @@
       ]
     },
     {
+      "id": "K8:K7",
       "from": "K8",
       "to": "K7",
       "lanes": 3,
@@ -10717,6 +9990,7 @@
       ]
     },
     {
+      "id": "K8:K9",
       "from": "K8",
       "to": "K9",
       "lanes": 3,
@@ -10735,6 +10009,7 @@
       ]
     },
     {
+      "id": "K9:K8",
       "from": "K9",
       "to": "K8",
       "lanes": 3,
@@ -10753,8 +10028,9 @@
       ]
     },
     {
+      "id": "K9:K9",
       "from": "K9",
-      "to": "K10",
+      "to": "K9",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -10767,16 +10043,14 @@
             [2116.6015, -550.7, 0]
           ],
           "end": [2240, -550.7, 0]
-        }
-      ]
-    },
-    {
-      "from": "K10.in",
-      "to": "K9",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2240, -550.7, 0],
+          "end": [2240, -539.3, 0],
+          "center": [2240, -545, 0],
+          "clockwise": false
+        },
         {
           "type": "bezier",
           "start": [2240, -539.3, 0],
@@ -10789,22 +10063,9 @@
       ]
     },
     {
-      "from": "B0.in",
-      "to": "B1",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010.0908, 723.551, 0],
-          "end": [-1814.585, 719.0567, 0]
-        }
-      ]
-    },
-    {
+      "id": "B1:B1",
       "from": "B1",
-      "to": "B0",
+      "to": "B1",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -10813,10 +10074,23 @@
           "type": "line",
           "start": [-1814.4034, 726.9546, 0],
           "end": [-2009.9092, 731.449, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2009.9092, 731.449, 0],
+          "end": [-2010.0908, 723.551, 0],
+          "center": [-2010, 727.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010.0908, 723.551, 0],
+          "end": [-1814.585, 719.0567, 0]
         }
       ]
     },
     {
+      "id": "B1:B2",
       "from": "B1",
       "to": "B2",
       "lanes": 2,
@@ -10831,6 +10105,7 @@
       ]
     },
     {
+      "id": "B2:B1",
       "from": "B2",
       "to": "B1",
       "lanes": 2,
@@ -10845,6 +10120,7 @@
       ]
     },
     {
+      "id": "B2:B3",
       "from": "B2",
       "to": "B3",
       "lanes": 2,
@@ -10859,6 +10135,7 @@
       ]
     },
     {
+      "id": "B3:B2",
       "from": "B3",
       "to": "B2",
       "lanes": 2,
@@ -10873,6 +10150,7 @@
       ]
     },
     {
+      "id": "B3:B4",
       "from": "B3",
       "to": "B4",
       "lanes": 2,
@@ -10887,6 +10165,7 @@
       ]
     },
     {
+      "id": "B4:B3",
       "from": "B4",
       "to": "B3",
       "lanes": 2,
@@ -10901,6 +10180,7 @@
       ]
     },
     {
+      "id": "B4:B5",
       "from": "B4",
       "to": "B5",
       "lanes": 2,
@@ -10915,6 +10195,7 @@
       ]
     },
     {
+      "id": "B5:B4",
       "from": "B5",
       "to": "B4",
       "lanes": 2,
@@ -10929,6 +10210,7 @@
       ]
     },
     {
+      "id": "B5:B6",
       "from": "B5",
       "to": "B6",
       "lanes": 2,
@@ -10943,6 +10225,7 @@
       ]
     },
     {
+      "id": "B6:B5",
       "from": "B6",
       "to": "B5",
       "lanes": 2,
@@ -10957,6 +10240,7 @@
       ]
     },
     {
+      "id": "B6:B7",
       "from": "B6",
       "to": "B7",
       "lanes": 2,
@@ -10971,6 +10255,7 @@
       ]
     },
     {
+      "id": "B7:B6",
       "from": "B7",
       "to": "B6",
       "lanes": 2,
@@ -10985,22 +10270,9 @@
       ]
     },
     {
-      "from": "C0.in",
-      "to": "C1",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010.0488, 375.4256, 0],
-          "end": [-1814.5441, 370.8255, 0]
-        }
-      ]
-    },
-    {
+      "id": "C1:C1",
       "from": "C1",
-      "to": "C0",
+      "to": "C1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -11009,10 +10281,23 @@
           "type": "line",
           "start": [-1814.4465, 374.9743, 0],
           "end": [-2009.9512, 379.5744, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2009.9512, 379.5744, 0],
+          "end": [-2010.0488, 375.4256, 0],
+          "center": [-2010, 377.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010.0488, 375.4256, 0],
+          "end": [-1814.5441, 370.8255, 0]
         }
       ]
     },
     {
+      "id": "C1:C2",
       "from": "C1",
       "to": "C2",
       "lanes": 1,
@@ -11027,6 +10312,7 @@
       ]
     },
     {
+      "id": "C2:C1",
       "from": "C2",
       "to": "C1",
       "lanes": 1,
@@ -11041,6 +10327,7 @@
       ]
     },
     {
+      "id": "C2:C3",
       "from": "C2",
       "to": "C3",
       "lanes": 1,
@@ -11055,6 +10342,7 @@
       ]
     },
     {
+      "id": "C3:C2",
       "from": "C3",
       "to": "C2",
       "lanes": 1,
@@ -11069,6 +10357,7 @@
       ]
     },
     {
+      "id": "C3:C4",
       "from": "C3",
       "to": "C4",
       "lanes": 1,
@@ -11083,6 +10372,7 @@
       ]
     },
     {
+      "id": "C4:C3",
       "from": "C4",
       "to": "C3",
       "lanes": 1,
@@ -11097,6 +10387,7 @@
       ]
     },
     {
+      "id": "C4:C5",
       "from": "C4",
       "to": "C5",
       "lanes": 1,
@@ -11111,6 +10402,7 @@
       ]
     },
     {
+      "id": "C5:C4",
       "from": "C5",
       "to": "C4",
       "lanes": 1,
@@ -11125,6 +10417,7 @@
       ]
     },
     {
+      "id": "C5:C6",
       "from": "C5",
       "to": "C6",
       "lanes": 1,
@@ -11139,6 +10432,7 @@
       ]
     },
     {
+      "id": "C6:C5",
       "from": "C6",
       "to": "C5",
       "lanes": 1,
@@ -11153,6 +10447,7 @@
       ]
     },
     {
+      "id": "C6:C7",
       "from": "C6",
       "to": "C7",
       "lanes": 1,
@@ -11167,6 +10462,7 @@
       ]
     },
     {
+      "id": "C7:C6",
       "from": "C7",
       "to": "C6",
       "lanes": 1,
@@ -11181,6 +10477,7 @@
       ]
     },
     {
+      "id": "C7:C8",
       "from": "C7",
       "to": "C8",
       "lanes": 1,
@@ -11195,6 +10492,7 @@
       ]
     },
     {
+      "id": "C8:C7",
       "from": "C8",
       "to": "C7",
       "lanes": 1,
@@ -11209,22 +10507,9 @@
       ]
     },
     {
-      "from": "F0.in",
-      "to": "F1",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010.0247, 225.4251, 0],
-          "end": [-1817.0235, 223.1275, 0]
-        }
-      ]
-    },
-    {
+      "id": "F1:F1",
       "from": "F1",
-      "to": "F0",
+      "to": "F1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -11233,10 +10518,23 @@
           "type": "line",
           "start": [-1816.9741, 227.2772, 0],
           "end": [-2009.9753, 229.5749, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2009.9753, 229.5749, 0],
+          "end": [-2010.0247, 225.4251, 0],
+          "center": [-2010, 227.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010.0247, 225.4251, 0],
+          "end": [-1817.0235, 223.1275, 0]
         }
       ]
     },
     {
+      "id": "F1:F2",
       "from": "F1",
       "to": "F2",
       "lanes": 1,
@@ -11251,6 +10549,7 @@
       ]
     },
     {
+      "id": "F2:F1",
       "from": "F2",
       "to": "F1",
       "lanes": 1,
@@ -11265,6 +10564,7 @@
       ]
     },
     {
+      "id": "F3:F4",
       "from": "F3",
       "to": "F4",
       "lanes": 1,
@@ -11279,6 +10579,7 @@
       ]
     },
     {
+      "id": "F4:F3",
       "from": "F4",
       "to": "F3",
       "lanes": 1,
@@ -11293,6 +10594,7 @@
       ]
     },
     {
+      "id": "F4:F5",
       "from": "F4",
       "to": "F5",
       "lanes": 1,
@@ -11307,6 +10609,7 @@
       ]
     },
     {
+      "id": "F5:F4",
       "from": "F5",
       "to": "F4",
       "lanes": 1,
@@ -11321,6 +10624,7 @@
       ]
     },
     {
+      "id": "F5:F6",
       "from": "F5",
       "to": "F6",
       "lanes": 1,
@@ -11335,6 +10639,7 @@
       ]
     },
     {
+      "id": "F6:F5",
       "from": "F6",
       "to": "F5",
       "lanes": 1,
@@ -11349,6 +10654,7 @@
       ]
     },
     {
+      "id": "F6:F7",
       "from": "F6",
       "to": "F7",
       "lanes": 1,
@@ -11363,6 +10669,7 @@
       ]
     },
     {
+      "id": "F7:F6",
       "from": "F7",
       "to": "F6",
       "lanes": 1,
@@ -11377,22 +10684,9 @@
       ]
     },
     {
-      "from": "G0.in",
-      "to": "G1",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010.0253, -199.5748, 0],
-          "end": [-1822.024, -201.8675, 0]
-        }
-      ]
-    },
-    {
+      "id": "G1:G1",
       "from": "G1",
-      "to": "G0",
+      "to": "G1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -11401,10 +10695,23 @@
           "type": "line",
           "start": [-1821.9734, -197.7179, 0],
           "end": [-2009.9747, -195.4252, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2009.9747, -195.4252, 0],
+          "end": [-2010.0253, -199.5748, 0],
+          "center": [-2010, -197.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010.0253, -199.5748, 0],
+          "end": [-1822.024, -201.8675, 0]
         }
       ]
     },
     {
+      "id": "G1:G2",
       "from": "G1",
       "to": "G2",
       "lanes": 1,
@@ -11419,6 +10726,7 @@
       ]
     },
     {
+      "id": "G2:G1",
       "from": "G2",
       "to": "G1",
       "lanes": 1,
@@ -11433,6 +10741,7 @@
       ]
     },
     {
+      "id": "G2:G3",
       "from": "G2",
       "to": "G3",
       "lanes": 1,
@@ -11447,6 +10756,7 @@
       ]
     },
     {
+      "id": "G3:G2",
       "from": "G3",
       "to": "G2",
       "lanes": 1,
@@ -11461,6 +10771,7 @@
       ]
     },
     {
+      "id": "G3:G4",
       "from": "G3",
       "to": "G4",
       "lanes": 1,
@@ -11475,6 +10786,7 @@
       ]
     },
     {
+      "id": "G4:G3",
       "from": "G4",
       "to": "G3",
       "lanes": 1,
@@ -11489,6 +10801,7 @@
       ]
     },
     {
+      "id": "G4:G5",
       "from": "G4",
       "to": "G5",
       "lanes": 1,
@@ -11503,6 +10816,7 @@
       ]
     },
     {
+      "id": "G5:G4",
       "from": "G5",
       "to": "G4",
       "lanes": 1,
@@ -11517,6 +10831,7 @@
       ]
     },
     {
+      "id": "G5:G6",
       "from": "G5",
       "to": "G6",
       "lanes": 1,
@@ -11531,6 +10846,7 @@
       ]
     },
     {
+      "id": "G6:G5",
       "from": "G6",
       "to": "G5",
       "lanes": 1,
@@ -11545,6 +10861,7 @@
       ]
     },
     {
+      "id": "G6:G7",
       "from": "G6",
       "to": "G7",
       "lanes": 1,
@@ -11559,6 +10876,7 @@
       ]
     },
     {
+      "id": "G7:G6",
       "from": "G7",
       "to": "G6",
       "lanes": 1,
@@ -11573,6 +10891,7 @@
       ]
     },
     {
+      "id": "G7:G8",
       "from": "G7",
       "to": "G8",
       "lanes": 1,
@@ -11587,6 +10906,7 @@
       ]
     },
     {
+      "id": "G8:G7",
       "from": "G8",
       "to": "G7",
       "lanes": 1,
@@ -11601,6 +10921,7 @@
       ]
     },
     {
+      "id": "G8:G9",
       "from": "G8",
       "to": "G9",
       "lanes": 1,
@@ -11615,6 +10936,7 @@
       ]
     },
     {
+      "id": "G9:G8",
       "from": "G9",
       "to": "G8",
       "lanes": 1,
@@ -11629,6 +10951,7 @@
       ]
     },
     {
+      "id": "G9:G10",
       "from": "G9",
       "to": "G10",
       "lanes": 1,
@@ -11643,6 +10966,7 @@
       ]
     },
     {
+      "id": "G10:G9",
       "from": "G10",
       "to": "G9",
       "lanes": 1,
@@ -11657,6 +10981,7 @@
       ]
     },
     {
+      "id": "G10:G11",
       "from": "G10",
       "to": "G11",
       "lanes": 1,
@@ -11671,6 +10996,7 @@
       ]
     },
     {
+      "id": "G11:G10",
       "from": "G11",
       "to": "G10",
       "lanes": 1,
@@ -11685,6 +11011,7 @@
       ]
     },
     {
+      "id": "G11:G12",
       "from": "G11",
       "to": "G12",
       "lanes": 1,
@@ -11699,6 +11026,7 @@
       ]
     },
     {
+      "id": "G12:G11",
       "from": "G12",
       "to": "G11",
       "lanes": 1,
@@ -11713,22 +11041,9 @@
       ]
     },
     {
-      "from": "H0.in",
-      "to": "H1",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-2010.0253, -414.5748, 0],
-          "end": [-1822.024, -416.8675, 0]
-        }
-      ]
-    },
-    {
+      "id": "H1:H1",
       "from": "H1",
-      "to": "H0",
+      "to": "H1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -11737,10 +11052,23 @@
           "type": "line",
           "start": [-1821.9734, -412.7179, 0],
           "end": [-2009.9747, -410.4252, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-2009.9747, -410.4252, 0],
+          "end": [-2010.0253, -414.5748, 0],
+          "center": [-2010, -412.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-2010.0253, -414.5748, 0],
+          "end": [-1822.024, -416.8675, 0]
         }
       ]
     },
     {
+      "id": "H1:H2",
       "from": "H1",
       "to": "H2",
       "lanes": 1,
@@ -11755,6 +11083,7 @@
       ]
     },
     {
+      "id": "H2:H1",
       "from": "H2",
       "to": "H1",
       "lanes": 1,
@@ -11769,6 +11098,7 @@
       ]
     },
     {
+      "id": "H3:H4",
       "from": "H3",
       "to": "H4",
       "lanes": 1,
@@ -11783,6 +11113,7 @@
       ]
     },
     {
+      "id": "H4:H3",
       "from": "H4",
       "to": "H3",
       "lanes": 1,
@@ -11797,6 +11128,7 @@
       ]
     },
     {
+      "id": "H4:H5",
       "from": "H4",
       "to": "H5",
       "lanes": 1,
@@ -11811,6 +11143,7 @@
       ]
     },
     {
+      "id": "H5:H4",
       "from": "H5",
       "to": "H4",
       "lanes": 1,
@@ -11825,6 +11158,7 @@
       ]
     },
     {
+      "id": "H5:H6",
       "from": "H5",
       "to": "H6",
       "lanes": 1,
@@ -11839,6 +11173,7 @@
       ]
     },
     {
+      "id": "H6:H5",
       "from": "H6",
       "to": "H5",
       "lanes": 1,
@@ -11853,6 +11188,7 @@
       ]
     },
     {
+      "id": "H6:H7",
       "from": "H6",
       "to": "H7",
       "lanes": 1,
@@ -11867,6 +11203,7 @@
       ]
     },
     {
+      "id": "H7:H6",
       "from": "H7",
       "to": "H6",
       "lanes": 1,
@@ -11881,6 +11218,7 @@
       ]
     },
     {
+      "id": "H7:H8",
       "from": "H7",
       "to": "H8",
       "lanes": 1,
@@ -11895,6 +11233,7 @@
       ]
     },
     {
+      "id": "H8:H7",
       "from": "H8",
       "to": "H7",
       "lanes": 1,
@@ -11909,6 +11248,7 @@
       ]
     },
     {
+      "id": "H8:H9",
       "from": "H8",
       "to": "H9",
       "lanes": 1,
@@ -11923,6 +11263,7 @@
       ]
     },
     {
+      "id": "H9:H8",
       "from": "H9",
       "to": "H8",
       "lanes": 1,
@@ -11937,6 +11278,7 @@
       ]
     },
     {
+      "id": "H9:H10",
       "from": "H9",
       "to": "H10",
       "lanes": 1,
@@ -11951,6 +11293,7 @@
       ]
     },
     {
+      "id": "H10:H9",
       "from": "H10",
       "to": "H9",
       "lanes": 1,
@@ -11965,6 +11308,7 @@
       ]
     },
     {
+      "id": "H10:H11",
       "from": "H10",
       "to": "H11",
       "lanes": 1,
@@ -11979,6 +11323,7 @@
       ]
     },
     {
+      "id": "H11:H10",
       "from": "H11",
       "to": "H10",
       "lanes": 1,
@@ -11993,6 +11338,7 @@
       ]
     },
     {
+      "id": "H11:H12",
       "from": "H11",
       "to": "H12",
       "lanes": 1,
@@ -12007,6 +11353,7 @@
       ]
     },
     {
+      "id": "H12:H11",
       "from": "H12",
       "to": "H11",
       "lanes": 1,
@@ -12021,6 +11368,7 @@
       ]
     },
     {
+      "id": "P1:P2",
       "from": "P1",
       "to": "P2",
       "lanes": 1,
@@ -12035,6 +11383,7 @@
       ]
     },
     {
+      "id": "P2:P1",
       "from": "P2",
       "to": "P1",
       "lanes": 1,
@@ -12049,6 +11398,7 @@
       ]
     },
     {
+      "id": "P2:P3",
       "from": "P2",
       "to": "P3",
       "lanes": 1,
@@ -12063,6 +11413,7 @@
       ]
     },
     {
+      "id": "P3:P2",
       "from": "P3",
       "to": "P2",
       "lanes": 1,
@@ -12077,6 +11428,7 @@
       ]
     },
     {
+      "id": "P3:P4",
       "from": "P3",
       "to": "P4",
       "lanes": 1,
@@ -12091,6 +11443,7 @@
       ]
     },
     {
+      "id": "P4:P3",
       "from": "P4",
       "to": "P3",
       "lanes": 1,
@@ -12105,6 +11458,7 @@
       ]
     },
     {
+      "id": "P4:P5",
       "from": "P4",
       "to": "P5",
       "lanes": 1,
@@ -12119,6 +11473,7 @@
       ]
     },
     {
+      "id": "P5:P4",
       "from": "P5",
       "to": "P4",
       "lanes": 1,
@@ -12133,6 +11488,7 @@
       ]
     },
     {
+      "id": "P5:P6",
       "from": "P5",
       "to": "P6",
       "lanes": 1,
@@ -12147,6 +11503,7 @@
       ]
     },
     {
+      "id": "P6:P5",
       "from": "P6",
       "to": "P5",
       "lanes": 1,
@@ -12161,6 +11518,7 @@
       ]
     },
     {
+      "id": "Q1:Q2",
       "from": "Q1",
       "to": "Q2",
       "lanes": 1,
@@ -12175,6 +11533,7 @@
       ]
     },
     {
+      "id": "Q2:Q1",
       "from": "Q2",
       "to": "Q1",
       "lanes": 1,
@@ -12189,6 +11548,7 @@
       ]
     },
     {
+      "id": "Q2:Q3",
       "from": "Q2",
       "to": "Q3",
       "lanes": 1,
@@ -12203,6 +11563,7 @@
       ]
     },
     {
+      "id": "Q3:Q2",
       "from": "Q3",
       "to": "Q2",
       "lanes": 1,
@@ -12217,6 +11578,7 @@
       ]
     },
     {
+      "id": "Q3:Q4",
       "from": "Q3",
       "to": "Q4",
       "lanes": 1,
@@ -12231,6 +11593,7 @@
       ]
     },
     {
+      "id": "Q4:Q3",
       "from": "Q4",
       "to": "Q3",
       "lanes": 1,
@@ -12245,6 +11608,7 @@
       ]
     },
     {
+      "id": "Q4:Q5",
       "from": "Q4",
       "to": "Q5",
       "lanes": 1,
@@ -12259,6 +11623,7 @@
       ]
     },
     {
+      "id": "Q5:Q4",
       "from": "Q5",
       "to": "Q4",
       "lanes": 1,
@@ -12273,6 +11638,7 @@
       ]
     },
     {
+      "id": "Q5:Q6",
       "from": "Q5",
       "to": "Q6",
       "lanes": 1,
@@ -12287,6 +11653,7 @@
       ]
     },
     {
+      "id": "Q6:Q5",
       "from": "Q6",
       "to": "Q5",
       "lanes": 1,
@@ -12301,6 +11668,7 @@
       ]
     },
     {
+      "id": "R1:R2",
       "from": "R1",
       "to": "R2",
       "lanes": 1,
@@ -12315,6 +11683,7 @@
       ]
     },
     {
+      "id": "R2:R1",
       "from": "R2",
       "to": "R1",
       "lanes": 1,
@@ -12329,6 +11698,7 @@
       ]
     },
     {
+      "id": "R2:R3",
       "from": "R2",
       "to": "R3",
       "lanes": 1,
@@ -12343,6 +11713,7 @@
       ]
     },
     {
+      "id": "R3:R2",
       "from": "R3",
       "to": "R2",
       "lanes": 1,
@@ -12357,6 +11728,7 @@
       ]
     },
     {
+      "id": "R3:R4",
       "from": "R3",
       "to": "R4",
       "lanes": 1,
@@ -12371,6 +11743,7 @@
       ]
     },
     {
+      "id": "R4:R3",
       "from": "R4",
       "to": "R3",
       "lanes": 1,
@@ -12385,6 +11758,7 @@
       ]
     },
     {
+      "id": "R4:R5",
       "from": "R4",
       "to": "R5",
       "lanes": 1,
@@ -12399,6 +11773,7 @@
       ]
     },
     {
+      "id": "R5:R4",
       "from": "R5",
       "to": "R4",
       "lanes": 1,
@@ -12413,6 +11788,7 @@
       ]
     },
     {
+      "id": "T0:T1",
       "from": "T0",
       "to": "T1",
       "lanes": 1,
@@ -12427,6 +11803,7 @@
       ]
     },
     {
+      "id": "T1:T0",
       "from": "T1",
       "to": "T0",
       "lanes": 1,
@@ -12441,6 +11818,7 @@
       ]
     },
     {
+      "id": "T1:T2",
       "from": "T1",
       "to": "T2",
       "lanes": 1,
@@ -12455,6 +11833,7 @@
       ]
     },
     {
+      "id": "T2:T1",
       "from": "T2",
       "to": "T1",
       "lanes": 1,
@@ -12469,6 +11848,7 @@
       ]
     },
     {
+      "id": "T2:T3",
       "from": "T2",
       "to": "T3",
       "lanes": 1,
@@ -12483,6 +11863,7 @@
       ]
     },
     {
+      "id": "T3:T2",
       "from": "T3",
       "to": "T2",
       "lanes": 1,
@@ -12497,6 +11878,7 @@
       ]
     },
     {
+      "id": "U1:U2",
       "from": "U1",
       "to": "U2",
       "lanes": 1,
@@ -12511,6 +11893,7 @@
       ]
     },
     {
+      "id": "U2:U1",
       "from": "U2",
       "to": "U1",
       "lanes": 1,
@@ -12525,6 +11908,7 @@
       ]
     },
     {
+      "id": "U2:U3",
       "from": "U2",
       "to": "U3",
       "lanes": 1,
@@ -12539,6 +11923,7 @@
       ]
     },
     {
+      "id": "U3:U2",
       "from": "U3",
       "to": "U2",
       "lanes": 1,
@@ -12553,6 +11938,7 @@
       ]
     },
     {
+      "id": "U3:U4",
       "from": "U3",
       "to": "U4",
       "lanes": 1,
@@ -12567,6 +11953,7 @@
       ]
     },
     {
+      "id": "U4:U3",
       "from": "U4",
       "to": "U3",
       "lanes": 1,
@@ -12581,8 +11968,9 @@
       ]
     },
     {
+      "id": "U4:U4#U5",
       "from": "U4",
-      "to": "U5",
+      "to": "U4",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12591,16 +11979,14 @@
           "type": "line",
           "start": [2086.4323, -270.3684, 0],
           "end": [2239.9432, -274.5742, 0]
-        }
-      ]
-    },
-    {
-      "from": "U5.in",
-      "to": "U4",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2239.9432, -274.5742, 0],
+          "end": [2240.0568, -270.4258, 0],
+          "center": [2240, -272.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [2240.0568, -270.4258, 0],
@@ -12609,6 +11995,7 @@
       ]
     },
     {
+      "id": "L1:L3",
       "from": "L1",
       "to": "L3",
       "lanes": 1,
@@ -12623,6 +12010,7 @@
       ]
     },
     {
+      "id": "L3:L1",
       "from": "L3",
       "to": "L1",
       "lanes": 1,
@@ -12637,50 +12025,44 @@
       ]
     },
     {
-      "from": "A1N.in",
+      "id": "A1:A1#A1N",
+      "from": "A1",
       "to": "A1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
       "geometry_paths": [
         {
-          "type": "line",
+          "type": "bezier",
+          "start": [-1787.925, 996.5, -1.25],
+          "control_points": [
+            [-1787.925, 1046.833333333, -0.833333333],
+            [-1787.925, 1097.166666667, 0]
+          ],
+          "end": [-1787.925, 1147.5, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-1787.925, 1147.5, 0],
+          "end": [-1792.075, 1147.5, 0],
+          "center": [-1790, 1147.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "bezier",
           "start": [-1792.075, 1147.5, 0],
+          "control_points": [
+            [-1792.075, 1097.166666667, 0],
+            [-1792.075, 1046.833333333, -0.833333333]
+          ],
           "end": [-1792.075, 996.5, -1.25]
         }
       ]
     },
     {
-      "from": "A1",
-      "to": "A1N",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-1787.925, 996.5, -1.25],
-          "end": [-1787.925, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A3N.in",
-      "to": "A3",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [-1124.575, 1147.5, 0],
-          "end": [-1124.575, 994, 0]
-        }
-      ]
-    },
-    {
+      "id": "A3:A3",
       "from": "A3",
-      "to": "A3N",
+      "to": "A3",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12689,26 +12071,25 @@
           "type": "line",
           "start": [-1120.425, 994, 0],
           "end": [-1120.425, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A4N.in",
-      "to": "A4",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [-1120.425, 1147.5, 0],
+          "end": [-1124.575, 1147.5, 0],
+          "center": [-1122.5, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [-974.5748, 1147.528, 0],
-          "end": [-976.683, 991.5254, 0]
+          "start": [-1124.575, 1147.5, 0],
+          "end": [-1124.575, 994, 0]
         }
       ]
     },
     {
+      "id": "A4:A4",
       "from": "A4",
-      "to": "A4N",
+      "to": "A4",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12717,26 +12098,25 @@
           "type": "line",
           "start": [-972.5333, 991.4693, 0],
           "end": [-970.4252, 1147.472, 0]
-        }
-      ]
-    },
-    {
-      "from": "A5N.in",
-      "to": "A5",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [-970.4252, 1147.472, 0],
+          "end": [-974.5748, 1147.528, 0],
+          "center": [-972.5, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [-626.45, 1147.5, 0],
-          "end": [-626.45, 984, 0]
+          "start": [-974.5748, 1147.528, 0],
+          "end": [-976.683, 991.5254, 0]
         }
       ]
     },
     {
+      "id": "A5:A5",
       "from": "A5",
-      "to": "A5N",
+      "to": "A5",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -12745,26 +12125,25 @@
           "type": "line",
           "start": [-618.55, 984, 0],
           "end": [-618.55, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A6N.in",
-      "to": "A6",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [-618.55, 1147.5, 0],
+          "end": [-626.45, 1147.5, 0],
+          "center": [-622.5, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [-397.075, 1147.5, 0],
-          "end": [-397.075, 981.5, 0]
+          "start": [-626.45, 1147.5, 0],
+          "end": [-626.45, 984, 0]
         }
       ]
     },
     {
+      "id": "A6:A6",
       "from": "A6",
-      "to": "A6N",
+      "to": "A6",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12773,30 +12152,25 @@
           "type": "line",
           "start": [-392.925, 981.5, 0],
           "end": [-392.925, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A7N.in",
-      "to": "A7",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
         {
-          "type": "bezier",
-          "start": [-10.6873, 1147.88, 0],
-          "control_points": [
-            [-11.3971813, 1137.2605163, 0],
-            [-12.45, 1126.6428981, -0.74]
-          ],
-          "end": [-12.45, 1116, -0.74]
+          "type": "arc",
+          "start": [-392.925, 1147.5, 0],
+          "end": [-397.075, 1147.5, 0],
+          "center": [-395, 1147.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-397.075, 1147.5, 0],
+          "end": [-397.075, 981.5, 0]
         }
       ]
     },
     {
+      "id": "A7:A7",
       "from": "A7",
-      "to": "A7N",
+      "to": "A7",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -12806,29 +12180,32 @@
           "start": [2.45, 1116, -0.74],
           "control_points": [
             [2.45, 1126.6428981, -0.74],
-            [1.3971813, 1137.2605163, 0]
+            [0.6873, 1137.2605163, 0]
           ],
           "end": [0.6873, 1147.88, 0]
-        }
-      ]
-    },
-    {
-      "from": "A9N.in",
-      "to": "A9",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
         {
-          "type": "line",
-          "start": [488.55, 1147.5, 0],
-          "end": [488.55, 961.5, 0]
+          "type": "arc",
+          "start": [0.6873, 1147.88, 0],
+          "end": [-10.6873, 1147.88, 0],
+          "center": [-5, 1147.88, 0],
+          "clockwise": false
+        },
+        {
+          "type": "bezier",
+          "start": [-10.6873, 1147.88, 0],
+          "control_points": [
+            [-10.6873, 1137.2605163, 0],
+            [-12.45, 1126.6428981, -0.74]
+          ],
+          "end": [-12.45, 1116, -0.74]
         }
       ]
     },
     {
+      "id": "A9:A9",
       "from": "A9",
-      "to": "A9N",
+      "to": "A9",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -12837,26 +12214,25 @@
           "type": "line",
           "start": [496.45, 961.5, 0],
           "end": [496.45, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A10N.in",
-      "to": "A10",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [496.45, 1147.5, 0],
+          "end": [488.55, 1147.5, 0],
+          "center": [492.5, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [682.9251, 1147.5231, 0],
-          "end": [680.7473, 951.5213, 0]
+          "start": [488.55, 1147.5, 0],
+          "end": [488.55, 961.5, 0]
         }
       ]
     },
     {
+      "id": "A10:A10",
       "from": "A10",
-      "to": "A10N",
+      "to": "A10",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12865,26 +12241,25 @@
           "type": "line",
           "start": [684.8971, 951.4752, 0],
           "end": [687.0749, 1147.4769, 0]
-        }
-      ]
-    },
-    {
-      "from": "A11N.in",
-      "to": "A11",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [687.0749, 1147.4769, 0],
+          "end": [682.9251, 1147.5231, 0],
+          "center": [685, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [882.925, 1147.5, 0],
-          "end": [882.925, 941.5, 0]
+          "start": [682.9251, 1147.5231, 0],
+          "end": [680.7473, 951.5213, 0]
         }
       ]
     },
     {
+      "id": "A11:A11",
       "from": "A11",
-      "to": "A11N",
+      "to": "A11",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12893,26 +12268,25 @@
           "type": "line",
           "start": [887.075, 941.5, 0],
           "end": [887.075, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A12N.in",
-      "to": "A12",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [887.075, 1147.5, 0],
+          "end": [882.925, 1147.5, 0],
+          "center": [885, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [1076.05, 1147.5, 0],
-          "end": [1076.05, 931.5, 0]
+          "start": [882.925, 1147.5, 0],
+          "end": [882.925, 941.5, 0]
         }
       ]
     },
     {
+      "id": "A12:A12",
       "from": "A12",
-      "to": "A12N",
+      "to": "A12",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -12921,26 +12295,25 @@
           "type": "line",
           "start": [1083.95, 931.5, 0],
           "end": [1083.95, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A14N.in",
-      "to": "A14",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [1083.95, 1147.5, 0],
+          "end": [1076.05, 1147.5, 0],
+          "center": [1080, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [1481.05, 1147.5, 0],
-          "end": [1481.05, 924, 0]
+          "start": [1076.05, 1147.5, 0],
+          "end": [1076.05, 931.5, 0]
         }
       ]
     },
     {
+      "id": "A14:A14",
       "from": "A14",
-      "to": "A14N",
+      "to": "A14",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -12949,26 +12322,25 @@
           "type": "line",
           "start": [1488.95, 924, 0],
           "end": [1488.95, 1147.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "A16N.in",
-      "to": "A16",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [1488.95, 1147.5, 0],
+          "end": [1481.05, 1147.5, 0],
+          "center": [1485, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [1907.9254, 1147.4593, 0],
-          "end": [1912.3569, 921.4537, 0]
+          "start": [1481.05, 1147.5, 0],
+          "end": [1481.05, 924, 0]
         }
       ]
     },
     {
+      "id": "A16:A16",
       "from": "A16",
-      "to": "A16N",
+      "to": "A16",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -12977,26 +12349,25 @@
           "type": "line",
           "start": [1916.5061, 921.5351, 0],
           "end": [1912.0746, 1147.5407, 0]
-        }
-      ]
-    },
-    {
-      "from": "A17N.in",
-      "to": "A17",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [1912.0746, 1147.5407, 0],
+          "end": [1907.9254, 1147.4593, 0],
+          "center": [1910, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [2054.3003, 1147.4441, 0],
-          "end": [2056.516, 921.4427, 0]
+          "start": [1907.9254, 1147.4593, 0],
+          "end": [1912.3569, 921.4537, 0]
         }
       ]
     },
     {
+      "id": "A17:A17#A17N",
       "from": "A17",
-      "to": "A17N",
+      "to": "A17",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -13005,26 +12376,25 @@
           "type": "line",
           "start": [2067.9154, 921.5545, 0],
           "end": [2065.6997, 1147.5559, 0]
-        }
-      ]
-    },
-    {
-      "from": "NW0.in",
-      "to": "西北立交",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2065.6997, 1147.5559, 0],
+          "end": [2054.3003, 1147.4441, 0],
+          "center": [2060, 1147.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
-          "start": [-1562.4, 1147.5, -5.039404],
-          "end": [-1562.4, 1135, -5.039404]
+          "start": [2054.3003, 1147.4441, 0],
+          "end": [2056.516, 921.4427, 0]
         }
       ]
     },
     {
+      "id": "西北立交:西北立交",
       "from": "西北立交",
-      "to": "NW0",
+      "to": "西北立交",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -13033,10 +12403,23 @@
           "type": "line",
           "start": [-1547.6, 1135, -5.039404],
           "end": [-1547.6, 1147.5, -5.039404]
+        },
+        {
+          "type": "arc",
+          "start": [-1547.6, 1147.5, -5.039404],
+          "end": [-1562.4, 1147.5, -5.039404],
+          "center": [-1555, 1147.5, -5.039404],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [-1562.4, 1147.5, -5.039404],
+          "end": [-1562.4, 1135, -5.039404]
         }
       ]
     },
     {
+      "id": "西北立交:B2",
       "from": "西北立交",
       "to": "B2",
       "lanes": 3,
@@ -13055,6 +12438,7 @@
       ]
     },
     {
+      "id": "B2:西北立交",
       "from": "B2",
       "to": "西北立交",
       "lanes": 3,
@@ -13073,6 +12457,7 @@
       ]
     },
     {
+      "id": "B2:C2",
       "from": "B2",
       "to": "C2",
       "lanes": 3,
@@ -13087,6 +12472,7 @@
       ]
     },
     {
+      "id": "C2:B2",
       "from": "C2",
       "to": "B2",
       "lanes": 3,
@@ -13101,6 +12487,7 @@
       ]
     },
     {
+      "id": "C2:F2",
       "from": "C2",
       "to": "F2",
       "lanes": 3,
@@ -13115,6 +12502,7 @@
       ]
     },
     {
+      "id": "F2:C2",
       "from": "F2",
       "to": "C2",
       "lanes": 3,
@@ -13129,6 +12517,7 @@
       ]
     },
     {
+      "id": "F2:M2",
       "from": "F2",
       "to": "M2",
       "lanes": 3,
@@ -13143,6 +12532,7 @@
       ]
     },
     {
+      "id": "M2:F2",
       "from": "M2",
       "to": "F2",
       "lanes": 3,
@@ -13157,6 +12547,7 @@
       ]
     },
     {
+      "id": "M2:G2",
       "from": "M2",
       "to": "G2",
       "lanes": 3,
@@ -13171,6 +12562,7 @@
       ]
     },
     {
+      "id": "G2:M2",
       "from": "G2",
       "to": "M2",
       "lanes": 3,
@@ -13185,6 +12577,7 @@
       ]
     },
     {
+      "id": "G2:H2",
       "from": "G2",
       "to": "H2",
       "lanes": 3,
@@ -13199,6 +12592,7 @@
       ]
     },
     {
+      "id": "H2:G2",
       "from": "H2",
       "to": "G2",
       "lanes": 3,
@@ -13213,6 +12607,7 @@
       ]
     },
     {
+      "id": "H2:西南立交",
       "from": "H2",
       "to": "西南立交",
       "lanes": 3,
@@ -13231,6 +12626,7 @@
       ]
     },
     {
+      "id": "西南立交:H2",
       "from": "西南立交",
       "to": "H2",
       "lanes": 3,
@@ -13249,6 +12645,7 @@
       ]
     },
     {
+      "id": "A1:B1",
       "from": "A1",
       "to": "B1",
       "lanes": 1,
@@ -13263,6 +12660,7 @@
       ]
     },
     {
+      "id": "B1:A1",
       "from": "B1",
       "to": "A1",
       "lanes": 1,
@@ -13277,6 +12675,7 @@
       ]
     },
     {
+      "id": "B1:C1",
       "from": "B1",
       "to": "C1",
       "lanes": 1,
@@ -13291,6 +12690,7 @@
       ]
     },
     {
+      "id": "C1:B1",
       "from": "C1",
       "to": "B1",
       "lanes": 1,
@@ -13305,6 +12705,7 @@
       ]
     },
     {
+      "id": "C1:F1",
       "from": "C1",
       "to": "F1",
       "lanes": 1,
@@ -13319,6 +12720,7 @@
       ]
     },
     {
+      "id": "F1:C1",
       "from": "F1",
       "to": "C1",
       "lanes": 1,
@@ -13333,6 +12735,7 @@
       ]
     },
     {
+      "id": "F1:M1",
       "from": "F1",
       "to": "M1",
       "lanes": 1,
@@ -13347,6 +12750,7 @@
       ]
     },
     {
+      "id": "M1:F1",
       "from": "M1",
       "to": "F1",
       "lanes": 1,
@@ -13361,6 +12765,7 @@
       ]
     },
     {
+      "id": "M1:G1",
       "from": "M1",
       "to": "G1",
       "lanes": 1,
@@ -13375,6 +12780,7 @@
       ]
     },
     {
+      "id": "G1:M1",
       "from": "G1",
       "to": "M1",
       "lanes": 1,
@@ -13389,6 +12795,7 @@
       ]
     },
     {
+      "id": "G1:H1",
       "from": "G1",
       "to": "H1",
       "lanes": 1,
@@ -13403,6 +12810,7 @@
       ]
     },
     {
+      "id": "H1:G1",
       "from": "H1",
       "to": "G1",
       "lanes": 1,
@@ -13417,6 +12825,7 @@
       ]
     },
     {
+      "id": "A2:B3",
       "from": "A2",
       "to": "B3",
       "lanes": 1,
@@ -13431,6 +12840,7 @@
       ]
     },
     {
+      "id": "B3:A2",
       "from": "B3",
       "to": "A2",
       "lanes": 1,
@@ -13445,6 +12855,7 @@
       ]
     },
     {
+      "id": "A3:B4",
       "from": "A3",
       "to": "B4",
       "lanes": 2,
@@ -13459,6 +12870,7 @@
       ]
     },
     {
+      "id": "B4:A3",
       "from": "B4",
       "to": "A3",
       "lanes": 2,
@@ -13473,6 +12885,7 @@
       ]
     },
     {
+      "id": "B4:C3",
       "from": "B4",
       "to": "C3",
       "lanes": 2,
@@ -13487,6 +12900,7 @@
       ]
     },
     {
+      "id": "C3:B4",
       "from": "C3",
       "to": "B4",
       "lanes": 2,
@@ -13501,6 +12915,7 @@
       ]
     },
     {
+      "id": "C3:F3",
       "from": "C3",
       "to": "F3",
       "lanes": 2,
@@ -13515,6 +12930,7 @@
       ]
     },
     {
+      "id": "F3:C3",
       "from": "F3",
       "to": "C3",
       "lanes": 2,
@@ -13529,6 +12945,7 @@
       ]
     },
     {
+      "id": "F3:M4",
       "from": "F3",
       "to": "M4",
       "lanes": 2,
@@ -13543,6 +12960,7 @@
       ]
     },
     {
+      "id": "M4:F3",
       "from": "M4",
       "to": "F3",
       "lanes": 2,
@@ -13557,6 +12975,7 @@
       ]
     },
     {
+      "id": "M4:G4",
       "from": "M4",
       "to": "G4",
       "lanes": 2,
@@ -13571,6 +12990,7 @@
       ]
     },
     {
+      "id": "G4:M4",
       "from": "G4",
       "to": "M4",
       "lanes": 2,
@@ -13585,6 +13005,7 @@
       ]
     },
     {
+      "id": "G4:H3",
       "from": "G4",
       "to": "H3",
       "lanes": 2,
@@ -13599,6 +13020,7 @@
       ]
     },
     {
+      "id": "H3:G4",
       "from": "H3",
       "to": "G4",
       "lanes": 2,
@@ -13613,6 +13035,7 @@
       ]
     },
     {
+      "id": "H3:K1",
       "from": "H3",
       "to": "K1",
       "lanes": 2,
@@ -13627,6 +13050,7 @@
       ]
     },
     {
+      "id": "K1:H3",
       "from": "K1",
       "to": "H3",
       "lanes": 2,
@@ -13641,6 +13065,7 @@
       ]
     },
     {
+      "id": "A4:B5",
       "from": "A4",
       "to": "B5",
       "lanes": 1,
@@ -13655,6 +13080,7 @@
       ]
     },
     {
+      "id": "B5:A4",
       "from": "B5",
       "to": "A4",
       "lanes": 1,
@@ -13669,6 +13095,7 @@
       ]
     },
     {
+      "id": "B5:C4",
       "from": "B5",
       "to": "C4",
       "lanes": 1,
@@ -13683,6 +13110,7 @@
       ]
     },
     {
+      "id": "C4:B5",
       "from": "C4",
       "to": "B5",
       "lanes": 1,
@@ -13697,6 +13125,7 @@
       ]
     },
     {
+      "id": "C4:F4",
       "from": "C4",
       "to": "F4",
       "lanes": 1,
@@ -13711,6 +13140,7 @@
       ]
     },
     {
+      "id": "F4:C4",
       "from": "F4",
       "to": "C4",
       "lanes": 1,
@@ -13725,6 +13155,7 @@
       ]
     },
     {
+      "id": "F4:M5",
       "from": "F4",
       "to": "M5",
       "lanes": 1,
@@ -13739,6 +13170,7 @@
       ]
     },
     {
+      "id": "M5:F4",
       "from": "M5",
       "to": "F4",
       "lanes": 1,
@@ -13753,6 +13185,7 @@
       ]
     },
     {
+      "id": "M5:G5",
       "from": "M5",
       "to": "G5",
       "lanes": 1,
@@ -13767,6 +13200,7 @@
       ]
     },
     {
+      "id": "G5:M5",
       "from": "G5",
       "to": "M5",
       "lanes": 1,
@@ -13781,6 +13215,7 @@
       ]
     },
     {
+      "id": "G5:H4",
       "from": "G5",
       "to": "H4",
       "lanes": 1,
@@ -13795,6 +13230,7 @@
       ]
     },
     {
+      "id": "H4:G5",
       "from": "H4",
       "to": "G5",
       "lanes": 1,
@@ -13809,6 +13245,7 @@
       ]
     },
     {
+      "id": "B6:C5",
       "from": "B6",
       "to": "C5",
       "lanes": 1,
@@ -13823,6 +13260,7 @@
       ]
     },
     {
+      "id": "C5:B6",
       "from": "C5",
       "to": "B6",
       "lanes": 1,
@@ -13837,6 +13275,7 @@
       ]
     },
     {
+      "id": "A5:Bend",
       "from": "A5",
       "to": "Bend",
       "lanes": 2,
@@ -13851,6 +13290,7 @@
       ]
     },
     {
+      "id": "Bend:A5",
       "from": "Bend",
       "to": "A5",
       "lanes": 2,
@@ -13865,6 +13305,7 @@
       ]
     },
     {
+      "id": "Bend:B7",
       "from": "Bend",
       "to": "B7",
       "lanes": 2,
@@ -13879,6 +13320,7 @@
       ]
     },
     {
+      "id": "B7:Bend",
       "from": "B7",
       "to": "Bend",
       "lanes": 2,
@@ -13893,6 +13335,7 @@
       ]
     },
     {
+      "id": "B7:C6",
       "from": "B7",
       "to": "C6",
       "lanes": 2,
@@ -13907,6 +13350,7 @@
       ]
     },
     {
+      "id": "C6:B7",
       "from": "C6",
       "to": "B7",
       "lanes": 2,
@@ -13921,6 +13365,7 @@
       ]
     },
     {
+      "id": "C6:F5",
       "from": "C6",
       "to": "F5",
       "lanes": 2,
@@ -13935,6 +13380,7 @@
       ]
     },
     {
+      "id": "F5:C6",
       "from": "F5",
       "to": "C6",
       "lanes": 2,
@@ -13949,6 +13395,7 @@
       ]
     },
     {
+      "id": "F5:M6",
       "from": "F5",
       "to": "M6",
       "lanes": 2,
@@ -13963,6 +13410,7 @@
       ]
     },
     {
+      "id": "M6:F5",
       "from": "M6",
       "to": "F5",
       "lanes": 2,
@@ -13977,6 +13425,7 @@
       ]
     },
     {
+      "id": "M6:G6",
       "from": "M6",
       "to": "G6",
       "lanes": 2,
@@ -13991,6 +13440,7 @@
       ]
     },
     {
+      "id": "G6:M6",
       "from": "G6",
       "to": "M6",
       "lanes": 2,
@@ -14005,6 +13455,7 @@
       ]
     },
     {
+      "id": "G6:H5",
       "from": "G6",
       "to": "H5",
       "lanes": 2,
@@ -14019,6 +13470,7 @@
       ]
     },
     {
+      "id": "H5:G6",
       "from": "H5",
       "to": "G6",
       "lanes": 2,
@@ -14033,6 +13485,7 @@
       ]
     },
     {
+      "id": "H5:K2",
       "from": "H5",
       "to": "K2",
       "lanes": 2,
@@ -14047,6 +13500,7 @@
       ]
     },
     {
+      "id": "K2:H5",
       "from": "K2",
       "to": "H5",
       "lanes": 2,
@@ -14061,6 +13515,7 @@
       ]
     },
     {
+      "id": "A6:River",
       "from": "A6",
       "to": "River",
       "lanes": 1,
@@ -14075,6 +13530,7 @@
       ]
     },
     {
+      "id": "River:A6",
       "from": "River",
       "to": "A6",
       "lanes": 1,
@@ -14089,6 +13545,7 @@
       ]
     },
     {
+      "id": "River:C8",
       "from": "River",
       "to": "C8",
       "lanes": 1,
@@ -14103,6 +13560,7 @@
       ]
     },
     {
+      "id": "C8:River",
       "from": "C8",
       "to": "River",
       "lanes": 1,
@@ -14117,6 +13575,7 @@
       ]
     },
     {
+      "id": "C8:F7",
       "from": "C8",
       "to": "F7",
       "lanes": 1,
@@ -14131,6 +13590,7 @@
       ]
     },
     {
+      "id": "F7:C8",
       "from": "F7",
       "to": "C8",
       "lanes": 1,
@@ -14145,6 +13605,7 @@
       ]
     },
     {
+      "id": "F7:M7",
       "from": "F7",
       "to": "M7",
       "lanes": 1,
@@ -14159,6 +13620,7 @@
       ]
     },
     {
+      "id": "M7:F7",
       "from": "M7",
       "to": "F7",
       "lanes": 1,
@@ -14173,6 +13635,7 @@
       ]
     },
     {
+      "id": "M7:G7",
       "from": "M7",
       "to": "G7",
       "lanes": 1,
@@ -14187,6 +13650,7 @@
       ]
     },
     {
+      "id": "G7:M7",
       "from": "G7",
       "to": "M7",
       "lanes": 1,
@@ -14201,6 +13665,7 @@
       ]
     },
     {
+      "id": "G7:H6",
       "from": "G7",
       "to": "H6",
       "lanes": 1,
@@ -14215,6 +13680,7 @@
       ]
     },
     {
+      "id": "H6:G7",
       "from": "H6",
       "to": "G7",
       "lanes": 1,
@@ -14229,6 +13695,7 @@
       ]
     },
     {
+      "id": "H6:K3",
       "from": "H6",
       "to": "K3",
       "lanes": 1,
@@ -14243,6 +13710,7 @@
       ]
     },
     {
+      "id": "K3:H6",
       "from": "K3",
       "to": "H6",
       "lanes": 1,
@@ -14257,6 +13725,7 @@
       ]
     },
     {
+      "id": "Bend:River",
       "from": "Bend",
       "to": "River",
       "lanes": 1,
@@ -14275,6 +13744,7 @@
       ]
     },
     {
+      "id": "River:Bend",
       "from": "River",
       "to": "Bend",
       "lanes": 1,
@@ -14293,6 +13763,7 @@
       ]
     },
     {
+      "id": "C7:F6",
       "from": "C7",
       "to": "F6",
       "lanes": 1,
@@ -14307,6 +13778,7 @@
       ]
     },
     {
+      "id": "F6:C7",
       "from": "F6",
       "to": "C7",
       "lanes": 1,
@@ -14321,6 +13793,7 @@
       ]
     },
     {
+      "id": "M3:G3",
       "from": "M3",
       "to": "G3",
       "lanes": 1,
@@ -14335,6 +13808,7 @@
       ]
     },
     {
+      "id": "G3:M3",
       "from": "G3",
       "to": "M3",
       "lanes": 1,
@@ -14349,6 +13823,7 @@
       ]
     },
     {
+      "id": "A7:中央立交",
       "from": "A7",
       "to": "中央立交",
       "lanes": 3,
@@ -14367,6 +13842,7 @@
       ]
     },
     {
+      "id": "中央立交:A7",
       "from": "中央立交",
       "to": "A7",
       "lanes": 3,
@@ -14385,6 +13861,7 @@
       ]
     },
     {
+      "id": "中央立交:G8",
       "from": "中央立交",
       "to": "G8",
       "lanes": 3,
@@ -14403,6 +13880,7 @@
       ]
     },
     {
+      "id": "G8:中央立交",
       "from": "G8",
       "to": "中央立交",
       "lanes": 3,
@@ -14421,6 +13899,7 @@
       ]
     },
     {
+      "id": "G8:H7",
       "from": "G8",
       "to": "H7",
       "lanes": 3,
@@ -14435,6 +13914,7 @@
       ]
     },
     {
+      "id": "H7:G8",
       "from": "H7",
       "to": "G8",
       "lanes": 3,
@@ -14449,6 +13929,7 @@
       ]
     },
     {
+      "id": "H7:南部立交",
       "from": "H7",
       "to": "南部立交",
       "lanes": 3,
@@ -14467,6 +13948,7 @@
       ]
     },
     {
+      "id": "南部立交:H7",
       "from": "南部立交",
       "to": "H7",
       "lanes": 3,
@@ -14485,8 +13967,9 @@
       ]
     },
     {
+      "id": "南部立交:南部立交",
       "from": "南部立交",
-      "to": "AxS",
+      "to": "南部立交",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -14496,24 +13979,22 @@
           "start": [-4.9, -770.5, -0.5348255],
           "control_points": [
             [-4.9, -797.8881438, -0.1980571],
-            [-0.9735677, -825.1702255, 0.3806952]
+            [-0.973582158, -825.170225645, 0]
           ],
           "end": [-0.6997, -852.557, 0]
-        }
-      ]
-    },
-    {
-      "from": "AxS.in",
-      "to": "南部立交",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [-0.6997, -852.557, 0],
+          "end": [10.6997, -852.443, 0],
+          "center": [5, -852.5, 0],
+          "clockwise": false
+        },
         {
           "type": "bezier",
           "start": [10.6997, -852.443, 0],
           "control_points": [
-            [10.4265573, -825.1287316, 0.3796873],
+            [10.426542941, -825.128731744, 0],
             [9.9, -797.815634, -0.1705655]
           ],
           "end": [9.9, -770.5, -0.5348255]
@@ -14521,6 +14002,7 @@
       ]
     },
     {
+      "id": "M8:G9",
       "from": "M8",
       "to": "G9",
       "lanes": 1,
@@ -14535,6 +14017,7 @@
       ]
     },
     {
+      "id": "G9:M8",
       "from": "G9",
       "to": "M8",
       "lanes": 1,
@@ -14549,6 +14032,7 @@
       ]
     },
     {
+      "id": "G9:H8",
       "from": "G9",
       "to": "H8",
       "lanes": 1,
@@ -14563,6 +14047,7 @@
       ]
     },
     {
+      "id": "H8:G9",
       "from": "H8",
       "to": "G9",
       "lanes": 1,
@@ -14577,6 +14062,7 @@
       ]
     },
     {
+      "id": "H8:K4",
       "from": "H8",
       "to": "K4",
       "lanes": 1,
@@ -14591,6 +14077,7 @@
       ]
     },
     {
+      "id": "K4:H8",
       "from": "K4",
       "to": "H8",
       "lanes": 1,
@@ -14605,6 +14092,7 @@
       ]
     },
     {
+      "id": "A9:T0",
       "from": "A9",
       "to": "T0",
       "lanes": 1,
@@ -14619,6 +14107,7 @@
       ]
     },
     {
+      "id": "T0:A9",
       "from": "T0",
       "to": "A9",
       "lanes": 1,
@@ -14633,6 +14122,7 @@
       ]
     },
     {
+      "id": "M9:G10",
       "from": "M9",
       "to": "G10",
       "lanes": 2,
@@ -14647,6 +14137,7 @@
       ]
     },
     {
+      "id": "G10:M9",
       "from": "G10",
       "to": "M9",
       "lanes": 2,
@@ -14661,6 +14152,7 @@
       ]
     },
     {
+      "id": "G10:H9",
       "from": "G10",
       "to": "H9",
       "lanes": 2,
@@ -14675,6 +14167,7 @@
       ]
     },
     {
+      "id": "H9:G10",
       "from": "H9",
       "to": "G10",
       "lanes": 2,
@@ -14689,6 +14182,7 @@
       ]
     },
     {
+      "id": "H9:南站东立交",
       "from": "H9",
       "to": "南站东立交",
       "lanes": 2,
@@ -14703,6 +14197,7 @@
       ]
     },
     {
+      "id": "南站东立交:H9",
       "from": "南站东立交",
       "to": "H9",
       "lanes": 2,
@@ -14717,8 +14212,9 @@
       ]
     },
     {
+      "id": "南站东立交:南站东立交",
       "from": "南站东立交",
-      "to": "EastS",
+      "to": "南站东立交",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -14728,24 +14224,22 @@
           "start": [483.55, -680, 1.9],
           "control_points": [
             [483.55, -743.8232, 1.1974],
-            [479.802, -788.6117, 0.7026]
+            [479.801424059, -788.611688712, 0]
           ],
           "end": [478.5508, -852.4226, 0]
-        }
-      ]
-    },
-    {
-      "from": "EastS.in",
-      "to": "南站东立交",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [478.5508, -852.4226, 0],
+          "end": [486.4492, -852.5774, 0],
+          "center": [482.5, -852.5, 0],
+          "clockwise": false
+        },
         {
           "type": "bezier",
           "start": [486.4492, -852.5774, 0],
           "control_points": [
-            [487.7016, -788.7093, 0.7026],
+            [487.700945147, -788.709287166, 0],
             [491.45, -743.8805, 1.1974]
           ],
           "end": [491.45, -680, 1.9]
@@ -14753,8 +14247,9 @@
       ]
     },
     {
+      "id": "A8:A8",
       "from": "A8",
-      "to": "A8S",
+      "to": "A8",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -14763,16 +14258,14 @@
           "type": "line",
           "start": [332.0816, 913.5727, 0],
           "end": [325.4259, 685.0604, 0]
-        }
-      ]
-    },
-    {
-      "from": "A8S.in",
-      "to": "A8",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [325.4259, 685.0604, 0],
+          "end": [329.5741, 684.9396, 0],
+          "center": [327.5, 685, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [329.5741, 684.9396, 0],
@@ -14781,8 +14274,9 @@
       ]
     },
     {
+      "id": "T0:T0",
       "from": "T0",
-      "to": "T0S",
+      "to": "T0",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -14791,16 +14285,14 @@
           "type": "line",
           "start": [487.1374, 758.1148, 0],
           "end": [482.9272, 667.5964, 0]
-        }
-      ]
-    },
-    {
-      "from": "T0S.in",
-      "to": "T0",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [482.9272, 667.5964, 0],
+          "end": [487.0728, 667.4036, 0],
+          "center": [485, 667.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [487.0728, 667.4036, 0],
@@ -14809,8 +14301,9 @@
       ]
     },
     {
+      "id": "T1:T1",
       "from": "T1",
-      "to": "T1S",
+      "to": "T1",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -14819,16 +14312,14 @@
           "type": "line",
           "start": [677.4261, 748.0684, 0],
           "end": [675.4259, 680.061, 0]
-        }
-      ]
-    },
-    {
-      "from": "T1S.in",
-      "to": "T1",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [675.4259, 680.061, 0],
+          "end": [679.5741, 679.939, 0],
+          "center": [677.5, 680, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [679.5741, 679.939, 0],
@@ -14837,8 +14328,9 @@
       ]
     },
     {
+      "id": "T2:T2",
       "from": "T2",
-      "to": "T2S",
+      "to": "T2",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -14847,16 +14339,14 @@
           "type": "line",
           "start": [872.1058, 745.6202, 0],
           "end": [865.4274, 607.6003, 0]
-        }
-      ]
-    },
-    {
-      "from": "T2S.in",
-      "to": "T2",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [865.4274, 607.6003, 0],
+          "end": [869.5726, 607.3997, 0],
+          "center": [867.5, 607.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [869.5726, 607.3997, 0],
@@ -14865,6 +14355,7 @@
       ]
     },
     {
+      "id": "A10:T1",
       "from": "A10",
       "to": "T1",
       "lanes": 1,
@@ -14879,6 +14370,7 @@
       ]
     },
     {
+      "id": "T1:A10",
       "from": "T1",
       "to": "A10",
       "lanes": 1,
@@ -14893,6 +14385,7 @@
       ]
     },
     {
+      "id": "A11:T2",
       "from": "A11",
       "to": "T2",
       "lanes": 1,
@@ -14907,6 +14400,7 @@
       ]
     },
     {
+      "id": "T2:A11",
       "from": "T2",
       "to": "A11",
       "lanes": 1,
@@ -14921,22 +14415,9 @@
       ]
     },
     {
-      "from": "Park.in",
-      "to": "L1",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
-        {
-          "type": "line",
-          "start": [488.55, 272.5, 0],
-          "end": [488.55, 222, 0]
-        }
-      ]
-    },
-    {
+      "id": "L1:L1",
       "from": "L1",
-      "to": "Park",
+      "to": "L1",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -14945,10 +14426,23 @@
           "type": "line",
           "start": [496.45, 222, 0],
           "end": [496.45, 272.5, 0]
+        },
+        {
+          "type": "arc",
+          "start": [496.45, 272.5, 0],
+          "end": [488.55, 272.5, 0],
+          "center": [492.5, 272.5, 0],
+          "clockwise": false
+        },
+        {
+          "type": "line",
+          "start": [488.55, 272.5, 0],
+          "end": [488.55, 222, 0]
         }
       ]
     },
     {
+      "id": "L1:M9",
       "from": "L1",
       "to": "M9",
       "lanes": 2,
@@ -14963,6 +14457,7 @@
       ]
     },
     {
+      "id": "M9:L1",
       "from": "M9",
       "to": "L1",
       "lanes": 2,
@@ -14977,6 +14472,7 @@
       ]
     },
     {
+      "id": "L3:M10",
       "from": "L3",
       "to": "M10",
       "lanes": 1,
@@ -14991,6 +14487,7 @@
       ]
     },
     {
+      "id": "M10:L3",
       "from": "M10",
       "to": "L3",
       "lanes": 1,
@@ -15005,6 +14502,7 @@
       ]
     },
     {
+      "id": "M10:G11",
       "from": "M10",
       "to": "G11",
       "lanes": 1,
@@ -15019,6 +14517,7 @@
       ]
     },
     {
+      "id": "G11:M10",
       "from": "G11",
       "to": "M10",
       "lanes": 1,
@@ -15033,6 +14532,7 @@
       ]
     },
     {
+      "id": "G11:H10",
       "from": "G11",
       "to": "H10",
       "lanes": 1,
@@ -15047,6 +14547,7 @@
       ]
     },
     {
+      "id": "H10:G11",
       "from": "H10",
       "to": "G11",
       "lanes": 1,
@@ -15061,6 +14562,7 @@
       ]
     },
     {
+      "id": "H10:K5",
       "from": "H10",
       "to": "K5",
       "lanes": 1,
@@ -15075,6 +14577,7 @@
       ]
     },
     {
+      "id": "K5:H10",
       "from": "K5",
       "to": "H10",
       "lanes": 1,
@@ -15089,6 +14592,7 @@
       ]
     },
     {
+      "id": "A12:T3",
       "from": "A12",
       "to": "T3",
       "lanes": 2,
@@ -15103,6 +14607,7 @@
       ]
     },
     {
+      "id": "T3:A12",
       "from": "T3",
       "to": "A12",
       "lanes": 2,
@@ -15117,6 +14622,7 @@
       ]
     },
     {
+      "id": "T3:P1",
       "from": "T3",
       "to": "P1",
       "lanes": 2,
@@ -15131,6 +14637,7 @@
       ]
     },
     {
+      "id": "P1:T3",
       "from": "P1",
       "to": "T3",
       "lanes": 2,
@@ -15145,6 +14652,7 @@
       ]
     },
     {
+      "id": "P1:Q1",
       "from": "P1",
       "to": "Q1",
       "lanes": 2,
@@ -15159,6 +14667,7 @@
       ]
     },
     {
+      "id": "Q1:P1",
       "from": "Q1",
       "to": "P1",
       "lanes": 2,
@@ -15173,6 +14682,7 @@
       ]
     },
     {
+      "id": "Q1:R1",
       "from": "Q1",
       "to": "R1",
       "lanes": 2,
@@ -15187,6 +14697,7 @@
       ]
     },
     {
+      "id": "R1:Q1",
       "from": "R1",
       "to": "Q1",
       "lanes": 2,
@@ -15201,6 +14712,7 @@
       ]
     },
     {
+      "id": "R1:M11",
       "from": "R1",
       "to": "M11",
       "lanes": 2,
@@ -15215,6 +14727,7 @@
       ]
     },
     {
+      "id": "M11:R1",
       "from": "M11",
       "to": "R1",
       "lanes": 2,
@@ -15229,6 +14742,7 @@
       ]
     },
     {
+      "id": "M11:G12",
       "from": "M11",
       "to": "G12",
       "lanes": 2,
@@ -15243,6 +14757,7 @@
       ]
     },
     {
+      "id": "G12:M11",
       "from": "G12",
       "to": "M11",
       "lanes": 2,
@@ -15257,6 +14772,7 @@
       ]
     },
     {
+      "id": "G12:H11",
       "from": "G12",
       "to": "H11",
       "lanes": 2,
@@ -15271,6 +14787,7 @@
       ]
     },
     {
+      "id": "H11:G12",
       "from": "H11",
       "to": "G12",
       "lanes": 2,
@@ -15285,6 +14802,7 @@
       ]
     },
     {
+      "id": "H11:K6",
       "from": "H11",
       "to": "K6",
       "lanes": 2,
@@ -15299,6 +14817,7 @@
       ]
     },
     {
+      "id": "K6:H11",
       "from": "K6",
       "to": "H11",
       "lanes": 2,
@@ -15313,6 +14832,7 @@
       ]
     },
     {
+      "id": "A13:P2",
       "from": "A13",
       "to": "P2",
       "lanes": 1,
@@ -15327,6 +14847,7 @@
       ]
     },
     {
+      "id": "P2:A13",
       "from": "P2",
       "to": "A13",
       "lanes": 1,
@@ -15341,6 +14862,7 @@
       ]
     },
     {
+      "id": "P2:Q2",
       "from": "P2",
       "to": "Q2",
       "lanes": 1,
@@ -15355,6 +14877,7 @@
       ]
     },
     {
+      "id": "Q2:P2",
       "from": "Q2",
       "to": "P2",
       "lanes": 1,
@@ -15369,6 +14892,7 @@
       ]
     },
     {
+      "id": "A14:P3",
       "from": "A14",
       "to": "P3",
       "lanes": 2,
@@ -15383,6 +14907,7 @@
       ]
     },
     {
+      "id": "P3:A14",
       "from": "P3",
       "to": "A14",
       "lanes": 2,
@@ -15397,6 +14922,7 @@
       ]
     },
     {
+      "id": "P3:Q3",
       "from": "P3",
       "to": "Q3",
       "lanes": 2,
@@ -15411,6 +14937,7 @@
       ]
     },
     {
+      "id": "Q3:P3",
       "from": "Q3",
       "to": "P3",
       "lanes": 2,
@@ -15425,6 +14952,7 @@
       ]
     },
     {
+      "id": "Q3:R2",
       "from": "Q3",
       "to": "R2",
       "lanes": 2,
@@ -15439,6 +14967,7 @@
       ]
     },
     {
+      "id": "R2:Q3",
       "from": "R2",
       "to": "Q3",
       "lanes": 2,
@@ -15453,6 +14982,7 @@
       ]
     },
     {
+      "id": "R2:M12",
       "from": "R2",
       "to": "M12",
       "lanes": 2,
@@ -15467,6 +14997,7 @@
       ]
     },
     {
+      "id": "M12:R2",
       "from": "M12",
       "to": "R2",
       "lanes": 2,
@@ -15481,6 +15012,7 @@
       ]
     },
     {
+      "id": "M12:U1",
       "from": "M12",
       "to": "U1",
       "lanes": 2,
@@ -15495,6 +15027,7 @@
       ]
     },
     {
+      "id": "U1:M12",
       "from": "U1",
       "to": "M12",
       "lanes": 2,
@@ -15509,6 +15042,7 @@
       ]
     },
     {
+      "id": "U1:H12",
       "from": "U1",
       "to": "H12",
       "lanes": 2,
@@ -15523,6 +15057,7 @@
       ]
     },
     {
+      "id": "H12:U1",
       "from": "H12",
       "to": "U1",
       "lanes": 2,
@@ -15537,6 +15072,7 @@
       ]
     },
     {
+      "id": "H12:K7",
       "from": "H12",
       "to": "K7",
       "lanes": 2,
@@ -15551,6 +15087,7 @@
       ]
     },
     {
+      "id": "K7:H12",
       "from": "K7",
       "to": "H12",
       "lanes": 2,
@@ -15565,6 +15102,7 @@
       ]
     },
     {
+      "id": "A15:P4",
       "from": "A15",
       "to": "P4",
       "lanes": 1,
@@ -15579,6 +15117,7 @@
       ]
     },
     {
+      "id": "P4:A15",
       "from": "P4",
       "to": "A15",
       "lanes": 1,
@@ -15593,6 +15132,7 @@
       ]
     },
     {
+      "id": "P4:Q4",
       "from": "P4",
       "to": "Q4",
       "lanes": 1,
@@ -15607,6 +15147,7 @@
       ]
     },
     {
+      "id": "Q4:P4",
       "from": "Q4",
       "to": "P4",
       "lanes": 1,
@@ -15621,6 +15162,7 @@
       ]
     },
     {
+      "id": "Q4:R3",
       "from": "Q4",
       "to": "R3",
       "lanes": 1,
@@ -15635,6 +15177,7 @@
       ]
     },
     {
+      "id": "R3:Q4",
       "from": "R3",
       "to": "Q4",
       "lanes": 1,
@@ -15649,6 +15192,7 @@
       ]
     },
     {
+      "id": "R3:M13",
       "from": "R3",
       "to": "M13",
       "lanes": 1,
@@ -15663,6 +15207,7 @@
       ]
     },
     {
+      "id": "M13:R3",
       "from": "M13",
       "to": "R3",
       "lanes": 1,
@@ -15677,6 +15222,7 @@
       ]
     },
     {
+      "id": "M13:U2",
       "from": "M13",
       "to": "U2",
       "lanes": 1,
@@ -15691,6 +15237,7 @@
       ]
     },
     {
+      "id": "U2:M13",
       "from": "U2",
       "to": "M13",
       "lanes": 1,
@@ -15705,6 +15252,7 @@
       ]
     },
     {
+      "id": "A16:P5",
       "from": "A16",
       "to": "P5",
       "lanes": 1,
@@ -15719,6 +15267,7 @@
       ]
     },
     {
+      "id": "P5:A16",
       "from": "P5",
       "to": "A16",
       "lanes": 1,
@@ -15733,6 +15282,7 @@
       ]
     },
     {
+      "id": "P5:Q5",
       "from": "P5",
       "to": "Q5",
       "lanes": 1,
@@ -15747,6 +15297,7 @@
       ]
     },
     {
+      "id": "Q5:P5",
       "from": "Q5",
       "to": "P5",
       "lanes": 1,
@@ -15761,6 +15312,7 @@
       ]
     },
     {
+      "id": "Q5:R4",
       "from": "Q5",
       "to": "R4",
       "lanes": 1,
@@ -15775,6 +15327,7 @@
       ]
     },
     {
+      "id": "R4:Q5",
       "from": "R4",
       "to": "Q5",
       "lanes": 1,
@@ -15789,6 +15342,7 @@
       ]
     },
     {
+      "id": "R4:M14",
       "from": "R4",
       "to": "M14",
       "lanes": 1,
@@ -15803,6 +15357,7 @@
       ]
     },
     {
+      "id": "M14:R4",
       "from": "M14",
       "to": "R4",
       "lanes": 1,
@@ -15817,6 +15372,7 @@
       ]
     },
     {
+      "id": "M14:U3",
       "from": "M14",
       "to": "U3",
       "lanes": 1,
@@ -15831,6 +15387,7 @@
       ]
     },
     {
+      "id": "U3:M14",
       "from": "U3",
       "to": "M14",
       "lanes": 1,
@@ -15845,6 +15402,7 @@
       ]
     },
     {
+      "id": "U3:K9",
       "from": "U3",
       "to": "K9",
       "lanes": 1,
@@ -15859,6 +15417,7 @@
       ]
     },
     {
+      "id": "K9:U3",
       "from": "K9",
       "to": "U3",
       "lanes": 1,
@@ -15873,6 +15432,7 @@
       ]
     },
     {
+      "id": "A17:P6",
       "from": "A17",
       "to": "P6",
       "lanes": 3,
@@ -15887,6 +15447,7 @@
       ]
     },
     {
+      "id": "P6:A17",
       "from": "P6",
       "to": "A17",
       "lanes": 3,
@@ -15901,6 +15462,7 @@
       ]
     },
     {
+      "id": "P6:Q6",
       "from": "P6",
       "to": "Q6",
       "lanes": 3,
@@ -15915,6 +15477,7 @@
       ]
     },
     {
+      "id": "Q6:P6",
       "from": "Q6",
       "to": "P6",
       "lanes": 3,
@@ -15929,6 +15492,7 @@
       ]
     },
     {
+      "id": "Q6:R5",
       "from": "Q6",
       "to": "R5",
       "lanes": 3,
@@ -15943,6 +15507,7 @@
       ]
     },
     {
+      "id": "R5:Q6",
       "from": "R5",
       "to": "Q6",
       "lanes": 3,
@@ -15957,6 +15522,7 @@
       ]
     },
     {
+      "id": "R5:M15",
       "from": "R5",
       "to": "M15",
       "lanes": 3,
@@ -15971,6 +15537,7 @@
       ]
     },
     {
+      "id": "M15:R5",
       "from": "M15",
       "to": "R5",
       "lanes": 3,
@@ -15985,6 +15552,7 @@
       ]
     },
     {
+      "id": "M15:U4",
       "from": "M15",
       "to": "U4",
       "lanes": 3,
@@ -15999,6 +15567,7 @@
       ]
     },
     {
+      "id": "U4:M15",
       "from": "U4",
       "to": "M15",
       "lanes": 3,
@@ -16013,8 +15582,9 @@
       ]
     },
     {
+      "id": "U4:U4#ER",
       "from": "U4",
-      "to": "ER",
+      "to": "U4",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -16027,16 +15597,14 @@
             [2141.9143, -483.2, 0]
           ],
           "end": [2240, -483.2, 0]
-        }
-      ]
-    },
-    {
-      "from": "ER.in",
-      "to": "U4",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [2240, -483.2, 0],
+          "end": [2240, -471.8, 0],
+          "center": [2240, -477.5, 0],
+          "clockwise": false
+        },
         {
           "type": "bezier",
           "start": [2240, -471.8, 0],
@@ -16049,8 +15617,9 @@
       ]
     },
     {
+      "id": "K8:K8",
       "from": "K8",
-      "to": "ES",
+      "to": "K8",
       "lanes": 2,
       "lane_width": 3.5,
       "speed_range": [0, 13.89],
@@ -16063,16 +15632,14 @@
             [1661.05, -755.4214, 0]
           ],
           "end": [1661.05, -852.5, 0]
-        }
-      ]
-    },
-    {
-      "from": "ES.in",
-      "to": "K8",
-      "lanes": 2,
-      "lane_width": 3.5,
-      "speed_range": [0, 13.89],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [1661.05, -852.5, 0],
+          "end": [1668.95, -852.5, 0],
+          "center": [1665, -852.5, 0],
+          "clockwise": false
+        },
         {
           "type": "bezier",
           "start": [1668.95, -852.5, 0],
@@ -16085,8 +15652,9 @@
       ]
     },
     {
+      "id": "K7:K7",
       "from": "K7",
-      "to": "YS",
+      "to": "K7",
       "lanes": 1,
       "lane_width": 3.25,
       "speed_range": [0, 11.11],
@@ -16095,16 +15663,14 @@
           "type": "line",
           "start": [1413.1987, -616.5183, 0],
           "end": [1415.4251, -852.5196, 0]
-        }
-      ]
-    },
-    {
-      "from": "YS.in",
-      "to": "K7",
-      "lanes": 1,
-      "lane_width": 3.25,
-      "speed_range": [0, 11.11],
-      "geometry_paths": [
+        },
+        {
+          "type": "arc",
+          "start": [1415.4251, -852.5196, 0],
+          "end": [1419.5749, -852.4804, 0],
+          "center": [1417.5, -852.5, 0],
+          "clockwise": false
+        },
         {
           "type": "line",
           "start": [1419.5749, -852.4804, 0],
@@ -16113,26 +15679,9 @@
       ]
     },
     {
-      "from": "SW0.in",
-      "to": "西南立交",
-      "lanes": 3,
-      "lane_width": 3.5,
-      "speed_range": [0, 16.67],
-      "geometry_paths": [
-        {
-          "type": "bezier",
-          "start": [-1595.1, -850, 0],
-          "control_points": [
-            [-1595.1, -838.1666667, 0],
-            [-1595.1, -826.3333333, -0.0049225]
-          ],
-          "end": [-1595.1, -814.5, -0.0088606]
-        }
-      ]
-    },
-    {
+      "id": "西南立交:西南立交#SW0",
       "from": "西南立交",
-      "to": "SW0",
+      "to": "西南立交",
       "lanes": 3,
       "lane_width": 3.5,
       "speed_range": [0, 16.67],
@@ -16145,6 +15694,22 @@
             [-1609.9, -838.1666667, 0]
           ],
           "end": [-1609.9, -850, 0]
+        },
+        {
+          "type": "arc",
+          "start": [-1609.9, -850, 0],
+          "end": [-1595.1, -850, 0],
+          "center": [-1602.5, -850, 0],
+          "clockwise": false
+        },
+        {
+          "type": "bezier",
+          "start": [-1595.1, -850, 0],
+          "control_points": [
+            [-1595.1, -838.1666667, 0],
+            [-1595.1, -826.3333333, -0.0049225]
+          ],
+          "end": [-1595.1, -814.5, -0.0088606]
         }
       ]
     }
@@ -16613,6 +16178,7 @@
       },
       "edges": [
         {
+          "id": "北口:南口",
           "from": "北口",
           "to": "南口",
           "lanes": 3,
@@ -16627,6 +16193,7 @@
           ]
         },
         {
+          "id": "南口:北口",
           "from": "南口",
           "to": "北口",
           "lanes": 3,
@@ -16641,6 +16208,7 @@
           ]
         },
         {
+          "id": "N.in:北口",
           "from": "N.in",
           "to": "北口",
           "lanes": 3,
@@ -16655,6 +16223,7 @@
           ]
         },
         {
+          "id": "北口:N.out",
           "from": "北口",
           "to": "N.out",
           "lanes": 3,
@@ -16669,6 +16238,7 @@
           ]
         },
         {
+          "id": "E.in:E分流",
           "from": "E.in",
           "to": "E分流",
           "lanes": 3,
@@ -16683,6 +16253,7 @@
           ]
         },
         {
+          "id": "E分流:E内汇",
           "from": "E分流",
           "to": "E内汇",
           "lanes": 3,
@@ -16697,6 +16268,7 @@
           ]
         },
         {
+          "id": "E内汇:E回转",
           "from": "E内汇",
           "to": "E回转",
           "lanes": 3,
@@ -16711,6 +16283,7 @@
           ]
         },
         {
+          "id": "E回转:E外汇",
           "from": "E回转",
           "to": "E外汇",
           "lanes": 3,
@@ -16725,6 +16298,7 @@
           ]
         },
         {
+          "id": "E外汇:W.out",
           "from": "E外汇",
           "to": "W.out",
           "lanes": 3,
@@ -16739,6 +16313,7 @@
           ]
         },
         {
+          "id": "E分流:北口",
           "from": "E分流",
           "to": "北口",
           "lanes": 2,
@@ -16775,6 +16350,7 @@
           ]
         },
         {
+          "id": "北口:E外汇",
           "from": "北口",
           "to": "E外汇",
           "lanes": 2,
@@ -16811,6 +16387,7 @@
           ]
         },
         {
+          "id": "E回转:北口",
           "from": "E回转",
           "to": "北口",
           "lanes": 1,
@@ -16928,6 +16505,7 @@
           ]
         },
         {
+          "id": "北口:E内汇",
           "from": "北口",
           "to": "E内汇",
           "lanes": 1,
@@ -17045,6 +16623,7 @@
           ]
         },
         {
+          "id": "S.in:南口",
           "from": "S.in",
           "to": "南口",
           "lanes": 3,
@@ -17059,6 +16638,7 @@
           ]
         },
         {
+          "id": "南口:S.out",
           "from": "南口",
           "to": "S.out",
           "lanes": 3,
@@ -17073,6 +16653,7 @@
           ]
         },
         {
+          "id": "W.in:W分流",
           "from": "W.in",
           "to": "W分流",
           "lanes": 3,
@@ -17087,6 +16668,7 @@
           ]
         },
         {
+          "id": "W分流:W内汇",
           "from": "W分流",
           "to": "W内汇",
           "lanes": 3,
@@ -17101,6 +16683,7 @@
           ]
         },
         {
+          "id": "W内汇:W回转",
           "from": "W内汇",
           "to": "W回转",
           "lanes": 3,
@@ -17115,6 +16698,7 @@
           ]
         },
         {
+          "id": "W回转:W外汇",
           "from": "W回转",
           "to": "W外汇",
           "lanes": 3,
@@ -17129,6 +16713,7 @@
           ]
         },
         {
+          "id": "W外汇:E.out",
           "from": "W外汇",
           "to": "E.out",
           "lanes": 3,
@@ -17143,6 +16728,7 @@
           ]
         },
         {
+          "id": "W分流:南口",
           "from": "W分流",
           "to": "南口",
           "lanes": 2,
@@ -17179,6 +16765,7 @@
           ]
         },
         {
+          "id": "南口:W外汇",
           "from": "南口",
           "to": "W外汇",
           "lanes": 2,
@@ -17215,6 +16802,7 @@
           ]
         },
         {
+          "id": "W回转:南口",
           "from": "W回转",
           "to": "南口",
           "lanes": 1,
@@ -17332,6 +16920,7 @@
           ]
         },
         {
+          "id": "南口:W内汇",
           "from": "南口",
           "to": "W内汇",
           "lanes": 1,
@@ -17975,6 +17564,7 @@
       },
       "edges": [
         {
+          "id": "N.in:N0",
           "from": "N.in",
           "to": "N0",
           "lanes": 3,
@@ -17989,6 +17579,7 @@
           ]
         },
         {
+          "id": "N0:N1",
           "from": "N0",
           "to": "N1",
           "lanes": 3,
@@ -18007,6 +17598,7 @@
           ]
         },
         {
+          "id": "N1:N2",
           "from": "N1",
           "to": "N2",
           "lanes": 3,
@@ -18025,6 +17617,7 @@
           ]
         },
         {
+          "id": "N2:N3",
           "from": "N2",
           "to": "N3",
           "lanes": 3,
@@ -18043,6 +17636,7 @@
           ]
         },
         {
+          "id": "N3:S.out",
           "from": "N3",
           "to": "S.out",
           "lanes": 3,
@@ -18057,6 +17651,7 @@
           ]
         },
         {
+          "id": "S.in:S0",
           "from": "S.in",
           "to": "S0",
           "lanes": 3,
@@ -18071,6 +17666,7 @@
           ]
         },
         {
+          "id": "S0:南西分",
           "from": "S0",
           "to": "南西分",
           "lanes": 3,
@@ -18085,6 +17681,7 @@
           ]
         },
         {
+          "id": "南西分:西北汇",
           "from": "南西分",
           "to": "西北汇",
           "lanes": 3,
@@ -18126,6 +17723,7 @@
           ]
         },
         {
+          "id": "西北汇:S3",
           "from": "西北汇",
           "to": "S3",
           "lanes": 3,
@@ -18144,6 +17742,7 @@
           ]
         },
         {
+          "id": "S3:N.out",
           "from": "S3",
           "to": "N.out",
           "lanes": 3,
@@ -18158,6 +17757,7 @@
           ]
         },
         {
+          "id": "E.in:E0",
           "from": "E.in",
           "to": "E0",
           "lanes": 3,
@@ -18172,6 +17772,7 @@
           ]
         },
         {
+          "id": "E0:E2",
           "from": "E0",
           "to": "E2",
           "lanes": 3,
@@ -18217,6 +17818,7 @@
           ]
         },
         {
+          "id": "E2:E3",
           "from": "E2",
           "to": "E3",
           "lanes": 3,
@@ -18235,6 +17837,7 @@
           ]
         },
         {
+          "id": "E3:W.out",
           "from": "E3",
           "to": "W.out",
           "lanes": 3,
@@ -18253,6 +17856,7 @@
           ]
         },
         {
+          "id": "W.in:W0",
           "from": "W.in",
           "to": "W0",
           "lanes": 3,
@@ -18271,6 +17875,7 @@
           ]
         },
         {
+          "id": "W0:W1",
           "from": "W0",
           "to": "W1",
           "lanes": 3,
@@ -18289,6 +17894,7 @@
           ]
         },
         {
+          "id": "W1:W3",
           "from": "W1",
           "to": "W3",
           "lanes": 3,
@@ -18334,6 +17940,7 @@
           ]
         },
         {
+          "id": "W3:E.out",
           "from": "W3",
           "to": "E.out",
           "lanes": 3,
@@ -18348,6 +17955,7 @@
           ]
         },
         {
+          "id": "E0:S3",
           "from": "E0",
           "to": "S3",
           "lanes": 1,
@@ -18393,6 +18001,7 @@
           ]
         },
         {
+          "id": "S0:W3",
           "from": "S0",
           "to": "W3",
           "lanes": 1,
@@ -18438,6 +18047,7 @@
           ]
         },
         {
+          "id": "E2:N1",
           "from": "E2",
           "to": "N1",
           "lanes": 1,
@@ -18474,6 +18084,7 @@
           ]
         },
         {
+          "id": "N2:W1",
           "from": "N2",
           "to": "W1",
           "lanes": 1,
@@ -18510,6 +18121,7 @@
           ]
         },
         {
+          "id": "W0:西口分",
           "from": "W0",
           "to": "西口分",
           "lanes": 2,
@@ -18528,6 +18140,7 @@
           ]
         },
         {
+          "id": "西口汇:E3",
           "from": "西口汇",
           "to": "E3",
           "lanes": 2,
@@ -18546,6 +18159,7 @@
           ]
         },
         {
+          "id": "N0:西口汇",
           "from": "N0",
           "to": "西口汇",
           "lanes": 1,
@@ -18573,6 +18187,7 @@
           ]
         },
         {
+          "id": "西口分:N3",
           "from": "西口分",
           "to": "N3",
           "lanes": 1,
@@ -18600,6 +18215,7 @@
           ]
         },
         {
+          "id": "西口分:西北汇",
           "from": "西口分",
           "to": "西北汇",
           "lanes": 1,
@@ -18681,6 +18297,7 @@
           ]
         },
         {
+          "id": "南西分:西口汇",
           "from": "南西分",
           "to": "西口汇",
           "lanes": 1,
@@ -19288,6 +18905,7 @@
       },
       "edges": [
         {
+          "id": "E.in:东北分",
           "from": "E.in",
           "to": "东北分",
           "lanes": 3,
@@ -19307,6 +18925,7 @@
           ]
         },
         {
+          "id": "东北分:东北汇",
           "from": "东北分",
           "to": "东北汇",
           "lanes": 3,
@@ -19325,6 +18944,7 @@
           ]
         },
         {
+          "id": "东北汇:西北分",
           "from": "东北汇",
           "to": "西北分",
           "lanes": 3,
@@ -19343,6 +18963,7 @@
           ]
         },
         {
+          "id": "西北分:西北汇",
           "from": "西北分",
           "to": "西北汇",
           "lanes": 3,
@@ -19361,6 +18982,7 @@
           ]
         },
         {
+          "id": "西北汇:W.out",
           "from": "西北汇",
           "to": "W.out",
           "lanes": 3,
@@ -19380,6 +19002,7 @@
           ]
         },
         {
+          "id": "W.in:西南分",
           "from": "W.in",
           "to": "西南分",
           "lanes": 3,
@@ -19394,6 +19017,7 @@
           ]
         },
         {
+          "id": "西南分:西南汇",
           "from": "西南分",
           "to": "西南汇",
           "lanes": 3,
@@ -19412,6 +19036,7 @@
           ]
         },
         {
+          "id": "西南汇:东南分",
           "from": "西南汇",
           "to": "东南分",
           "lanes": 3,
@@ -19449,6 +19074,7 @@
           ]
         },
         {
+          "id": "东南分:东南汇",
           "from": "东南分",
           "to": "东南汇",
           "lanes": 3,
@@ -19467,6 +19093,7 @@
           ]
         },
         {
+          "id": "东南汇:E.out",
           "from": "东南汇",
           "to": "E.out",
           "lanes": 3,
@@ -19481,6 +19108,7 @@
           ]
         },
         {
+          "id": "N.in:北分",
           "from": "N.in",
           "to": "北分",
           "lanes": 3,
@@ -19495,6 +19123,7 @@
           ]
         },
         {
+          "id": "北分:北汇",
           "from": "北分",
           "to": "北汇",
           "lanes": 3,
@@ -19513,6 +19142,7 @@
           ]
         },
         {
+          "id": "北汇:南分",
           "from": "北汇",
           "to": "南分",
           "lanes": 3,
@@ -19531,6 +19161,7 @@
           ]
         },
         {
+          "id": "南分:南汇",
           "from": "南分",
           "to": "南汇",
           "lanes": 3,
@@ -19549,6 +19180,7 @@
           ]
         },
         {
+          "id": "南汇:S.out",
           "from": "南汇",
           "to": "S.out",
           "lanes": 3,
@@ -19563,6 +19195,7 @@
           ]
         },
         {
+          "id": "S.in:南口分",
           "from": "S.in",
           "to": "南口分",
           "lanes": 3,
@@ -19577,6 +19210,7 @@
           ]
         },
         {
+          "id": "南口分:南口汇",
           "from": "南口分",
           "to": "南口汇",
           "lanes": 3,
@@ -19595,6 +19229,7 @@
           ]
         },
         {
+          "id": "南口汇:北口分",
           "from": "南口汇",
           "to": "北口分",
           "lanes": 3,
@@ -19613,6 +19248,7 @@
           ]
         },
         {
+          "id": "北口分:北口汇",
           "from": "北口分",
           "to": "北口汇",
           "lanes": 3,
@@ -19631,6 +19267,7 @@
           ]
         },
         {
+          "id": "北口汇:N.out",
           "from": "北口汇",
           "to": "N.out",
           "lanes": 3,
@@ -19645,6 +19282,7 @@
           ]
         },
         {
+          "id": "西北分:北汇",
           "from": "西北分",
           "to": "北汇",
           "lanes": 1,
@@ -19699,6 +19337,7 @@
           ]
         },
         {
+          "id": "北口分:东北汇",
           "from": "北口分",
           "to": "东北汇",
           "lanes": 1,
@@ -19753,6 +19392,7 @@
           ]
         },
         {
+          "id": "北分:西北汇",
           "from": "北分",
           "to": "西北汇",
           "lanes": 1,
@@ -19816,6 +19456,7 @@
           ]
         },
         {
+          "id": "东北分:北口汇",
           "from": "东北分",
           "to": "北口汇",
           "lanes": 1,
@@ -19879,6 +19520,7 @@
           ]
         },
         {
+          "id": "南分:西南汇",
           "from": "南分",
           "to": "西南汇",
           "lanes": 1,
@@ -19933,6 +19575,7 @@
           ]
         },
         {
+          "id": "东南分:南口汇",
           "from": "东南分",
           "to": "南口汇",
           "lanes": 1,
@@ -19987,6 +19630,7 @@
           ]
         },
         {
+          "id": "西南分:南汇",
           "from": "西南分",
           "to": "南汇",
           "lanes": 1,
@@ -20050,6 +19694,7 @@
           ]
         },
         {
+          "id": "南口分:东南汇",
           "from": "南口分",
           "to": "东南汇",
           "lanes": 1,
@@ -20431,6 +20076,7 @@
       },
       "edges": [
         {
+          "id": "北:南",
           "from": "北",
           "to": "南",
           "lanes": 2,
@@ -20445,6 +20091,7 @@
           ]
         },
         {
+          "id": "南:北",
           "from": "南",
           "to": "北",
           "lanes": 2,
@@ -20459,6 +20106,7 @@
           ]
         },
         {
+          "id": "N.in:北",
           "from": "N.in",
           "to": "北",
           "lanes": 2,
@@ -20473,6 +20121,7 @@
           ]
         },
         {
+          "id": "北:N.out",
           "from": "北",
           "to": "N.out",
           "lanes": 2,
@@ -20487,6 +20136,7 @@
           ]
         },
         {
+          "id": "E.in:北分",
           "from": "E.in",
           "to": "北分",
           "lanes": 3,
@@ -20501,6 +20151,7 @@
           ]
         },
         {
+          "id": "北分:北汇",
           "from": "北分",
           "to": "北汇",
           "lanes": 3,
@@ -20525,6 +20176,7 @@
           ]
         },
         {
+          "id": "北汇:W.out",
           "from": "北汇",
           "to": "W.out",
           "lanes": 3,
@@ -20539,6 +20191,7 @@
           ]
         },
         {
+          "id": "北分:北",
           "from": "北分",
           "to": "北",
           "lanes": 1,
@@ -20584,6 +20237,7 @@
           ]
         },
         {
+          "id": "北:北汇",
           "from": "北",
           "to": "北汇",
           "lanes": 1,
@@ -20629,6 +20283,7 @@
           ]
         },
         {
+          "id": "S.in:南",
           "from": "S.in",
           "to": "南",
           "lanes": 2,
@@ -20643,6 +20298,7 @@
           ]
         },
         {
+          "id": "南:S.out",
           "from": "南",
           "to": "S.out",
           "lanes": 2,
@@ -20657,6 +20313,7 @@
           ]
         },
         {
+          "id": "W.in:南分",
           "from": "W.in",
           "to": "南分",
           "lanes": 3,
@@ -20671,6 +20328,7 @@
           ]
         },
         {
+          "id": "南分:南汇",
           "from": "南分",
           "to": "南汇",
           "lanes": 3,
@@ -20695,6 +20353,7 @@
           ]
         },
         {
+          "id": "南汇:E.out",
           "from": "南汇",
           "to": "E.out",
           "lanes": 3,
@@ -20709,6 +20368,7 @@
           ]
         },
         {
+          "id": "南分:南",
           "from": "南分",
           "to": "南",
           "lanes": 1,
@@ -20754,6 +20414,7 @@
           ]
         },
         {
+          "id": "南:南汇",
           "from": "南",
           "to": "南汇",
           "lanes": 1,
@@ -21325,6 +20986,7 @@
       },
       "edges": [
         {
+          "id": "W.in:西南分",
           "from": "W.in",
           "to": "西南分",
           "lanes": 3,
@@ -21339,6 +21001,7 @@
           ]
         },
         {
+          "id": "西南分:西分",
           "from": "西南分",
           "to": "西分",
           "lanes": 3,
@@ -21353,6 +21016,7 @@
           ]
         },
         {
+          "id": "西分:东汇",
           "from": "西分",
           "to": "东汇",
           "lanes": 3,
@@ -21422,6 +21086,7 @@
           ]
         },
         {
+          "id": "东汇:东南汇",
           "from": "东汇",
           "to": "东南汇",
           "lanes": 3,
@@ -21440,6 +21105,7 @@
           ]
         },
         {
+          "id": "东南汇:E.out",
           "from": "东南汇",
           "to": "E.out",
           "lanes": 3,
@@ -21454,6 +21120,7 @@
           ]
         },
         {
+          "id": "E.in:东分",
           "from": "E.in",
           "to": "东分",
           "lanes": 3,
@@ -21472,6 +21139,7 @@
           ]
         },
         {
+          "id": "东分:东南环分",
           "from": "东分",
           "to": "东南环分",
           "lanes": 3,
@@ -21533,6 +21201,7 @@
           ]
         },
         {
+          "id": "东南环分:西内汇",
           "from": "东南环分",
           "to": "西内汇",
           "lanes": 3,
@@ -21556,6 +21225,7 @@
           ]
         },
         {
+          "id": "西内汇:西汇",
           "from": "西内汇",
           "to": "西汇",
           "lanes": 3,
@@ -21570,6 +21240,7 @@
           ]
         },
         {
+          "id": "西汇:W.out",
           "from": "西汇",
           "to": "W.out",
           "lanes": 3,
@@ -21584,6 +21255,7 @@
           ]
         },
         {
+          "id": "N.in:北分",
           "from": "N.in",
           "to": "北分",
           "lanes": 3,
@@ -21598,6 +21270,7 @@
           ]
         },
         {
+          "id": "北分:西环汇",
           "from": "北分",
           "to": "西环汇",
           "lanes": 3,
@@ -21616,6 +21289,7 @@
           ]
         },
         {
+          "id": "西环汇:南汇",
           "from": "西环汇",
           "to": "南汇",
           "lanes": 3,
@@ -21657,6 +21331,7 @@
           ]
         },
         {
+          "id": "南汇:S.out",
           "from": "南汇",
           "to": "S.out",
           "lanes": 3,
@@ -21675,6 +21350,7 @@
           ]
         },
         {
+          "id": "S.in:南分",
           "from": "S.in",
           "to": "南分",
           "lanes": 3,
@@ -21689,6 +21365,7 @@
           ]
         },
         {
+          "id": "南分:南西分",
           "from": "南分",
           "to": "南西分",
           "lanes": 3,
@@ -21707,6 +21384,7 @@
           ]
         },
         {
+          "id": "南西分:北汇",
           "from": "南西分",
           "to": "北汇",
           "lanes": 3,
@@ -21752,6 +21430,7 @@
           ]
         },
         {
+          "id": "北汇:N.out",
           "from": "北汇",
           "to": "N.out",
           "lanes": 3,
@@ -21766,6 +21445,7 @@
           ]
         },
         {
+          "id": "西南分:南汇",
           "from": "西南分",
           "to": "南汇",
           "lanes": 1,
@@ -21847,6 +21527,7 @@
           ]
         },
         {
+          "id": "南分:东南汇",
           "from": "南分",
           "to": "东南汇",
           "lanes": 1,
@@ -21928,6 +21609,7 @@
           ]
         },
         {
+          "id": "北分:北西分",
           "from": "北分",
           "to": "北西分",
           "lanes": 2,
@@ -21946,6 +21628,7 @@
           ]
         },
         {
+          "id": "东北汇:北汇",
           "from": "东北汇",
           "to": "北汇",
           "lanes": 2,
@@ -21964,6 +21647,7 @@
           ]
         },
         {
+          "id": "北西分:西汇",
           "from": "北西分",
           "to": "西汇",
           "lanes": 2,
@@ -22009,6 +21693,7 @@
           ]
         },
         {
+          "id": "东分:东北汇",
           "from": "东分",
           "to": "东北汇",
           "lanes": 2,
@@ -22054,6 +21739,7 @@
           ]
         },
         {
+          "id": "北西分:东汇",
           "from": "北西分",
           "to": "东汇",
           "lanes": 1,
@@ -22144,6 +21830,7 @@
           ]
         },
         {
+          "id": "西分:东北汇",
           "from": "西分",
           "to": "东北汇",
           "lanes": 1,
@@ -22225,6 +21912,7 @@
           ]
         },
         {
+          "id": "东南环分:西环汇",
           "from": "东南环分",
           "to": "西环汇",
           "lanes": 1,
@@ -22261,6 +21949,7 @@
           ]
         },
         {
+          "id": "南西分:西内汇",
           "from": "南西分",
           "to": "西内汇",
           "lanes": 1,
@@ -22904,6 +22593,7 @@
       },
       "edges": [
         {
+          "id": "E.in:E分",
           "from": "E.in",
           "to": "E分",
           "lanes": 3,
@@ -22918,6 +22608,7 @@
           ]
         },
         {
+          "id": "E分:E入环",
           "from": "E分",
           "to": "E入环",
           "lanes": 1,
@@ -22936,6 +22627,7 @@
           ]
         },
         {
+          "id": "E汇:E.out",
           "from": "E汇",
           "to": "E.out",
           "lanes": 3,
@@ -22950,6 +22642,7 @@
           ]
         },
         {
+          "id": "E出环:E汇",
           "from": "E出环",
           "to": "E汇",
           "lanes": 1,
@@ -22968,6 +22661,7 @@
           ]
         },
         {
+          "id": "E分:W汇",
           "from": "E分",
           "to": "W汇",
           "lanes": 3,
@@ -23000,6 +22694,7 @@
           ]
         },
         {
+          "id": "E出环:E入环",
           "from": "E出环",
           "to": "E入环",
           "lanes": 2,
@@ -23016,6 +22711,7 @@
           ]
         },
         {
+          "id": "E入环:N出环",
           "from": "E入环",
           "to": "N出环",
           "lanes": 2,
@@ -23032,6 +22728,7 @@
           ]
         },
         {
+          "id": "N.in:N分",
           "from": "N.in",
           "to": "N分",
           "lanes": 3,
@@ -23046,6 +22743,7 @@
           ]
         },
         {
+          "id": "N分:N入环",
           "from": "N分",
           "to": "N入环",
           "lanes": 1,
@@ -23064,6 +22762,7 @@
           ]
         },
         {
+          "id": "N汇:N.out",
           "from": "N汇",
           "to": "N.out",
           "lanes": 3,
@@ -23078,6 +22777,7 @@
           ]
         },
         {
+          "id": "N出环:N汇",
           "from": "N出环",
           "to": "N汇",
           "lanes": 1,
@@ -23096,6 +22796,7 @@
           ]
         },
         {
+          "id": "N分:S汇",
           "from": "N分",
           "to": "S汇",
           "lanes": 3,
@@ -23128,6 +22829,7 @@
           ]
         },
         {
+          "id": "N出环:N入环",
           "from": "N出环",
           "to": "N入环",
           "lanes": 2,
@@ -23144,6 +22846,7 @@
           ]
         },
         {
+          "id": "N入环:W出环",
           "from": "N入环",
           "to": "W出环",
           "lanes": 2,
@@ -23160,6 +22863,7 @@
           ]
         },
         {
+          "id": "W.in:W分",
           "from": "W.in",
           "to": "W分",
           "lanes": 3,
@@ -23174,6 +22878,7 @@
           ]
         },
         {
+          "id": "W分:W入环",
           "from": "W分",
           "to": "W入环",
           "lanes": 1,
@@ -23192,6 +22897,7 @@
           ]
         },
         {
+          "id": "W汇:W.out",
           "from": "W汇",
           "to": "W.out",
           "lanes": 3,
@@ -23206,6 +22912,7 @@
           ]
         },
         {
+          "id": "W出环:W汇",
           "from": "W出环",
           "to": "W汇",
           "lanes": 1,
@@ -23224,6 +22931,7 @@
           ]
         },
         {
+          "id": "W分:E汇",
           "from": "W分",
           "to": "E汇",
           "lanes": 3,
@@ -23256,6 +22964,7 @@
           ]
         },
         {
+          "id": "W出环:W入环",
           "from": "W出环",
           "to": "W入环",
           "lanes": 2,
@@ -23272,6 +22981,7 @@
           ]
         },
         {
+          "id": "W入环:S出环",
           "from": "W入环",
           "to": "S出环",
           "lanes": 2,
@@ -23288,6 +22998,7 @@
           ]
         },
         {
+          "id": "S.in:S分",
           "from": "S.in",
           "to": "S分",
           "lanes": 3,
@@ -23302,6 +23013,7 @@
           ]
         },
         {
+          "id": "S分:S入环",
           "from": "S分",
           "to": "S入环",
           "lanes": 1,
@@ -23320,6 +23032,7 @@
           ]
         },
         {
+          "id": "S汇:S.out",
           "from": "S汇",
           "to": "S.out",
           "lanes": 3,
@@ -23334,6 +23047,7 @@
           ]
         },
         {
+          "id": "S出环:S汇",
           "from": "S出环",
           "to": "S汇",
           "lanes": 1,
@@ -23352,6 +23066,7 @@
           ]
         },
         {
+          "id": "S分:N汇",
           "from": "S分",
           "to": "N汇",
           "lanes": 3,
@@ -23384,6 +23099,7 @@
           ]
         },
         {
+          "id": "S出环:S入环",
           "from": "S出环",
           "to": "S入环",
           "lanes": 2,
@@ -23400,6 +23116,7 @@
           ]
         },
         {
+          "id": "S入环:E出环",
           "from": "S入环",
           "to": "E出环",
           "lanes": 2,

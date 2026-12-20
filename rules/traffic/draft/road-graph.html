@@ -975,8 +975,10 @@ function readGraph(data){
     }
     for(const spec of graph.edges){
       check(nodes.has(spec?.from)&&nodes.has(spec?.to),"道路端点未定义 "+spec?.from+" → "+spec?.to);
-      const id=spec.from+":"+spec.to;
-      check(!roads.has(id),"重复的道路 "+id);
+      // 同一节点可有多条回转道路。旧图未指定 id 时仍使用端点生成的键。
+      const id=spec.id===undefined ? spec.from+":"+spec.to : spec.id;
+      check(typeof id==="string"&&id.trim().length>0,"道路 id 应为非空字符串。");
+      check(!roads.has(id),"道路 id 重复 "+id+"，请为同起终点的道路分别指定唯一 id。");
       const w=spec.lane_width,n=laneCount(spec.lanes,id+".lanes");
       check(Number.isFinite(w)&&w>0,id+" 的 lane_width 无效。");
       if(spec.speed_range!=null)check(Array.isArray(spec.speed_range)&&spec.speed_range.length===2&&spec.speed_range.every(v=>Number.isFinite(v)&&v>=0)&&spec.speed_range[1]>=spec.speed_range[0],id+" 的 speed_range 范围无效。");
