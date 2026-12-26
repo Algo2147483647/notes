@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大兴机场 · 大框架、中央天窗与端头收边解析蓝图</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    svg#fig {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      --sw-outer: 2.0px;
+      --sw-inner: 1.55px;
+      --sw-L: 0.95px;
+      --sw-sky: 0.85px;
+      --sw-aux: 0.75px;
+      --sw-axis: 0.65px;
+    }
+    svg#fig:active { cursor: grabbing; }
+    svg#fig path, svg#fig line, svg#fig circle {
+      vector-effect: non-scaling-stroke;
+    }
+  </style>
+</head>
+<body>
+  <svg id="fig" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="北京大兴国际机场分类着色边界与核心辅助构造线解析蓝图"></svg>
+
+  <script>
+  (() => {
+    const SQ3 = Math.sqrt(3);
+    const SQ2 = Math.sqrt(2);
+    const DEG = Math.PI / 180;
+    const NS = 'http://www.w3.org/2000/svg';
+
+    // --- 1. Analytic Equations (大兴机场-顶.md + 高清实测 r=0 相切圆弧收边) ---
+    const S_U = (V) => 0.6 + 4.0 * Math.log(2.0 * Math.cosh((SQ3 / 4.0) * V));
+    const L_U = (V) => 2.0 / 7.0 + 2.0 * SQ3 * Math.log(2.0 * Math.cosh(V / 2.0));
+    const E_bay_U = (V) => 15.2 + (V * V) / (8.0 * SQ3);
+    const logaddexp = (a, b) => { const m = Math.max(a, b); return m + Math.log(Math.exp(a - m) + Math.exp(b - m)); };
+
+    function Y_north(s) {
+      const L1 = 22.35 - 0.2 * s;
+      const L2 = -31.39 + 1.5 * s;
+      const Rv = 8.27;
+      return Rv * logaddexp(L1 / Rv, L2 / Rv) + 3.28 * Math.log(1.0 - Math.exp(-(s - 0.3) / 2.04));
+    }
+    function vEbayArm(u) {
+      const V = -4.0 + 4.0 * Math.sqrt(Math.max(0, 1.0 - 7.6 * SQ3 + u));
+      const U = 15.2 + (V * V) / (8.0 * SQ3);
+      return (U - SQ3 * V) * 0.5;
+    }
+
+    const B0_u = (v) => -1.0 / 16.0 + SQ2 * Math.log(2.0 * Math.cosh(v / SQ2));
+    const B1_u = (v) => 16.0 / 9.0 + 0.4 * v * v;
+    const B2_u = (v) => 2.7 + 0.5 * v * v;
+    const B3_u = (v) => 4.42 + (1.0 / 3.0) * v * v;
+    const Blue_v = (u) => 0.75 * (u - 3.75) * (u - 3.75);
+
+    const rot = (x, y, deg) => { const a = deg * DEG, c = Math.cos(a), s = Math.sin(a); return [c * x - s * y, s * x + c * y]; };
+    const armToVal = (u, v) => [(SQ3 * u - v) * 0.5, (u + SQ3 * v) * 0.5];
+    function bisect(fn, a, b, iters = 64) {
+      let fa = fn(a);
+      for (let i = 0; i < iters; i++) {
+        const m = 0.5 * (a + b), fm = fn(m);
+        if ((fa <= 0 && fm <= 0) || (fa >= 0 && fm >= 0)) { a = m; fa = fm; } else { b = m; }
+      }
+      return 0.5 * (a + b);
+    }
+
+    // --- 2. Central Skylight Exact Bounds ---
+    const u0_B0 = B0_u(0);
+    const v_B1_val = -bisect((v) => B1_u(v) + SQ3 * v, -2.165, 0);
+    const v_B0_S = -bisect((v) => { const [U, V] = armToVal(B0_u(v), v); return U - S_U(V); }, -5.0, -0.5);
+    const v_B2_L = -bisect((v) => { const [U, V] = armToVal(B2_u(v), v); return U - L_U(V); }, -2.5, 0);
+    const u_Blue_L = bisect((u) => { const [U, V] = armToVal(u, -Blue_v(u)); return U - L_U(V); }, 3.76, 6.0);
+    const v_B3_S = -bisect((v) => { const [U, V] = armToVal(B3_u(v), v); return U - S_U(V); }, -2.0, 0);
+
+    // --- 3. Finger-Tip Exact 4-Part Decomposition (r = 0 sharp 90° corner + tangent circular arc) ---
+    const TIP = {
+      mIn: 0.1800,
+      uK: 39.465,
+      rIn: 0.775,
+      uC: 49.686,
+      y0: 3.794,
+      mRel: 0.0537,
+      rArc: 2.457,
+      uJoinIn: 20.0,
+      uJoinOut: 26.0
+    };
+    const alpha = Math.atan(TIP.mIn), ca = Math.cos(alpha), sa = Math.sin(alpha);
+    const vInArm = (u) => 0.3 + TIP.rIn * logaddexp(0, (TIP.mIn * (u - TIP.uK)) / TIP.rIn);
+    const vC = vInArm(TIP.uC);
+    const nRel = Math.sqrt(1 + TIP.mRel * TIP.mRel);
+    const xc = -TIP.rArc;
+    const yc = TIP.y0 - TIP.mRel * TIP.rArc - TIP.rArc * nRel;
+    const xt = xc - (TIP.rArc * TIP.mRel) / nRel;
+    const yt = yc + TIP.rArc / nRel;
+    const uCenter = TIP.uC + xc * ca - yc * sa;
+    const vCenter = vC + xc * sa + yc * ca;
+    const uFrontTan = TIP.uC - yc * sa;
+    const vFrontTan = vC + yc * ca;
+    const uOutTan = TIP.uC + xt * ca - yt * sa;
+    const vOutTan = vC + xt * sa + yt * ca;
+    const mOutArm = (sa + TIP.mRel * ca) / (ca - TIP.mRel * sa);
+    const vOutLineArm = (u) => vOutTan + mOutArm * (u - uOutTan);
+
+    const northArmSamples = [];
+    for (let i = 0; i <= 300; i++) {
+      const s = 12.0 + 30.0 * (i / 300), y = Y_north(s);
+      northArmSamples.push([(SQ3 * s + y) * 0.5, (-s + SQ3 * y) * 0.5]);
+    }
+    function vNorthArm(u) {
+      let lo = 0, hi = northArmSamples.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (northArmSamples[mid][0] < u) lo = mid; else hi = mid; }
+      const [u0, v0] = northArmSamples[lo], [u1, v1] = northArmSamples[hi];
+      return v0 + ((u - u0) / Math.max(1e-9, u1 - u0)) * (v1 - v0);
+    }
+
+    function buildTipHalf(isNorthWing) {
+      // Part 1: Inner swallowtail LogSumExp flare (uJoinIn -> uC)
+      const innerPts = [];
+      for (let i = 0; i <= 70; i++) { const u = TIP.uJoinIn + (TIP.uC - TIP.uJoinIn) * (i / 70); innerPts.push([u, vInArm(u)]); }
+      // Part 2: Front straight perpendicular cut (sharp 90° corner -> arc tangency)
+      const frontSeg = [[TIP.uC, vC], [uFrontTan, vFrontTan]];
+      // Part 3: Pure tangent circular arc fillet (R_arc = 2.457 r0)
+      const arcPts = [[uFrontTan, vFrontTan]];
+      const thEnd = Math.atan2(yt - yc, xt - xc);
+      for (let i = 1; i <= 56; i++) {
+        const th = thEnd * (i / 56);
+        const ax = xc + TIP.rArc * Math.cos(th), ay = yc + TIP.rArc * Math.sin(th);
+        arcPts.push([TIP.uC + ax * ca - ay * sa, vC + ax * sa + ay * ca]);
+      }
+      // Part 4: Outer flare Softmax transition (uOutTan -> uJoinOut)
+      const outerPts = [[uOutTan, vOutTan]];
+      const Rb = 0.40;
+      for (let i = 1; i <= 65; i++) {
+        const u = uOutTan + (TIP.uJoinOut - uOutTan) * (i / 65);
+        const vBase = isNorthWing ? vNorthArm(u) : vEbayArm(u);
+        outerPts.push([u, Rb * logaddexp(vBase / Rb, vOutLineArm(u) / Rb)]);
+      }
+      return { innerPts, frontSeg, arcPts, outerPts };
+    }
+    const tipStd = buildTipHalf(false), tipNorth = buildTipHalf(true);
+
+    const Y_NORTH_SKY = 17.6;
+    const V_S_j = bisect((V) => (SQ3 * S_U(V) + V) * 0.5 - TIP.uJoinIn, 0, 35);
+    const V_L_j = bisect((V) => (SQ3 * L_U(V) + V) * 0.5 - TIP.uJoinIn, 0, 35);
+    const V_P_j = bisect((V) => (SQ3 * E_bay_U(V) + V) * 0.5 - TIP.uJoinOut, 0, 25);
+    const s_N_j = bisect((s) => (SQ3 * s + Y_north(s)) * 0.5 - TIP.uJoinOut, 5, 45);
+    const s_N_joinS = bisect((s) => { const y = Y_north(s); return (s + SQ3 * y) * 0.5 - S_U((-SQ3 * s + y) * 0.5); }, 0.31, 0.45);
+    const y_N_joinS = Y_north(s_N_joinS);
+    const V_S60_join = (-SQ3 * s_N_joinS + y_N_joinS) * 0.5;
+    const V_S60_nSky = bisect((V) => (SQ3 * S_U(V) + V) * 0.5 - Y_NORTH_SKY, 0, 30);
+    const V_L60_nSky = bisect((V) => (SQ3 * L_U(V) + V) * 0.5 - Y_NORTH_SKY, 0, 30);
+
+    const el = (tag, attrs = {}, parent = null) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+    const sample = (a, b, n, fn) => { const out = []; for (let i = 0; i <= n; i++) out.push(fn(a + (b - a) * (i / n))); return out; };
+    const toPath = (pts, close = false) => {
+      let d = '';
+      for (let i = 0; i < pts.length; i++) d += (i === 0 ? 'M' : 'L') + pts[i][0].toFixed(4) + ',' + (-pts[i][1]).toFixed(4);
+      return close ? d + 'Z' : d;
+    };
+    const xform = (pts, deg, sgn) => pts.map(([u, v]) => rot(u, v * sgn, deg));
+    const mirrorX = (pts) => pts.map(([x, y]) => [-x, y]);
+
+    // Distinct color palette for EVERY distinct boundary curve family!
+    const COL = {
+      S:         '#7c3aed', // 紫：内框架 LogSumExp (R=2, ±30°)
+      Ebay:      '#1d4ed8', // 钴蓝：标准 4 瓣外框架纯抛物线
+      Etop:      '#b42318', // 朱红：北部 2 瓣三墙 LogSumExp
+      tipIn:     '#db2777', // 玫红：端头内燕尾 LogSumExp 过渡
+      tipOut:    '#0891b2', // 青蓝：端头外张 Softmax 过渡
+      tipArc:    '#ea580c', // 琥珀橙：端头纯相切圆弧 Fillet (R=2.46)
+      tipFront:  '#111827', // 墨黑：端头 r=0 垂直直线切边
+      L:         '#059669', // 翠绿：天窗绿线 L (R=√3)
+      B0:        '#d97706', // 金黄：天窗黄线 B0 (R=1, ±45°)
+      Bred:      '#dc2626', // 红：天窗红拱 B1, B2, B3
+      Blue:      '#2563eb', // 蓝：天窗蓝脊 + 哥特分叉
+      skyBg:     '#0ea5e9'
+    };
+
+    const svg = document.getElementById('fig');
+
+    // Assemble closed petal polygons for soft background tints
+    function buildStandardPoly(deg) {
+      const armM = (deg - 30 + 360) % 360, armP = (deg + 30) % 360;
+      const inM = xform([...tipStd.innerPts].reverse(), armM, +1);
+      const sMid = sample(-V_S_j, V_S_j, 110, (V) => rot(S_U(V), V, deg));
+      const inP = xform(tipStd.innerPts, armP, -1);
+      const frP = xform(tipStd.frontSeg, armP, -1);
+      const arP = xform(tipStd.arcPts, armP, -1);
+      const ouP = xform(tipStd.outerPts, armP, -1);
+      const pMid = sample(V_P_j, -V_P_j, 110, (V) => rot(E_bay_U(V), V, deg));
+      const ouM = xform([...tipStd.outerPts].reverse(), armM, +1);
+      const arM = xform([...tipStd.arcPts].reverse(), armM, +1);
+      const frM = xform([...tipStd.frontSeg].reverse(), armM, +1);
+      return {
+        poly: [...inM, ...sMid, ...inP, ...frP, ...arP, ...ouP, ...pMid, ...ouM, ...arM, ...frM],
+        innerChain: [...inM, ...sMid, ...inP]
+      };
+    }
+    const stdPetals = [0, 180, 240, 300].map((d) => ({ deg: d, ...buildStandardPoly(d) }));
+    const s60Full = sample(-V_S_j, V_S60_join, 110, (V) => rot(S_U(V), V, 60));
+    const nTopFull = sample(s_N_joinS, s_N_j, 150, (s) => [s, Y_north(s)]);
+    const northRPoly = [
+      ...xform([...tipNorth.innerPts].reverse(), 30, +1),
+      ...s60Full,
+      ...nTopFull,
+      ...xform([...tipNorth.outerPts].reverse(), 30, +1),
+      ...xform([...tipNorth.arcPts].reverse(), 30, +1),
+      ...xform([...tipNorth.frontSeg].reverse(), 30, +1)
+    ];
+    const northRInner = [
+      ...xform([...tipNorth.innerPts].reverse(), 30, +1),
+      ...sample(-V_S_j, V_S60_nSky, 120, (V) => rot(S_U(V), V, 60))
+    ];
+    const northLInner = mirrorX(northRInner).reverse();
+
+    // =========================================================================
+    // LAYER 0: Soft Region Fills (Skylight Glass + 6 Roof Petals)
+    // =========================================================================
+    const skyPoly = [
+      ...stdPetals[0].innerChain,
+      ...northRInner,
+      ...northLInner,
+      ...stdPetals[1].innerChain,
+      ...stdPetals[2].innerChain,
+      ...stdPetals[3].innerChain
+    ];
+    el('path', { d: toPath(skyPoly, true), fill: COL.skyBg, opacity: '0.075' }, svg);
+    const gFill = el('g', { opacity: '0.055' }, svg);
+    for (const p of stdPetals) el('path', { d: toPath(p.poly, true), fill: COL.Ebay }, gFill);
+    el('path', { d: toPath(northRPoly, true), fill: COL.Etop }, gFill);
+    el('path', { d: toPath(mirrorX(northRPoly), true), fill: COL.Etop }, gFill);
+
+    // =========================================================================
+    // LAYER 1: Core Geometric Construction / Auxiliary Lines (核心辅助线)
+    // =========================================================================
+    const gAux = el('g', { fill: 'none', 'stroke-linecap': 'round' }, svg);
+
+    // 1a. 6 Arm axes (30°,90°..330°) & 6 Valley axes (0°,60°..300°) + Unit circle r0 = 1
+    const gAxes = el('g', { stroke: '#94a3b8', 'stroke-width': 'var(--sw-axis)', 'stroke-dasharray': '5 4', opacity: '0.52' }, gAux);
+    for (const deg of [30, 90, 150, 210, 270, 330]) {
+      const [x2, y2] = rot(deg === 90 ? 23 : 52.5, 0, deg);
+      el('line', { x1: 0, y1: 0, x2: x2.toFixed(3), y2: (-y2).toFixed(3) }, gAxes);
+    }
+    const gVal = el('g', { stroke: '#cbd5e1', 'stroke-width': 'var(--sw-axis)', 'stroke-dasharray': '2 4', opacity: '0.55' }, gAux);
+    for (const deg of [0, 60, 120, 180, 240, 300]) {
+      const [x2, y2] = rot(deg === 60 || deg === 120 ? 24 : 22, 0, deg);
+      el('line', { x1: 0, y1: 0, x2: x2.toFixed(3), y2: (-y2).toFixed(3) }, gVal);
+    }
+    el('circle', { cx: 0, cy: 0, r: 1.0, stroke: '#64748b', 'stroke-width': 'var(--sw-aux)', 'stroke-dasharray': '2.5 2.5', opacity: '0.55' }, gAux);
+
+    // 1b. Central Skylight construction walls: ±30° corridor walls (S) & ±45° orthogonal walls (B0) on primary sector
+    const gSkyAux = el('g', { 'stroke-width': 'var(--sw-aux)', 'stroke-dasharray': '3.5 2.5', opacity: '0.45' }, gAux);
+    // ±30° walls for all 6 arms (offset ±0.3 from arm centerline, starting from valley intersection)
+    for (const deg of [30, 90, 150, 210, 270, 330]) {
+      const rEnd = deg === 90 ? 18.5 : 39.5;
+      for (const sgn of [+1, -1]) {
+        const a = rot(0.52, 0.3 * sgn, deg), b = rot(rEnd, 0.3 * sgn, deg);
+        el('line', { x1: a[0].toFixed(3), y1: (-a[1]).toFixed(3), x2: b[0].toFixed(3), y2: (-b[1]).toFixed(3), stroke: COL.S, opacity: '0.32' }, gSkyAux);
+      }
+    }
+    // ±45° orthogonal walls for B0 on arm 30°
+    const b0o = rot(-1 / 16, 0, 30), b0p = rot(-1 / 16 + 4.4, 4.4, 30), b0m = rot(-1 / 16 + 4.4, -4.4, 30);
+    el('line', { x1: b0o[0].toFixed(3), y1: (-b0o[1]).toFixed(3), x2: b0p[0].toFixed(3), y2: (-b0p[1]).toFixed(3), stroke: COL.B0, opacity: '0.6' }, gSkyAux);
+    el('line', { x1: b0o[0].toFixed(3), y1: (-b0o[1]).toFixed(3), x2: b0m[0].toFixed(3), y2: (-b0m[1]).toFixed(3), stroke: COL.B0, opacity: '0.6' }, gSkyAux);
+
+    // 1c. Standard Outer Parabola E_bay core construction: focus z_f, directrix U_d, V = ±12 parallel tangent points
+    const pFocus = 2.0 * SQ3; // p = 2√3 ≈ 3.4641 -> U(V) = 15.2 + V^2/(4p)
+    const gBayAux = el('g', { stroke: COL.Ebay, 'stroke-width': 'var(--sw-aux)', opacity: '0.45' }, gAux);
+    for (const deg of [0, 180, 240, 300]) {
+      // Focus dot z_f = 15.2 + 2√3
+      const [fx, fy] = rot(15.2 + pFocus, 0, deg);
+      el('circle', { cx: fx.toFixed(3), cy: (-fy).toFixed(3), r: '0.38', fill: COL.Ebay, stroke: 'none', opacity: '0.75' }, gAux);
+      // Directrix line U_d = 15.2 - 2√3
+      const dA = rot(15.2 - pFocus, -12.5, deg), dB = rot(15.2 - pFocus, 12.5, deg);
+      el('line', { x1: dA[0].toFixed(3), y1: (-dA[1]).toFixed(3), x2: dB[0].toFixed(3), y2: (-dB[1]).toFixed(3), 'stroke-dasharray': '3 3', opacity: '0.32' }, gBayAux);
+      // V = ±12 tangent markers (where parabola tangent is strictly parallel to ±30° corridors!)
+      for (const sgn of [+1, -1]) {
+        const [tx, ty] = rot(E_bay_U(12), 12 * sgn, deg);
+        el('circle', { cx: tx.toFixed(3), cy: (-ty).toFixed(3), r: '0.32', fill: '#ffffff', stroke: COL.Ebay, 'stroke-width': '1.2', opacity: '0.85' }, gAux);
+      }
+    }
+
+    // 1d. North Outer Framework E_top core construction: 3 straight walls (s=±0.3, L1, L2)
+    const gNorthAux = el('g', { stroke: COL.Etop, 'stroke-width': 'var(--sw-aux)', 'stroke-dasharray': '4 3', opacity: '0.42' }, gAux);
+    for (const sgn of [+1, -1]) {
+      // Wall 0: s = ±0.3
+      el('line', { x1: (0.3 * sgn).toFixed(3), y1: -9.0, x2: (0.3 * sgn).toFixed(3), y2: -23.0 }, gNorthAux);
+      // Wall 1: L1(s) = 22.35 - 0.2 s
+      el('line', { x1: (0.3 * sgn).toFixed(3), y1: -(22.35 - 0.06), x2: (35.0 * sgn).toFixed(3), y2: -(22.35 - 7.0) }, gNorthAux);
+      // Wall 2: L2(s) = -31.39 + 1.5 s
+      el('line', { x1: (25.0 * sgn).toFixed(3), y1: -(-31.39 + 37.5), x2: (39.0 * sgn).toFixed(3), y2: -(-31.39 + 58.5) }, gNorthAux);
+    }
+
+    // 1e. Finger-Tip Core Construction (all 10 blades):
+    //   - Circle center (+) + 2 perpendicular radii to exact tangency points
+    //   - Inner swallowtail straight wall asymptote & outer flare straight tangent line
+    //   - Exact 90° right-angle symbol at the r = 0 sharp corner
+    const gTipAux = el('g', { 'stroke-width': 'var(--sw-aux)' }, gAux);
+    for (const deg of [30, 150, 210, 270, 330]) {
+      for (const sgn of [+1, -1]) {
+        const P = (u, v) => rot(u, v * sgn, deg);
+        const C = P(uCenter, vCenter);
+        const Tf = P(uFrontTan, vFrontTan);
+        const To = P(uOutTan, vOutTan);
+        const K = P(TIP.uC, vC);
+
+        // Radii from circle center to both tangency points
+        el('line', { x1: C[0].toFixed(3), y1: (-C[1]).toFixed(3), x2: Tf[0].toFixed(3), y2: (-Tf[1]).toFixed(3), stroke: COL.tipArc, 'stroke-dasharray': '2.5 2', opacity: '0.52' }, gTipAux);
+        el('line', { x1: C[0].toFixed(3), y1: (-C[1]).toFixed(3), x2: To[0].toFixed(3), y2: (-To[1]).toFixed(3), stroke: COL.tipArc, 'stroke-dasharray': '2.5 2', opacity: '0.52' }, gTipAux);
+
+        // Crosshair at circle center
+        const cr = 0.36;
+        el('line', { x1: (C[0] - cr).toFixed(3), y1: (-C[1]).toFixed(3), x2: (C[0] + cr).toFixed(3), y2: (-C[1]).toFixed(3), stroke: COL.tipArc, opacity: '0.78' }, gTipAux);
+        el('line', { x1: C[0].toFixed(3), y1: (-C[1] - cr).toFixed(3), x2: C[0].toFixed(3), y2: (-C[1] + cr).toFixed(3), stroke: COL.tipArc, opacity: '0.78' }, gTipAux);
+
+        // Inner swallowtail asymptote straight wall (m_in = 0.18 from uK = 39.465)
+        const inA = P(TIP.uK, 0.3), inB = P(TIP.uC + 1.2, 0.3 + TIP.mIn * (TIP.uC + 1.2 - TIP.uK));
+        el('line', { x1: inA[0].toFixed(3), y1: (-inA[1]).toFixed(3), x2: inB[0].toFixed(3), y2: (-inB[1]).toFixed(3), stroke: COL.tipIn, 'stroke-dasharray': '3 2.5', opacity: '0.45' }, gTipAux);
+
+        // Outer flare straight tangent line extending past tangency to virtual sharp corner with front wall
+        const outA = P(36.0, vOutLineArm(36.0));
+        const outVirt = P(TIP.uC - TIP.y0 * sa, vC + TIP.y0 * ca);
+        el('line', { x1: outA[0].toFixed(3), y1: (-outA[1]).toFixed(3), x2: outVirt[0].toFixed(3), y2: (-outVirt[1]).toFixed(3), stroke: COL.tipOut, 'stroke-dasharray': '3 2.5', opacity: '0.42' }, gTipAux);
+        // Front wall dashed extension to virtual corner
+        el('line', { x1: Tf[0].toFixed(3), y1: (-Tf[1]).toFixed(3), x2: outVirt[0].toFixed(3), y2: (-outVirt[1]).toFixed(3), stroke: COL.tipFront, 'stroke-dasharray': '2.5 2.5', opacity: '0.32' }, gTipAux);
+
+        // Small 90° right-angle mark inside the sharp corner K (r = 0)
+        const sq = 0.42;
+        const r1 = P(TIP.uC - sq * ca, vC - sq * sa);
+        const r2 = P(TIP.uC - sq * ca - sq * sa, vC - sq * sa + sq * ca);
+        const r3 = P(TIP.uC - sq * sa, vC + sq * ca);
+        el('path', { d: toPath([r1, r2, r3]), stroke: COL.tipFront, opacity: '0.65' }, gTipAux);
+      }
+    }
+
+    // =========================================================================
+    // LAYER 2: Central Skylight Primitives (Green L + Yellow B0 + Red B1-3 + Blue)
+    // =========================================================================
+    const vLInArm = (u) => vInArm(u) - (0.3 - 1.0 / 7.0);
+    const lTipPts = sample(TIP.uJoinIn, TIP.uC - 0.5, 55, (u) => [u, vLInArm(u)]);
+    const gL = el('g', { fill: 'none', stroke: COL.L, 'stroke-width': 'var(--sw-L)', 'stroke-linecap': 'round' }, svg);
+    for (const deg of [0, 180, 240, 300]) {
+      const armM = (deg - 30 + 360) % 360, armP = (deg + 30) % 360;
+      el('path', { d: toPath([...xform([...lTipPts].reverse(), armM, +1), ...sample(-V_L_j, V_L_j, 110, (V) => rot(L_U(V), V, deg)), ...xform(lTipPts, armP, -1)]) }, gL);
+    }
+    const l60 = [...xform([...lTipPts].reverse(), 30, +1), ...sample(-V_L_j, V_L60_nSky, 120, (V) => rot(L_U(V), V, 60))];
+    el('path', { d: toPath(l60) }, gL);
+    el('path', { d: toPath(mirrorX(l60)) }, gL);
+
+    const gSky = el('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    const gB0 = el('g', { stroke: COL.B0, 'stroke-width': 'var(--sw-sky)' }, gSky);
+    const gRed = el('g', { stroke: COL.Bred, 'stroke-width': 'var(--sw-sky)' }, gSky);
+    const gBlue = el('g', { stroke: COL.Blue, 'stroke-width': 'var(--sw-sky)' }, gSky);
+    for (let k = 0; k < 6; k++) {
+      const dA = 30 + k * 60;
+      el('path', { d: toPath(sample(-v_B0_S, v_B0_S, 120, (v) => rot(B0_u(v), v, dA))) }, gB0);
+      el('path', { d: toPath(sample(-v_B1_val, v_B1_val, 80, (v) => rot(B1_u(v), v, dA))) }, gRed);
+      el('path', { d: toPath(sample(-v_B2_L, v_B2_L, 60, (v) => rot(B2_u(v), v, dA))) }, gRed);
+      el('path', { d: toPath(sample(-v_B3_S, v_B3_S, 60, (v) => rot(B3_u(v), v, dA))) }, gRed);
+      const p0 = rot(u0_B0, 0, dA), p1 = rot(3.75, 0, dA);
+      el('line', { x1: p0[0].toFixed(4), y1: (-p0[1]).toFixed(4), x2: p1[0].toFixed(4), y2: (-p1[1]).toFixed(4) }, gBlue);
+      el('path', { d: toPath(sample(3.75, u_Blue_L, 60, (u) => rot(u, Blue_v(u), dA))) }, gBlue);
+      el('path', { d: toPath(sample(3.75, u_Blue_L, 60, (u) => rot(u, -Blue_v(u), dA))) }, gBlue);
+    }
+
+    // =========================================================================
+    // LAYER 3: Color-Coded Boundary Curves by Exact Mathematical Type!
+    // =========================================================================
+    // 3a. Purple: Inner Framework LogSumExp S (u <= 20 on 5 arms, Y <= 17.6 on North)
+    const gS = el('g', { fill: 'none', stroke: COL.S, 'stroke-width': 'var(--sw-inner)', 'stroke-linecap': 'round' }, svg);
+    for (const deg of [0, 180, 240, 300]) el('path', { d: toPath(sample(-V_S_j, V_S_j, 110, (V) => rot(S_U(V), V, deg))) }, gS);
+    const s60Sky = sample(-V_S_j, V_S60_nSky, 120, (V) => rot(S_U(V), V, 60));
+    el('path', { d: toPath(s60Sky) }, gS);
+    el('path', { d: toPath(mirrorX(s60Sky)) }, gS);
+    const nR = s60Sky[s60Sky.length - 1];
+    el('line', { x1: (-nR[0]).toFixed(4), y1: (-nR[1]).toFixed(4), x2: nR[0].toFixed(4), y2: (-nR[1]).toFixed(4) }, gS);
+
+    // 3b. Cobalt Blue: Standard 4-Lobe Outer Framework Pure Parabola E_bay (u <= 26)
+    const gEbay = el('g', { fill: 'none', stroke: COL.Ebay, 'stroke-width': 'var(--sw-outer)', 'stroke-linecap': 'round' }, svg);
+    for (const deg of [0, 180, 240, 300]) el('path', { d: toPath(sample(-V_P_j, V_P_j, 120, (V) => rot(E_bay_U(V), V, deg))) }, gEbay);
+
+    // 3c. Crimson: North 2-Lobe 3-Wall LogSumExp E_top (u <= 26)
+    const gEtop = el('g', { fill: 'none', stroke: COL.Etop, 'stroke-width': 'var(--sw-outer)', 'stroke-linecap': 'round' }, svg);
+    el('path', { d: toPath(nTopFull) }, gEtop);
+    el('path', { d: toPath(mirrorX(nTopFull)) }, gEtop);
+
+    // 3d-3g. Finger-Tip 4 Distinct Curve Types on all 10 Blades!
+    const gTipIn    = el('g', { fill: 'none', stroke: COL.tipIn,    'stroke-width': 'var(--sw-inner)', 'stroke-linecap': 'round' }, svg);
+    const gTipOut   = el('g', { fill: 'none', stroke: COL.tipOut,   'stroke-width': 'var(--sw-outer)', 'stroke-linecap': 'round' }, svg);
+    const gTipArc   = el('g', { fill: 'none', stroke: COL.tipArc,   'stroke-width': 'var(--sw-outer)', 'stroke-linecap': 'round' }, svg);
+    const gTipFront = el('g', { fill: 'none', stroke: COL.tipFront, 'stroke-width': 'var(--sw-outer)', 'stroke-linecap': 'round' }, svg);
+    const gSharpPts = el('g', {}, svg);
+
+    for (const deg of [30, 150, 210, 270, 330]) {
+      for (const sgn of [+1, -1]) {
+        const isNorth = (deg === 30 && sgn === +1) || (deg === 150 && sgn === -1);
+        const tp = isNorth ? tipNorth : tipStd;
+        el('path', { d: toPath(xform(tp.innerPts, deg, sgn)) }, gTipIn);
+        el('path', { d: toPath(xform(tp.outerPts, deg, sgn)) }, gTipOut);
+        el('path', { d: toPath(xform(tp.arcPts,   deg, sgn)) }, gTipArc);
+        el('path', { d: toPath(xform(tp.frontSeg, deg, sgn)) }, gTipFront);
+
+        // Exact r = 0 sharp corner marker
+        const [kx, ky] = rot(TIP.uC, vC * sgn, deg);
+        el('circle', { cx: kx.toFixed(4), cy: (-ky).toFixed(4), r: '0.26', fill: '#fde047', stroke: COL.tipFront, 'stroke-width': '1.1' }, gSharpPts);
+      }
+    }
+
+    // --- Full-screen aspect-preserving viewBox with cursor-centered zoom & pan ---
+    const BASE_CX = 0, BASE_CY = 10.5, BASE_W = 98, BASE_H = 85;
+    let cx = BASE_CX, cy = BASE_CY, zoom = 1.0;
+
+    function getViewportDims() {
+      const w = Math.max(1, svg.clientWidth || window.innerWidth);
+      const h = Math.max(1, svg.clientHeight || window.innerHeight);
+      const aspect = w / h;
+      let vh, vw;
+      if (aspect >= BASE_W / BASE_H) { vh = BASE_H / zoom; vw = vh * aspect; }
+      else { vw = BASE_W / zoom; vh = vw / aspect; }
+      return { vw, vh, w, h };
+    }
+    function updateViewBox() {
+      const { vw, vh } = getViewportDims();
+      svg.setAttribute('viewBox', `${(cx - vw * 0.5).toFixed(4)} ${(cy - vh * 0.5).toFixed(4)} ${vw.toFixed(4)} ${vh.toFixed(4)}`);
+      const t = Math.max(0, Math.min(1, Math.log2(zoom) / 3.0));
+      svg.style.setProperty('--sw-sky', (0.8 + 1.1 * t).toFixed(2) + 'px');
+      svg.style.setProperty('--sw-L', (0.9 + 0.9 * t).toFixed(2) + 'px');
+      svg.style.setProperty('--sw-inner', (1.5 + 0.65 * t).toFixed(2) + 'px');
+      svg.style.setProperty('--sw-outer', (2.0 + 0.5 * t).toFixed(2) + 'px');
+      svg.style.setProperty('--sw-aux', (0.7 + 0.45 * t).toFixed(2) + 'px');
+    }
+    function screenToWorld(clientX, clientY) {
+      const r = svg.getBoundingClientRect(), { vw, vh } = getViewportDims();
+      return [cx + ((clientX - r.left) / r.width - 0.5) * vw, cy + ((clientY - r.top) / r.height - 0.5) * vh];
+    }
+
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+      const newZoom = Math.max(0.45, Math.min(36, zoom * (e.deltaY < 0 ? 1.18 : 1 / 1.18)));
+      const ratio = zoom / newZoom;
+      zoom = newZoom;
+      cx = wx + (cx - wx) * ratio; cy = wy + (cy - wy) * ratio;
+      updateViewBox();
+    }, { passive: false });
+
+    let drag = null;
+    svg.addEventListener('pointerdown', (e) => {
+      svg.setPointerCapture(e.pointerId);
+      const { vw, vh, w, h } = getViewportDims();
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, cx0: cx, cy0: cy, sx: vw / w, sy: vh / h };
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      cx = drag.cx0 - (e.clientX - drag.x0) * drag.sx; cy = drag.cy0 - (e.clientY - drag.y0) * drag.sy;
+      updateViewBox();
+    });
+    svg.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) drag = null; });
+    svg.addEventListener('pointercancel', () => { drag = null; });
+    svg.addEventListener('dblclick', () => { cx = BASE_CX; cy = BASE_CY; zoom = 1.0; updateViewBox(); });
+    window.addEventListener('resize', updateViewBox);
+
+    updateViewBox();
+  })();
+  </script>
+</body>
+</html>
