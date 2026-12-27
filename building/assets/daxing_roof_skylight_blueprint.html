@@ -32,10 +32,51 @@
     svg#fig path, svg#fig line, svg#fig circle {
       vector-effect: non-scaling-stroke;
     }
+    .elev-legend {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 10px 6px;
+      font-family: "Times New Roman", "Songti SC", serif;
+      font-size: 11.5px;
+      color: #1e293b;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .elev-title {
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .elev-bar {
+      width: 176px;
+      height: 9px;
+      border-radius: 2px;
+      border: 0.5px solid rgba(15, 23, 42, 0.18);
+      background: linear-gradient(90deg, #8ac6da 0%, #b0decc 22%, #e1efbd 45%, #fce298 66%, #f6ae6c 84%, #e26c4a 100%);
+    }
+    .elev-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: #475569;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
-  <svg id="fig" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="北京大兴国际机场分类着色边界与核心辅助构造线解析蓝图"></svg>
+  <svg id="fig" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="北京大兴国际机场分类着色边界与高度场解析蓝图"></svg>
+  <div class="elev-legend" aria-hidden="true">
+    <div class="elev-title"><span>屋面高度场 <i>Z</i></span><span>(1 <i>r</i><sub>0</sub> ≈ 11.5 m)</span></div>
+    <div class="elev-bar"></div>
+    <div class="elev-ticks"><span>2.15 (25m)</span><span>3.20 (37m)</span><span>4.25 (49m)</span></div>
+  </div>
 
   <script>
   (() => {
@@ -67,9 +108,9 @@
     const vBayArm = (u) => (u + 8.0 - 8.0 * Math.sqrt(Math.max(0, u + 1.0 - (38.0 * SQ3) / 5.0))) / SQ3;
     const dvBayArm = (u) => (1.0 - 4.0 / Math.sqrt(Math.max(1e-9, u + 1.0 - (38.0 * SQ3) / 5.0))) / SQ3;
 
-    const B0_u = (v) => -1.0 / 16.0 + SQ2 * Math.log(2.0 * Math.cosh(v / SQ2));
+    const B0_u = (v) => SQ2 * Math.log(2.0 * Math.cosh(v / SQ2));
     const B1_u = (v) => 16.0 / 9.0 + 0.4 * v * v;
-    const B2_u = (v) => 2.7 + 0.5 * v * v;
+    const B2_u = (v) => 28.0 / 11.0 + 0.5 * v * v;
     const B3_u = (v) => 4.42 + (1.0 / 3.0) * v * v;
     const Blue_v = (u) => 0.75 * (u - 3.75) * (u - 3.75);
 
@@ -92,25 +133,41 @@
     const u_Blue_L = bisect((u) => { const [U, V] = armToVal(u, -Blue_v(u)); return U - L_U(V); }, 3.76, 6.0);
     const v_B3_S = -bisect((v) => { const [U, V] = armToVal(B3_u(v), v); return U - S_U(V); }, -2.0, 0);
 
-    // --- 3. Finger-Tip Exact 3-Part Decomposition (NO outer transition curve; R_arc = 2 directly C¹-tangent to Blue E_bay & Red E_top) ---
+    // --- 3. Finger-Tip Exact 3-Part Decomposition (Quadratic Bézier inner flare + 90° straight cut + R_arc = 2 direct fillet) ---
+    // Arm length u_c = 50, opening slope m = 1/5, end half-width v_c = 23/10 => slope line L_in(u) = u/5 - 77/10
+    // Intersecting L_in(u) with inner wall |v| = 3/10 gives Bézier control point P1 = (u_k, 3/10) = (40, 3/10).
+    // Symmetric half-span h = 2 gives purple-to-Bézier C¹ junction P0 = (38, 3/10) and Bézier-to-line C¹ junction P2 = (42, 7/10).
     const TIP = {
-      mIn: 9.0 / 50.0,
-      uK: 79.0 / 2.0,
-      rIn: 3.0 / 4.0,
-      uC: 497.0 / 10.0,
+      mIn: 1.0 / 5.0,
+      uK: 40.0,
+      hBez: 2.0,
+      uC: 50.0,
+      vC: 23.0 / 10.0,
       rArc: 2.0,
-      uJoinIn: 20.0
+      uJoinIn: 38.0
     };
     const alpha = Math.atan(TIP.mIn), ca = Math.cos(alpha), sa = Math.sin(alpha);
-    const vInArm = (u) => 0.3 + TIP.rIn * logaddexp(0, (TIP.mIn * (u - TIP.uK)) / TIP.rIn);
-    const vC = vInArm(TIP.uC);
+    function vInArm(u) {
+      const u0 = TIP.uK - TIP.hBez, u2 = TIP.uK + TIP.hBez;
+      if (u <= u0) return 0.3;
+      if (u <= u2) {
+        const t = (u - u0) / (2.0 * TIP.hBez);
+        return 0.3 + TIP.mIn * TIP.hBez * t * t;
+      }
+      return 0.3 + TIP.mIn * (u - TIP.uK);
+    }
+    const vC = TIP.vC;
 
     function makeArcFromGeometry(uCenter, vCenter, uFrontTan, vFrontTan, uOutTan, vOutTan, mOut) {
       const innerPts = [];
-      for (let i = 0; i <= 70; i++) {
-        const u = TIP.uJoinIn + (TIP.uC - TIP.uJoinIn) * (i / 70);
-        innerPts.push([u, vInArm(u)]);
+      const u0 = TIP.uK - TIP.hBez, u2 = TIP.uK + TIP.hBez;
+      for (let i = 0; i <= 32; i++) {
+        const t = i / 32;
+        const u = (1 - t) * (1 - t) * u0 + 2 * (1 - t) * t * TIP.uK + t * t * u2;
+        const v = 0.3 + TIP.mIn * TIP.hBez * t * t;
+        innerPts.push([u, v]);
       }
+      innerPts.push([TIP.uC, vC]);
       const frontSeg = [[TIP.uC, vC], [uFrontTan, vFrontTan]];
       const th1 = Math.atan2(vFrontTan - vCenter, uFrontTan - uCenter);
       let th2 = Math.atan2(vOutTan - vCenter, uOutTan - uCenter);
@@ -164,7 +221,7 @@
     );
 
     const Y_NORTH_END = 21.0;
-    const V_S_j = bisect((V) => (SQ3 * S_U(V) + V) * 0.5 - TIP.uJoinIn, 0, 35);
+    const V_S_j = bisect((V) => (SQ3 * S_U(V) + V) * 0.5 - TIP.uJoinIn, 0, 50);
     const V_L_end = bisect((V) => (SQ3 * L_U(V) + V) * 0.5 - TIP.uC, 0, 60);
     const V_P_tan = (uOutStd - SQ3 * vOutStd) * 0.5;
     const s_N_joinS = bisect((s) => { const y = Y_north(s); return (s + SQ3 * y) * 0.5 - S_U((-SQ3 * s + y) * 0.5); }, 0.31, 0.45);
@@ -271,7 +328,7 @@
     const northLInner = mirrorX(northRInner).reverse();
 
     // =========================================================================
-    // LAYER 0: Soft Region Fills (Skylight Glass + 6 Roof Petals)
+    // LAYER 0: Continuous 1:1 Height-Field Surface Coloring + Skylight Glass
     // =========================================================================
     const skyPoly = [
       ...stdPetals[0].innerChain,
@@ -282,10 +339,162 @@
       ...stdPetals[3].innerChain
     ];
     el('path', { d: toPath(skyPoly, true), fill: COL.skyBg, opacity: '0.075' }, svg);
-    const gFill = el('g', { opacity: '0.055' }, svg);
-    for (const p of stdPetals) el('path', { d: toPath(p.poly, true), fill: COL.Ebay }, gFill);
-    el('path', { d: toPath(northRPoly, true), fill: COL.Etop }, gFill);
-    el('path', { d: toPath(mirrorX(northRPoly), true), fill: COL.Etop }, gFill);
+
+    // Vector clipPath of all 6 roof petals (infinite-resolution boundary sharpness at any zoom)
+    const defs = el('defs', {}, svg);
+    const clipRoof = el('clipPath', { id: 'clipRoofPetals' }, defs);
+    for (const p of stdPetals) el('path', { d: toPath(p.poly, true) }, clipRoof);
+    el('path', { d: toPath(northRPoly, true) }, clipRoof);
+    el('path', { d: toPath(mirrorX(northRPoly), true) }, clipRoof);
+
+    // Precompute 1024-stop perceptual hypsometric LUT for Z in [2.15, 4.25] r0
+    const Z_MIN = 2.15, Z_MAX = 4.25;
+    const STOPS = [
+      [0.00, [138, 198, 218]],
+      [0.22, [176, 222, 204]],
+      [0.45, [225, 239, 189]],
+      [0.66, [252, 226, 152]],
+      [0.84, [246, 174, 108]],
+      [1.00, [226, 108,  74]]
+    ];
+    const LUT_N = 1024;
+    const lutR = new Uint8Array(LUT_N), lutG = new Uint8Array(LUT_N), lutB = new Uint8Array(LUT_N);
+    for (let i = 0; i < LUT_N; i++) {
+      const t = i / (LUT_N - 1);
+      let k = 0;
+      while (k < STOPS.length - 2 && t > STOPS[k + 1][0]) k++;
+      const [t0, c0] = STOPS[k], [t1, c1] = STOPS[k + 1];
+      const u = (t - t0) / Math.max(1e-9, t1 - t0);
+      lutR[i] = Math.round(c0[0] + u * (c1[0] - c0[0]));
+      lutG[i] = Math.round(c0[1] + u * (c1[1] - c0[1]));
+      lutB[i] = Math.round(c0[2] + u * (c1[2] - c0[2]));
+    }
+
+    // Fast rasterization of 1:1 analytic roof height field Z_roof(x, y) onto offscreen canvas
+    const HX0 = -46.0, HX1 = 46.0, HSY0 = -30.0, HSY1 = 51.0;
+    const CW = 644, CH = 567;
+    const cvs = document.createElement('canvas');
+    cvs.width = CW; cvs.height = CH;
+    const ctx = cvs.getContext('2d');
+    const imgData = ctx.createImageData(CW, CH);
+    const pix = imgData.data;
+
+    const bubFast = bubbles.map((b, idx) => {
+      const isB1 = b.kind === 'B1';
+      const isNorthB1 = isB1 && (idx === 1 || idx === 2);
+      const ang = (isB1 ? idx * 60 : (idx === 6 ? BUB2.deg : -BUB2.deg)) * DEG;
+      return {
+        cx: b.center[0], cy: b.center[1],
+        c: Math.cos(ang), s: Math.sin(ang),
+        ia: 1.0 / (isB1 ? BUB1.a : BUB2.a),
+        ib: 1.0 / (isB1 ? BUB1.b : BUB2.b),
+        D: !isB1 ? 0.42 : (isNorthB1 ? 0.66 : 0.62),
+        lam: (!isB1 || isNorthB1) ? 1.05 : 0.95
+      };
+    });
+    const Y_bay_N = (s) => 8.0 * logaddexp((112.0 - s) / 40.0, (-31.0 + 1.5 * s) / 8.0);
+    const dY_bay_N = (s) => {
+      const L1 = (112.0 - s) / 5.0, L2 = -31.0 + 1.5 * s;
+      const w2 = 1.0 / (1.0 + Math.exp((L1 - L2) / 8.0));
+      return -0.2 * (1.0 - w2) + 1.5 * w2;
+    };
+    const ARM_C = [0, 1, 2, 3, 4, 5].map((k) => Math.cos((30 + 60 * k) * DEG));
+    const ARM_S = [0, 1, 2, 3, 4, 5].map((k) => Math.sin((30 + 60 * k) * DEG));
+    const TP6 = Math.PI / 3.0, PI6 = Math.PI / 6.0, C38 = (38.0 * SQ3) / 5.0;
+
+    for (let py = 0; py < CH; py++) {
+      const y = -(HSY0 + ((py + 0.5) * (HSY1 - HSY0)) / CH);
+      const rowOff = py * CW * 4;
+      for (let px = 0; px < CW; px++) {
+        const x = HX0 + ((px + 0.5) * (HX1 - HX0)) / CW;
+        const r2 = x * x + y * y;
+        if (r2 > 2680.0) continue;
+        const r = Math.sqrt(r2);
+        const th = Math.atan2(y, x);
+        const degTh = th / DEG;
+        // All 6 petals are strictly separated by the 6 skylight arms (30°, 90°, 150°, 210°, 270°, 330°).
+        // inNorth covers the ENTIRE two North petals (30°..90° and 90°..150°) with ZERO internal angle cut!
+        const inNorth = (y > 0) && (Math.abs(degTh - 90.0) <= 60.0);
+
+        let kArm = Math.round((degTh - 30.0) / 60.0);
+        kArm = ((kArm % 6) + 6) % 6;
+        let bladeArch = 0.0;
+        if (kArm !== 1) {
+          const uA = x * ARM_C[kArm] + y * ARM_S[kArm];
+          if (uA > 21.0) {
+            const vA = Math.abs(-x * ARM_S[kArm] + y * ARM_C[kArm]);
+            const vI = vInArm(uA);
+            const vO = inNorth
+              ? Math.max(vI + 1.2, 4.5 + 0.24 * Math.max(0.0, uA - 22.0))
+              : Math.max(vI + 1.2, (uA + 8.0 - 8.0 * Math.sqrt(Math.max(0.0, uA + 1.0 - C38))) / SQ3);
+            const xi = Math.max(0.0, Math.min(1.0, (vA - vI) / (vO - vI)));
+            const wB = Math.min(1.0, (uA - 21.0) / 4.5);
+            bladeArch = wB * wB * Math.pow(Math.sin(Math.PI * xi), 1.6);
+          }
+        }
+
+        const Zval = 2.12 + 1.48 / (1.0 + Math.pow(r / 17.5, 2.8));
+        let Zwh, Zdr;
+
+        if (inNorth) {
+          // Exact mirror-symmetric North petal in (s = |x|, y) and single 60° valley frame (U60, V60):
+          // U60 - S_U(V60) ALREADY IS the C∞ LogSumExp distance to BOTH the 30°/150° arm AND the |x|=0.30 North canyon!
+          const s = Math.abs(x);
+          const U60 = 0.5 * (s + SQ3 * y), V60 = 0.5 * (-SQ3 * s + y);
+          const SU60 = 0.6 + 4.0 * Math.log(2.0 * Math.cosh(0.4330127018922193 * V60));
+          const dSn = Math.max(0.0, (U60 - SU60) * 0.55);
+          const dyB = dY_bay_N(s);
+          const dBay = Math.max(0.0, (Y_bay_N(s) - y) / Math.sqrt(1.0 + dyB * dyB));
+          const SskyN = 1.0 - Math.exp(-Math.pow(dSn / 2.90, 1.65));
+          const vrN = V60 / 5.00;
+          Zwh = (1.48 / (1.0 + Math.pow(r / 25.0, 3.8))) * SskyN * (0.30 + 0.70 * Math.exp(-vrN * vrN)) + 0.30 * bladeArch;
+          Zdr = -(1.05 / (1.0 + Math.pow(r / 24.0, 4.0))) * Math.exp(-dBay / 1.60);
+        } else {
+          let tm = (th + PI6) % TP6;
+          if (tm < 0) tm += TP6;
+          tm -= PI6;
+          const Ul = r * Math.cos(tm), Vl = r * Math.sin(tm);
+          const SU = 0.6 + 4.0 * Math.log(2.0 * Math.cosh(0.4330127018922193 * Vl));
+          const dS = Math.max(0.0, (Ul - SU) * 0.55);
+          const dOut = Math.max(0.0, (15.2 + (Vl * Vl) / (8.0 * SQ3) - Ul) * 0.68);
+          const Ssky = 1.0 - Math.exp(-Math.pow(dS / 3.45, 1.65));
+          const vr = Vl / 2.40;
+          Zwh = (1.68 / (1.0 + Math.pow(r / 18.2, 3.8))) * Ssky * (0.30 + 0.70 * Math.exp(-vr * vr)) + 0.30 * bladeArch;
+          Zdr = -(0.78 / (1.0 + Math.pow(r / 23.0, 4.0))) * Math.exp(-dOut / 2.50);
+        }
+
+        let Zfn = 0.0;
+        for (let i = 0; i < 8; i++) {
+          const b = bubFast[i], dx = x - b.cx, dy = y - b.cy;
+          const lu = dx * b.c + dy * b.s, lv = -dx * b.s + dy * b.c;
+          const rho = Math.hypot(lu * b.ia, lv * b.ib);
+          if (rho < 8.5) {
+            const cphi = lu / Math.max(0.15, Math.hypot(lu, lv));
+            Zfn -= b.D * Math.exp(-Math.max(0.0, rho - 1.0) / b.lam) * (1.0 - 0.32 * cphi);
+          }
+        }
+
+        const z = Zval + Zwh + Zdr + Zfn;
+        const idx = Math.max(0, Math.min(LUT_N - 1, Math.round(((z - Z_MIN) / (Z_MAX - Z_MIN)) * (LUT_N - 1))));
+        const o = rowOff + px * 4;
+        pix[o]     = lutR[idx];
+        pix[o + 1] = lutG[idx];
+        pix[o + 2] = lutB[idx];
+        pix[o + 3] = 220;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    const gHeightFill = el('g', { 'clip-path': 'url(#clipRoofPetals)' }, svg);
+    el('image', {
+      href: cvs.toDataURL('image/png'),
+      x: HX0.toString(),
+      y: HSY0.toString(),
+      width: (HX1 - HX0).toString(),
+      height: (HSY1 - HSY0).toString(),
+      preserveAspectRatio: 'none'
+    }, gHeightFill);
+
     // Bubble skylight glass cutouts + soft sky tint
     const gBubFill = el('g', {}, svg);
     for (const b of bubbles) {
@@ -315,14 +524,14 @@
     const gSkyAux = el('g', { 'stroke-width': 'var(--sw-aux)', 'stroke-dasharray': '3.5 2.5', opacity: '0.45' }, gAux);
     // ±30° walls for all 6 arms (offset ±0.3 from arm centerline, starting from valley intersection)
     for (const deg of [30, 90, 150, 210, 270, 330]) {
-      const rEnd = deg === 90 ? y_N_joinS : 39.5;
+      const rEnd = deg === 90 ? y_N_joinS : TIP.uK;
       for (const sgn of [+1, -1]) {
         const a = rot(0.52, 0.3 * sgn, deg), b = rot(rEnd, 0.3 * sgn, deg);
         el('line', { x1: a[0].toFixed(3), y1: (-a[1]).toFixed(3), x2: b[0].toFixed(3), y2: (-b[1]).toFixed(3), stroke: COL.S, opacity: '0.32' }, gSkyAux);
       }
     }
-    // ±45° orthogonal walls for B0 on arm 30°
-    const b0o = rot(-1 / 16, 0, 30), b0p = rot(-1 / 16 + 4.4, 4.4, 30), b0m = rot(-1 / 16 + 4.4, -4.4, 30);
+    // ±45° orthogonal walls for B0 on arm 30° (d = 0, directly starting from center origin O)
+    const b0o = [0, 0], b0p = rot(4.4, 4.4, 30), b0m = rot(4.4, -4.4, 30);
     el('line', { x1: b0o[0].toFixed(3), y1: (-b0o[1]).toFixed(3), x2: b0p[0].toFixed(3), y2: (-b0p[1]).toFixed(3), stroke: COL.B0, opacity: '0.6' }, gSkyAux);
     el('line', { x1: b0o[0].toFixed(3), y1: (-b0o[1]).toFixed(3), x2: b0m[0].toFixed(3), y2: (-b0m[1]).toFixed(3), stroke: COL.B0, opacity: '0.6' }, gSkyAux);
 
@@ -330,9 +539,9 @@
     const pFocus = 2.0 * SQ3; // p = 2√3 ≈ 3.4641 -> U(V) = 15.2 + V^2/(4p)
     const gBayAux = el('g', { stroke: COL.Ebay, 'stroke-width': 'var(--sw-aux)', opacity: '0.45' }, gAux);
     for (const deg of [0, 180, 240, 300]) {
-      // Focus dot z_f = 15.2 + 2√3
+      // Focus dot z_f = 15.2 + 2√3 (white fill)
       const [fx, fy] = rot(15.2 + pFocus, 0, deg);
-      el('circle', { cx: fx.toFixed(3), cy: (-fy).toFixed(3), r: '0.38', fill: COL.Ebay, stroke: 'none', opacity: '0.75' }, gAux);
+      el('circle', { cx: fx.toFixed(3), cy: (-fy).toFixed(3), r: '0.34', fill: '#ffffff', stroke: COL.Ebay, 'stroke-width': '1.2', opacity: '0.9' }, gAux);
       // Directrix line U_d = 15.2 - 2√3
       const dA = rot(15.2 - pFocus, -12.5, deg), dB = rot(15.2 - pFocus, 12.5, deg);
       el('line', { x1: dA[0].toFixed(3), y1: (-dA[1]).toFixed(3), x2: dB[0].toFixed(3), y2: (-dB[1]).toFixed(3), 'stroke-dasharray': '3 3', opacity: '0.32' }, gBayAux);
@@ -352,15 +561,6 @@
       el('line', { x1: (0.3 * sgn).toFixed(3), y1: -(22.4 - 0.06), x2: (35.0 * sgn).toFixed(3), y2: -(22.4 - 7.0) }, gNorthAux);
       // Wall 2: L2(x) = -31 + 1.5 x
       el('line', { x1: (25.0 * sgn).toFixed(3), y1: -(-31.0 + 37.5), x2: (39.0 * sgn).toFixed(3), y2: -(-31.0 + 58.5) }, gNorthAux);
-    }
-
-    // 1d-2. Bubble Skylights principal axes & focal segment [-c, +c]
-    const gBubAux = el('g', { 'stroke-width': 'var(--sw-aux)' }, gAux);
-    for (const b of bubbles) {
-      const col = b.kind === 'B1' ? COL.bub1 : COL.bub2;
-      el('line', { x1: b.maj1[0].toFixed(3), y1: (-b.maj1[1]).toFixed(3), x2: b.maj2[0].toFixed(3), y2: (-b.maj2[1]).toFixed(3), stroke: col, 'stroke-dasharray': '2.2 2', opacity: '0.38' }, gBubAux);
-      el('line', { x1: b.min1[0].toFixed(3), y1: (-b.min1[1]).toFixed(3), x2: b.min2[0].toFixed(3), y2: (-b.min2[1]).toFixed(3), stroke: col, 'stroke-dasharray': '1.8 2.2', opacity: '0.28' }, gBubAux);
-      el('line', { x1: b.f1[0].toFixed(3), y1: (-b.f1[1]).toFixed(3), x2: b.f2[0].toFixed(3), y2: (-b.f2[1]).toFixed(3), stroke: col, opacity: '0.62' }, gBubAux);
     }
 
     // 1e. Finger-Tip Core Construction (all 10 blades, direct C¹ fillet R_arc = 2):
@@ -450,16 +650,15 @@
     el('path', { d: toPath(nTopFull) }, gEtop);
     el('path', { d: toPath(mirrorX(nTopFull)) }, gEtop);
 
-    // 3c-2. Bubble Skylight Ellipses (6 inner B1 + 2 outer North B2) & Exact Foci f±
+    // 3c-2. Bubble Skylight Ellipses (6 inner B1 + 2 outer North B2) — ONLY retain foci f± inside!
     const gBub1 = el('g', { fill: 'none', stroke: COL.bub1, 'stroke-width': 'var(--sw-inner)' }, svg);
     const gBub2 = el('g', { fill: 'none', stroke: COL.bub2, 'stroke-width': 'var(--sw-inner)' }, svg);
     const gBubFoci = el('g', {}, svg);
     for (const b of bubbles) {
       const col = b.kind === 'B1' ? COL.bub1 : COL.bub2;
       el('path', { d: toPath(b.pts, true) }, b.kind === 'B1' ? gBub1 : gBub2);
-      el('circle', { cx: b.center[0].toFixed(4), cy: (-b.center[1]).toFixed(4), r: '0.16', fill: '#ffffff', stroke: col, 'stroke-width': '0.9', opacity: '0.85' }, gBubFoci);
       for (const fpt of [b.f1, b.f2]) {
-        el('circle', { cx: fpt[0].toFixed(4), cy: (-fpt[1]).toFixed(4), r: '0.24', fill: col }, gBubFoci);
+        el('circle', { cx: fpt[0].toFixed(4), cy: (-fpt[1]).toFixed(4), r: '0.26', fill: '#ffffff', stroke: col, 'stroke-width': '1.2' }, gBubFoci);
       }
     }
 
