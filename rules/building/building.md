@@ -10,9 +10,13 @@
 "sapce_elements": {
     "e_id_1": {
     	"type": "", 
-        "geometry": {}, // 几何形状, 参考 geometric_objects.md
+        "geometry": {}, // 几何形状, 参考 geometric_objects.md. 可以通过 geometry_id 引用
         "in": "e_id_0"  属于哪个更大的空间内
     }
+}
+
+"geometry": {
+    "geometry_id_1": {}
 }
 ```
 
@@ -27,12 +31,14 @@
 物理空间是建筑的实体, 附属于多个空间元素. 实际渲染 = Building - Opening + Filling (内嵌迭代)
 
 ```
-{
-	"type": , // 
-	"geometry": {}, // 几何形状, 参考 geometric_objects.md,
-	"related_spaces": [
-		{"id": "sapce_elements_id", "value": ""}
-	]
+"physics_elements": {
+	"e_id_1": {
+        "type": , // 
+        "geometry": {}, // 几何形状, 参考 geometric_objects.md. 可以通过 geometry_id 引用
+        "related_spaces": [
+            {"id": "sapce_elements_id", "value": ""}
+        ]
+	}
 }
 ```
 
