@@ -2,19 +2,7 @@
 
 [TOC]
 
-| Geometry name | Mathematical description | Parameter types | Ray-tracing computation |
-| --- | --- | --- | --- |
-| Triangle | $T=\{p_1+u(p_2-p_1)+v(p_3-p_1)\mid u,v\ge0,\ u+v\le1\}$ | $p_1,p_2,p_3\in\mathbb{R}^3$ | Moller-Trumbore barycentric intersection |
-| Circle | $D(c,n,r)=\{x\mid n\cdot(x-c)=0,\ \|x-c\|\le r\}$ | $c,n\in\mathbb{R}^D$, $\|n\|>0$, $r>0$ | Supporting-plane intersection followed by a radial containment test; analytic great-circle plane candidates |
-| Sphere, Hypersphere | $S^{D-1}=\{x\in\mathbb{R}^D\mid\|x-c\|^2=r^2\}$ | $c\in\mathbb{R}^D$, $r\in\mathbb{R}_{>0}$ | Quadratic substitution along an affine ray; sampled and bisected scalar roots along a great circle |
-| Axis-aligned Cuboid, Hyper-Cuboid | $C=\{x\in\mathbb{R}^D\mid p_{\min,i}\le x_i\le p_{\max,i}\}$ | $p_{\min},p_{\max}\in\mathbb{R}^D$ with $p_{\min,i}<p_{\max,i}$ | Per-axis slab intervals for affine rays; analytic face candidates for spherical great circles |
-| Polynomial | $F(x,y,z)=\sum_e c_e x^{e_x}y^{e_y}z^{e_z}=0$ | Three non-negative exponents, finite non-zero sparse coefficients, declared degree, optional transform | Direct cached linear/quadratic kernels; sparse ray expansion plus specialized cubic/quartic or general higher-degree real-root solution |
-| Implicit Equation | $S=\{x\in\mathbb{R}^3\mid F(Tx)=0\}$ | Scalar field $F:\mathbb{R}^3\to\mathbb{R}$, world-to-local transform $T$, optional bounds and numerical tolerances | Bounded interval scan, near-zero/sign-change detection, bisection, and gradient normal evaluation |
-| Parametric Surface | $S=\{P(u,v)\in\mathbb{R}^3\mid(u,v)\in U\times V\}$ | $P:U\times V\to\mathbb{R}^3$, parameter intervals, derivatives, sampling and Newton tolerances | Patch BVH followed by a three-variable Newton solve of $o+td=P(u,v)$ |
-| Parametric Curve | $S=\partial\bigcup\limits_{t\in I}B(C(t),r(t))$ | $C:I\to\mathbb{R}^3$, $r:I\to\mathbb{R}_{>0}$, derivative and sampling controls | Segment BVH, capsule overlap, and golden-section refinement of the earliest swept-sphere entry |
-| 4D Klein-bottle tube | $S_\tau=\{p\in\mathbb{R}^4\mid\operatorname{dist}(p,S)=\tau\}$ | $c\in\mathbb{R}^4$, $R>r>0$, $\tau>0$ | AABB clipping, numerical closest-point optimization on $S(u,v)$, and sphere tracing with bisection |
-| Triangulated Surface Mesh | $M=\bigcup\limits_{j=1}^NT_j$ | File path and affine frame $(c,x_{\mathrm{dir}},z_{\mathrm{dir}},s)\in\mathbb{R}^3$ | ASCII/binary import expands every facet into a runtime `Triangle`; normal triangle/BVH intersection follows |
-| Finite Cylinder | $\partial\{x\mid\|(x-c)-[(x-c)\cdot a]a\|\le r,\ \lvert(x-c)\cdot a\rvert\le h/2\}$ | $c,a\in\mathbb{R}^D$, $\|a\|>0$, $r,h>0$ | Quadratic side roots plus two cap-plane disk tests; nearest valid candidate |
+每个元素可选择自带如下属性,
 
 ```json
 {
@@ -22,8 +10,6 @@
   "bounds": { "pmin": [/* D */], "pmax": [/* D */] } // optional; 
 }
 ```
-
-
 
 ## Triangle
 

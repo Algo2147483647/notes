@@ -4,37 +4,49 @@
 
 建筑的本质是对空间的分割.
 
+```json
+{
+  "geometries": { 
+    "geometry_id_1": {} // 几何形状, 参考 geometric_objects.md
+  },
+
+  "materials": {
+  }
+}
+```
+
+
 ## Sapce Elements
 
 ```
 "sapce_elements": {
     "e_id_1": {
     	"type": "", 
-        "geometry": {}, // 几何形状, 参考 geometric_objects.md. 可以通过 geometry_id 引用
-        "in": "e_id_0"  属于哪个更大的空间内
+    	"position": {}, // 相对参考系原点位置
+        "geometry": {}, // 既可内联也可写 geometry_id 引用
+        "in": ["e_id_0", "e_id_1"]  属于哪个更大的空间内
     }
-}
-
-"geometry": {
-    "geometry_id_1": {}
 }
 ```
 
-- 场地
-- 建筑空间. 
-- 楼层: 对建筑空间的纵向分割.
-- 房间或某种功能区域
-- 特殊区域
+in 为有向无环图结构。
+type 不限制集合范围, 可参考,
+- site
+- building
+- storey : 对建筑空间的纵向分割.
+- room 或某种功能区域
+- special 特殊区域
 
 ## Physics Elements
 
 物理空间是建筑的实体, 附属于多个空间元素. 实际渲染 = Building - Opening + Filling (内嵌迭代)
 
-```
+```json
 "physics_elements": {
 	"e_id_1": {
         "type": , // 
-        "geometry": {}, // 几何形状, 参考 geometric_objects.md. 可以通过 geometry_id 引用
+    	"position": {}, // 相对参考系原点位置
+        "geometry": {}, // 既可内联也可写 geometry_id 引用
         "related_spaces": [
             {"id": "sapce_elements_id", "value": ""}
         ]
@@ -44,9 +56,24 @@
 
 ### Building
 
+type 不限制集合范围, 可参考,
 Wall, Beam, Column, Slab, Roof, Stair, Ramp, Window, Door, Covering
 
 ### Opening
+
+```json
+{
+  "type": "opening",
+  "position": {},
+  "geometry": {},
+  "related_spaces": [
+    {"id": "sapce_elements_id", "value": ""}
+  ],
+  "related_building": [
+    {"id": "building_elements_id", "value": ""}
+  ]
+}
+```
 
 “洞口”专用元素。它本身是物理上存在的“空洞”, “挖除体”，用来在墙上开洞，再通过 Rel Fills Element 让门或窗填入其中。
 
