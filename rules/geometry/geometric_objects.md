@@ -2,23 +2,16 @@
 
 [TOC]
 
-世界坐标维度默认采用元素中最高的维度.
+## Basic Properties
 
-每个元素可选择自带如下属性,
+该协议不关心顶层容器, 用于标准化几何体协议.
+
+### Bounds
 
 ```json
 {
   "id": {
-    // 1) 同维刚体/仿射变换（支持直接矩阵或结构化 TRS）
-    "transform": [[/* (D+1)×(D+1) */]],                   // optional; local-to-world
-    // 2) 低维 d 嵌入高维 D 的局部标架（替代残缺的 normal）
-    "frame": {                                           // optional; 仅当对象局部维度 d < D 时使用
-      "origin": [/* D */],                               // 局部原点在世界中的位置
-      "axes": [                                          // d 个两两正交的 D 维单位向量（如 2D 嵌 3D 给 [u, v]）
-        [/* D */],
-        [/* D */]
-      ]
-    },
+    // ... 几何体自身局部参数 ...
     "bounds": { "pmin": [/* D */], "pmax": [/* D */] },  // optional;
     "solver_hints": { /* 渲染/求交器专属数值调参，如 samples/newton_tol/step */ },
     "metadata": { /* 标签、名称等扩展属性 */ }
@@ -26,13 +19,51 @@
 }
 ```
 
-- ID: 唯一身份标识
+元素自身的 `bounds` 是走的局部参考系. `bounds` 是**几何裁剪框（clipping box）**
+
+### Transform
+
+世界坐标维度默认采用元素中最高的维度. **`transform` 与 `frame`** 互斥,
+
+```json
+{
+  "id": {
+    // ... 几何体自身局部参数 ...
+    // 1) 同维刚体/仿射变换（支持直接矩阵或结构化 TRS）
+    "transform": [[/* (D+1)×(D+1) */]],                   // optional; local-to-world, 行主序二维数组，列向量左乘
+    
+      // 2) 低维 d 嵌入高维 D 的局部标架（仅 d < D 时可用；省略则默认补零嵌入前 d 轴）
+    "frame": {                                           // optional; 
+      "origin": [/* D */],                               // optional; D 维向量，默认全 0
+      "axes": [                                          // required; d 个两两正交的 D 维单位向量
+        [/* D */],
+        [/* D */]
+      ]
+    }
+  }
+}
+```
 
 成型算子（Generators）
 
 - **`extrude`（拉伸）**：`profile` (`ref_id`) + `vector`（任意方向与长度）+ `symmetric: bool` + `capped: bool`。
 - **`revolve`（旋转成型）**：`profile` (`ref_id`) + `axis: { origin, direction }` + `angle` + `capped: bool`。
 - **`sweep`（沿路径扫掠）**：`profile` (`ref_id`，任意 2D 截面或圆) + `path` (`ref_id`，1D 曲线/路径) + `frame_mode` (`"rotation_minimizing" | "frenet" | "up_vector"`) + `caps` (`"none" | "flat" | "spherical"`) + 可选变截面缩放 `scale_expr`。
+
+### Topology
+
+```json
+{
+  "id": {
+     // ... 几何体自身局部参数 ...
+    "topology": "solid" // optional; "solid" | "shell"，各类型有确定默认值
+  }
+}
+```
+
+`"solid"`：取全维实心区域（k=D，隐式场取下水平集 F(x)≤0）。
+
+`"shell"`：取余维 1 边界/零等值面（k=D−1，零厚度；D=2 时解析为 `wire`，D=3 时解析为 `surface`）。
 
 ## Line
 
@@ -96,7 +127,7 @@
 
 ## Triangle
 
-For three vertices $p_1,p_2,p_3\in\mathbb{R}^3$, let $e_1=p_2-p_1$ and $e_2=p_3-p_1$. The filled triangle is the 2-simplex
+For example in 3D, three vertices $p_1,p_2,p_3\in\mathbb{R}^3$, let $e_1=p_2-p_1$ and $e_2=p_3-p_1$. The filled triangle is the 2-simplex
 
 $$
 T=\left\{p_1+ue_1+ve_2\mid u\ge0,\ v\ge0,\ u+v\le1\right\}.
@@ -128,17 +159,11 @@ It is compact and convex, and its exact AABB is the coordinate-wise minimum and 
 
 ## Sphere
 
-A hypersphere is the codimension-one level set. Including circle, sphere and super-sphere.
+A sphere is the codimension-one level set. Including circle, sphere and super-sphere.
 
 $$
 S(c,r)=\left\{x\in\mathbb{R}^D\mid
 F(x)=\|x-c\|^2-r^2=0\right\}.
-$$
-
-For bounds, a shpre is compact, smooth for $r>0$, rotationally symmetric. we can choose,
-
-$$
-[c-(r,\ldots,r),\ c+(r,\ldots,r)].
 $$
 
 Its outward unit normal is
@@ -188,7 +213,6 @@ $$
 
 - $p_{\min},p_{\max}\in\mathbb{R}^D$ are the opposite AABB corners.
 - The intended invariant is $p_{\min,i}<p_{\max,i}$ for every axis.
-- Engine's canonical discriminator is `cuboid`; Studio normalizes the authoring name `hypercuboid` to it.
 
 ```json
 {
@@ -219,19 +243,13 @@ $$
 
 ## Polynomial Equation
 
-Every algebraic surface uses the same sparse three-variable polynomial:
-
 $$
-F(x,y,z)=\sum_e c_e x^{e_x}y^{e_y}z^{e_z}.
+\begin{align*}
+f(x) &= \sum_{i=0}^{n} a_i x^i  \tag{one variable}  \\
+f(\boldsymbol x) &= \sum_{\substack{\boldsymbol i=(0,\ldots,0)_n\\ i_j \le i_k,\ \forall j \le k }}^{(\dim,\ldots,\dim)_n} 
+\left(a_{\boldsymbol i} \cdot \prod_{\substack{i_j \in \boldsymbol i \\ x_0 := 1}}x_{i_j} \right)  \tag{multi-variate}  
+\end{align*}
 $$
-
-The declared degree must equal the highest non-zero term degree:
-
-$$
-\deg F=\max_{e:c_e\ne0}\sum\limits_i e_i.
-$$
-
-The zero set may be unbounded, disconnected, singular, or reducible. At every regular point, $\nabla F$ is normal to the surface.
 
 - `degree` is a positive integer and must match the greatest exponent sum.
 - `terms` is a non-empty sparse list. 
@@ -241,27 +259,52 @@ The zero set may be unbounded, disconnected, singular, or reducible. At every re
   "type": "polynomial",
   "degree": 2,
   "terms": [
-    { "index": [2, 0, 0], "value": 1 },
+    { "index": [/* D */], "value": 1 },
     { "index": [0, 2, 0], "value": 1 },
     { "index": [0, 0, 2], "value": 1 },
     { "index": [0, 0, 0], "value": -1 }
   ]
 }
+
+{
+  "type": "polynomial",
+  "terms": {
+	"A": [[]],
+	"b": [],
+	"c": 1.0
+  }
+}
+```
+
+$$
+x^TAx + b^Tx + c = 0
+$$
+
+
+
+### Plane
+
+$$
+a^T x + b = 0
+$$
+
+```json
+{
+  "type": "plane",
+  "terms": {
+	"a": [],
+	"b": 1.0
+  }
+}
 ```
 
 ## Implicit Equation
 
-Every variant represents the local zero level set $F(q)=0$. The local coordinates are formed by the documented world-to-local 4 by 4 transform. In the implementation, rows 1 through 3 are applied to $[1,x,y,z]^T$. The `center`, `scale`, and `basis` form is compiled into the same transform representation. Bounds always remain a world-space AABB.
-
-The resulting world-space surface is
-
 $$
-S=\left\{x\in\mathbb{R}^3\mid F(Tx)=0\right\},
+S=\left\{x\in\mathbb{R}^3\mid F(x)=0\right\},
 $$
 
-where $T$ denotes the affine world-to-local map in homogeneous coordinates. At a regular point where $\nabla F\ne0$, the gradient is normal to the level set. Singular points satisfy both $F=0$ and $\nabla F=0$.
-
-The implemented scalar-field families are:
+At a regular point where $\nabla F\ne0$, the gradient is normal to the level set. Singular points satisfy both $F=0$ and $\nabla F=0$. The implemented scalar-field families are:
 
 - `expr`: a user expression $F(x,y,z)$.
 - `gyroid`:
@@ -280,19 +323,16 @@ The implemented scalar-field families are:
 - `metaballs`:
 
   $$
-  F(x)=\sum\limits_i w_i\exp\!\left(-k\|x-c_i\|^2\right)-\mathrm{iso}.
+  F(x)=-\sum\limits_i w_i\exp\!\left(-k\|x-c_i\|^2\right)+\mathrm{iso}.
   $$
 
 The expression environment provides `x`, `y`, `z`, `pi`, `e`, and the functions `abs`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `exp`, `log`, `log10`, `floor`, `ceil`, `round`, `pow`, `min`, `max`, `clamp`, and `sign`. Constants cannot override reserved names. When an explicit gradient is absent, the factory first attempts symbolic differentiation. If that is unavailable, the Shape falls back to a centered finite-difference normal.
 
 - $F:\mathbb{R}^3\to\mathbb{R}$ is selected by `field.type`.
-- $T\in\mathbb{R}^{4\times4}$ is a world-to-local homogeneous transform. Explicit `transform` takes precedence over `center`, `scale`, and `basis`.
-- Bounds are a world-space AABB and are strongly recommended.
-- `step` is a positive scan increment; `value_tol` is a positive near-root threshold with default $10^{-7}$.
 
 ```json
 {
-  "type": "implicit equation",
+  "type": "implicit_equation",
   "field": { "type": "expr | gyroid | lp_power_sum | metaballs" },
 }
 ```
@@ -330,24 +370,6 @@ The expression environment provides `x`, `y`, `z`, `pi`, `e`, and the functions 
 }
 ```
 
-### Differential Geometry
-
-For an analytic local field $F(q)$ and affine world-to-local map $q=Lx+t$, the world-space gradient is
-
-$$
-\nabla_x(F\circ T)(x)=L^T\nabla_qF(q).
-$$
-
-Expression fields prefer an explicit gradient, then symbolic differentiation. If neither is available, centered finite differences use
-
-$$
-\frac{\partial F}{\partial q_i}(q)
-\approx
-\frac{F(q+\varepsilon e_i)-F(q-\varepsilon e_i)}{2\varepsilon},
-\qquad
-\varepsilon=10^{-5}.
-$$
-
 ## Parametric Surface
 
 A parametric surface is the image of a two-dimensional parameter domain under a map
@@ -364,7 +386,7 @@ $$
 
 ```json
 {
-  "type": "parametric equation",
+  "type": "parametric_equation",
   "surface": { "type": "expr" },
   "u_range": ["min", "max"],                       // optional, default [0,1]
   "v_range": ["min", "max"],                       // optional, default [0,1]
@@ -409,7 +431,7 @@ Depending on the curvature of $C$ and the variation of $r$, the swept union can 
 
 ```json
 {
-  "type": "parametric curve",
+  "type": "parametric_curve",
   "curve": {
     "type": "expr",
     "x": "x(t)",
@@ -462,9 +484,9 @@ STL is an importer rather than an independent runtime Shape. Every facet becomes
 
 ## Group
 
-group 可以无限嵌套. 存在父对象的不作为孤独对象体.
+组合类型可以无限嵌套, 关联图为 DAG. 存在父对象 (下面各章节任意组合类型关联) 的不作为孤独对象体. 
 
-
+### Group
 
 ```json
 {
@@ -480,7 +502,7 @@ group 可以无限嵌套. 存在父对象的不作为孤独对象体.
 ```
 
 - transform 变换矩阵
-- bounds 几何边界
+- bounds 几何边界. 是 ref_id 的局部参考系. 与 ref_id 自身的 bounds 取交集
 
 ### Array
 
