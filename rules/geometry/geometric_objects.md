@@ -2,12 +2,95 @@
 
 [TOC]
 
+世界坐标维度默认采用元素中最高的维度.
+
 每个元素可选择自带如下属性,
 
 ```json
 {
-  "transform": [[/* 4 */], [/* 4 */], [/* 4 */], [/* 4 */]], // optional;
-  "bounds": { "pmin": [/* D */], "pmax": [/* D */] } // optional; 
+  "id": {
+    // 1) 同维刚体/仿射变换（支持直接矩阵或结构化 TRS）
+    "transform": [[/* (D+1)×(D+1) */]],                   // optional; local-to-world
+    // 2) 低维 d 嵌入高维 D 的局部标架（替代残缺的 normal）
+    "frame": {                                           // optional; 仅当对象局部维度 d < D 时使用
+      "origin": [/* D */],                               // 局部原点在世界中的位置
+      "axes": [                                          // d 个两两正交的 D 维单位向量（如 2D 嵌 3D 给 [u, v]）
+        [/* D */],
+        [/* D */]
+      ]
+    },
+    "bounds": { "pmin": [/* D */], "pmax": [/* D */] },  // optional;
+    "solver_hints": { /* 渲染/求交器专属数值调参，如 samples/newton_tol/step */ },
+    "metadata": { /* 标签、名称等扩展属性 */ }
+  }
+}
+```
+
+- ID: 唯一身份标识
+
+成型算子（Generators）
+
+- **`extrude`（拉伸）**：`profile` (`ref_id`) + `vector`（任意方向与长度）+ `symmetric: bool` + `capped: bool`。
+- **`revolve`（旋转成型）**：`profile` (`ref_id`) + `axis: { origin, direction }` + `angle` + `capped: bool`。
+- **`sweep`（沿路径扫掠）**：`profile` (`ref_id`，任意 2D 截面或圆) + `path` (`ref_id`，1D 曲线/路径) + `frame_mode` (`"rotation_minimizing" | "frenet" | "up_vector"`) + `caps` (`"none" | "flat" | "spherical"`) + 可选变截面缩放 `scale_expr`。
+
+## Line
+
+直线, 射线, 线段.
+
+```json
+{
+  "type": "line",
+  "kind": "segment", // "line" | "ray" | "segment"
+  "points": [
+    [/* D; P0 */],
+    [/* D; P1, P1 != P0 */]
+  ]
+}
+
+{
+  "type": "line",
+  "kind": "ray", // "line" | "ray" | "segment"
+  "origin": [/* D */],
+  "direction": [/* D */]
+}
+
+{
+  "type": "line",
+  "kind": "line", // "line" | "ray" | "segment"
+  "points": [
+    [/* D; P0 */],
+    [/* D; P1, P1 != P0 */]
+  ]
+}
+```
+
+## Curve
+
+### Arc
+
+```json
+{
+  "type": "arc",
+  "center": [/* D */],
+  "r": "positive number",
+  "u": [/* D; optional when D == 2 (default [1, 0]) */],
+  "v": [/* D; optional when D == 2 (default [0, 1]) */],
+  "start_angle": 0, // optional; radians, default 0 (mainly convenience for D == 2)
+  "sweep": "non-zero radians in [-2*pi, 2*pi]"
+}
+```
+
+### Bezier Curve
+
+```json
+{
+  "type": "bezier",
+  "points": [
+    [], ..., []
+  ],
+  "weights": [/* optional; len == len(points), all > 0, default all 1 */],
+  "t_range": [0, 1] // optional; default [0, 1], sub-segment clipping
 }
 ```
 
@@ -29,148 +112,30 @@ $$
 
 It is compact and convex, and its exact AABB is the coordinate-wise minimum and maximum of its vertices.
 
-### Ray Intersection
-
-Intersection uses a Moller-Trumbore-style solution of
-
-$$
-o+td=p_1+ue_1+ve_2.
-$$
-
-The accepted domain is $u\ge0$, $v\ge0$, and $u+v\le1$. A hit returns $\mathrm{UV}=(u,v)$, $\partial p/\partial u=e_1$, and $\partial p/\partial v=e_2$. Square-root remapping provides uniform barycentric surface sampling.
-
-Although the factory reads vertices with length $D$, the constructor immediately calls a cross-product function that accepts only 3D vectors. $D\ne3$ is therefore not safe. Degenerate triangles are not rejected by the factory; their normal and area collapse to zero.
-
-### Schema
-
 - $p_1,p_2,p_3\in\mathbb{R}^3$ are the vertices.
 - The non-degeneracy condition is $\|(p_2-p_1)\times(p_3-p_1)\|>0$.
 
 ```json
 {
-  "shape": "triangle",
-  "p1": [/* exactly 3 finite numbers in safe use */],
-  "p2": [/* exactly 3 finite numbers in safe use */],
-  "p3": [/* exactly 3 finite numbers in safe use */]
+  "type": "triangle",
+  "points": [
+    [/* D; P0 */],
+    [/* D; P1, P1 != P0 */],
+    [/* D; P2, P2 != P1 */]
+  ]
 }
 ```
-
-### Uniform Barycentric Sampling
-
-Surface sampling exists only in 3D. Given $(u,v)\in[0,1]^2$, the implementation sets
-
-$$
-s=\sqrt{u},
-\qquad
-\alpha=1-s,
-\qquad
-\beta=vs,
-$$
-
-and returns
-
-$$
-x=p_1+\alpha e_1+\beta e_2.
-$$
-
-The corresponding vertex barycentric weights are
-
-$$
-(\lambda_1,\lambda_2,\lambda_3)
-=(1-\alpha-\beta,\alpha,\beta),
-$$
-
-which remain non-negative and sum to one. The square-root map makes the density uniform over the triangle:
-
-$$
-p_A(x)=\frac{1}{A}
-=\frac{2}{\|e_1\times e_2\|}.
-$$
-
-## Circle
-
-The Circle is a **filled disk** in 3D, and a Circle in 2D. For center $c$, unit normal $n$, and radius $r$, the disk is
-
-$$
-D(c,n,r)=\left\{x\in\mathbb{R}^D\mid
-n\cdot(x-c)=0,\ \|x-c\|\le r\right\}.
-$$
-
-It is a compact convex subset of its supporting hyperplane. Its boundary is a $(D-2)$-sphere. In 3D, its area is $\pi r^2$.
-
-### Ray Intersection
-
-Construction normalizes the supplied normal to $n$. The affine path first solves the supporting plane:
-
-$$
-t=\frac{n\cdot(c-o)}{n\cdot d}.
-$$
-
-If $|n\cdot d|<\mathtt{EPS}$, the ray misses. It then checks
-
-$$
-\|o+td-c\|^2\le r^2+\mathtt{EPS}.
-$$
-
-The normal is always $n$. The projected AABB radius on axis $i$ is $r\sqrt{1-n_i^2}$.
-
-The Spherical path solves $n\cdot\gamma(s)=n\cdot c$ analytically and then applies the disk-radius test. In 3D, area is $\pi r^2$; the sampler builds a local orthonormal frame and uses $\rho=r\sqrt{u}$ for a uniform disk sample.
-
-### Schema
-
-- $c,n\in\mathbb{R}^D$, with $n\ne0$ before normalization.
-- $r\in\mathbb{R}_{>0}$.
-- `position` is accepted as a compatibility alias for `center`.
-
-```json
-{
-  "shape": "circle",
-  "center": [/* D; position may be used instead */],
-  "normal": [/* D finite numbers, non-zero */],// optional
-  "r": /* positive number"*/
-}
-```
-
-### Spherical Great-Circle Geometry
-
-With $\gamma(s)=o\cos s+v\sin s$, the supporting-hyperplane equation becomes
-
-$$
-(n\cdot o)\cos s+(n\cdot v)\sin s=n\cdot c.
-$$
-
-The implementation solves this trigonometric linear-coordinate equation analytically over the permitted arc interval, evaluates every candidate point, and retains only candidates satisfying $\|\gamma(s)-c\|^2\le r^2+\mathtt{EPS}$.
-
-### Uniform Disk Sampling
-
-In 3D, the sampler builds an orthonormal frame $(e_1,e_2,n)$ and maps $(u,v)\in[0,1]^2$ through
-
-$$
-\rho=r\sqrt{u},
-\qquad
-\phi=2\pi v,
-$$
-
-$$
-x=c+\rho(\cos\phi\,e_1+\sin\phi\,e_2).
-$$
-
-The square root cancels the polar-coordinate Jacobian, giving the constant area density
-
-$$
-p_A(x)=\frac{1}{\pi r^2}.
-$$
 
 ## Sphere
 
-A hypersphere is the codimension-one level set
+A hypersphere is the codimension-one level set. Including circle, sphere and super-sphere.
 
 $$
-S^{D-1}(c,r)=\left\{x\in\mathbb{R}^D\mid
+S(c,r)=\left\{x\in\mathbb{R}^D\mid
 F(x)=\|x-c\|^2-r^2=0\right\}.
 $$
 
-It is compact, smooth for $r>0$, rotationally symmetric, and has exact AABB
+For bounds, a shpre is compact, smooth for $r>0$, rotationally symmetric. we can choose,
 
 $$
 [c-(r,\ldots,r),\ c+(r,\ldots,r)].
@@ -184,79 +149,29 @@ $$
 
 In three dimensions its surface area is $A=4\pi r^2$.
 
-### Ray Intersection
-
-Substitution of $x(t)=o+td$ gives
-
-$$
-a=d\cdot d,
-\qquad
-b=2d\cdot(o-c),
-\qquad
-c_0=\|o-c\|^2-r^2.
-$$
-
-The implementation solves $at^2+bt+c_0=0$ and takes the smallest root inside the query range.
-
-The Spherical path scans $F(\gamma(s))$ over 2048 fixed segments. It accepts a near-zero value directly or bisects an interval with a sign change. Area and surface sampling are enabled only when the center is 3D, with $A=4\pi r^2$ and uniform sphere sampling.
-
-### Schema
-
 - $c\in\mathbb{R}^D$ is the center.
 - $r\in\mathbb{R}_{>0}$ is the radius.
 - `position` is accepted as a compatibility alias for `center`.
-- Engine's canonical discriminator is `sphere`; Studio normalizes the authoring
-  name `hypersphere` to it.
+- Engine's canonical discriminator is `sphere`; Studio normalizes the authoring name `hypersphere` to it.
 
 ```json
 {
-  "shape": "sphere",
-  "center": [/* D finite numbers; position may be used instead */],
+  "type": "sphere",
+  "center": [/* D finite numbers */],
   "r": "positive number"
 }
 ```
 
-### Spherical Great-Circle Geometry
+## Convex hull
 
-The Spherical path evaluates the same level-set function on
+```json
+{
+  "type": "convex_hull",
+  "points": [[], [], ..., [], []] // D × Point Number
+}
+```
 
-$$
-\gamma(s)=o\cos s+v\sin s
-$$
-
-and seeks roots of
-
-$$
-G(s)=\|\gamma(s)-c\|^2-r^2.
-$$
-
-It uses the shared scalar great-circle solver: 2048 scan segments, direct acceptance of near-zero samples, and bisection across sign-changing intervals. This numerical scan can miss an even-multiplicity or tangent root when no sampled value is sufficiently close to zero.
-
-### Uniform Surface Sampling
-
-Uniform area sampling is implemented only for a 3D sphere. For $(u,v)\in[0,1]^2$,
-
-$$
-z=1-2u,
-\qquad
-\phi=2\pi v,
-\qquad
-\rho=\sqrt{1-z^2},
-$$
-
-$$
-n=(\rho\cos\phi,\rho\sin\phi,z),
-\qquad
-x=c+rn.
-$$
-
-Because $z$ and $\phi$ are uniform in their natural area coordinates, the area PDF is
-
-$$
-p_A(x)=\frac{1}{4\pi r^2}.
-$$
-
-## Cuboid
+### Axis-aligned Cuboid
 
 An axis-aligned hyperrectangle is the compact convex set
 
@@ -271,100 +186,38 @@ $$
 A=2(\Delta x\,\Delta y+\Delta x\,\Delta z+\Delta y\,\Delta z).
 $$
 
-### Ray Intersection
-
-For the affine ray
-
-$$
-x(t)=o+td,
-$$
-
-the implementation computes a slab interval on every axis:
-
-$$
-t_{\mathrm{near},i}=\frac{p_{\min,i}-o_i}{d_i},
-\qquad
-t_{\mathrm{far},i}=\frac{p_{\max,i}-o_i}{d_i}.
-$$
-
-It intersects all axis intervals. A ray starting inside the box returns the exit root; otherwise it returns the entry root. The normal is $+e_i$ or $-e_i$ for the boundary axis that was hit.
-
-The 3D implementation uses an expanded x/y/z fast path. Other dimensions use the generic per-axis loop. The Spherical path writes a great circle as
-
-$$
-\gamma(s)=o\cos s+v\sin s,
-$$
-
-solves for candidate values where each coordinate equals a box-face constant, and validates the other coordinates against the box.
-
-The Shape's own `pmin` and `pmax` do **not** pass through the strict ordering validation used by external bounds. Callers should guarantee $p_{\min,i}<p_{\max,i}$ on every axis. In 3D, the sampler selects one of the six faces with probability proportional to its area.
-
-### Schema
-
 - $p_{\min},p_{\max}\in\mathbb{R}^D$ are the opposite AABB corners.
 - The intended invariant is $p_{\min,i}<p_{\max,i}$ for every axis.
-- Engine's canonical discriminator is `cuboid`; Studio normalizes the authoring
-  name `hypercuboid` to it.
+- Engine's canonical discriminator is `cuboid`; Studio normalizes the authoring name `hypercuboid` to it.
 
 ```json
 {
-  "shape": "cuboid",
+  "type": "cuboid",
   "pmin": [/* D finite numbers */],
   "pmax": [/* D finite numbers */]
 }
 ```
 
-### Spherical Great-Circle Geometry
+## Polygon
 
-For a Spherical scene, the implementation first constructs the unit tangent $v$ at the ray origin $o$, so that
+```json
+{
+  "type": "polygon",
+  "outer": [
+    [/* D; >= 3 ordered vertices, implicitly closed */]
+  ],
+  "holes": [ // optional; default []
+    [
+      [/* D; >= 3 ordered vertices, strictly inside outer */]
+    ]
+  ],
+  "fill_rule": "even_odd" // optional; "even_odd" | "nonzero" (仅在需要支持嵌套岛/自交时生效)
+}
+```
 
-$$
-\|o\|=\|v\|=1,
-\qquad
-o\cdot v=0,
-$$
+允许 `outer` / `holes` 既可传点数组，也可传一个 `path` 引用（`closed: true`），与你的 `Curve` + `path` 彻底打通。
 
-and parameterizes the great circle by
-
-$$
-\gamma(s)=o\cos s+v\sin s.
-$$
-
-For every axis $i$ and face coordinate $b\in\{p_{\min,i},p_{\max,i}\}$, candidate arc lengths solve
-
-$$
-o_i\cos s+v_i\sin s=b.
-$$
-
-The remaining coordinates are then tested against their slab intervals. The nearest accepted $s$ is stored as both distance and arc length. In Klein geometry there is no Shape-specific curved solver: the engine traces the Euclidean chord in the Klein ball and uses the ordinary affine slab algorithm.
-
-### Surface-Area Sampling
-
-Surface sampling exists only in 3D. If the side lengths are $(d_x,d_y,d_z)$, the three distinct face areas are
-
-$$
-A_x=d_yd_z,
-\qquad
-A_y=d_xd_z,
-\qquad
-A_z=d_xd_y,
-$$
-
-and the total area is $A=2(A_x+A_y+A_z)$. Each signed face is selected with probability $A_i/A$. The residual of the face-selection sample supplies one in-face coordinate; the other is decorrelated with
-
-$$
-b=\operatorname{frac}(v+\varphi^{-1}u),
-\qquad
-\varphi^{-1}\approx0.61803398875.
-$$
-
-The resulting density with respect to surface area is constant:
-
-$$
-p_A(x)=\frac{1}{A}.
-$$
-
-## Polynomial
+## Polynomial Equation
 
 Every algebraic surface uses the same sparse three-variable polynomial:
 
@@ -380,62 +233,21 @@ $$
 
 The zero set may be unbounded, disconnected, singular, or reducible. At every regular point, $\nabla F$ is normal to the surface.
 
-### Ray Intersection
-
-The transform is world-to-local. The local ray origin includes translation, while the local direction uses only the linear part. Substitution of the local ray produces a univariate polynomial whose nearest valid real root is selected. The local gradient is mapped back with the transpose of the world-to-local linear part.
-
-The external model is unified, but the numerical kernels remain degree-aware:
-
-- degree 1 uses a cached direct affine kernel and emits only $b t+c$;
-- degree 2 uses a cached direct quadratic kernel and emits $a t^2+b t+c$;
-- degree 3 and 4 use the shared sparse expansion followed by dedicated cubic and quartic real-root solvers;
-- higher degrees use the general numerical real-root solver.
-
-The Spherical path scans $F(\operatorname{local}(\gamma(s)))$ along a great circle. The Shape's intrinsic AABB is approximately infinite, so external bounds are strongly recommended in practical scenes.
-
-### Schema
-
 - `degree` is a positive integer and must match the greatest exponent sum.
-- `terms` is a non-empty sparse list. Every term has exactly three non-negative exponents and one finite, non-zero coefficient.
-- Duplicate exponent triples and terms above the declared degree are rejected.
-- `transform` is an optional finite world-to-local 4 by 4 matrix; nested rows and flat 16-value encoding are accepted.
+- `terms` is a non-empty sparse list. 
 
 ```json
 {
-  "shape": "polynomial",
+  "type": "polynomial",
   "degree": 2,
   "terms": [
-    { "exponents": [2, 0, 0], "coefficient": 1 },
-    { "exponents": [0, 2, 0], "coefficient": 1 },
-    { "exponents": [0, 0, 2], "coefficient": 1 },
-    { "exponents": [0, 0, 0], "coefficient": -1 }
+    { "index": [2, 0, 0], "value": 1 },
+    { "index": [0, 2, 0], "value": 1 },
+    { "index": [0, 0, 2], "value": 1 },
+    { "index": [0, 0, 0], "value": -1 }
   ]
 }
 ```
-
-### Multinomial Ray Expansion
-
-Each coordinate power is expanded with the binomial theorem:
-
-$$
-(q_{0,i}+tq_{d,i})^{e_i}
-=\sum\limits_{k=0}^{e_i}
-\binom{e_i}{k}q_{0,i}^{e_i-k}q_{d,i}^{k}t^k.
-$$
-
-For degree three and above, polynomial convolution evaluates the product over coordinates and accumulates sparse terms. Thus the multivariate level-set equation becomes one univariate polynomial in $t$, up to floating-point arithmetic. Degree two bypasses that generic expansion with its direct cached kernel.
-
-### Spherical Great-Circle Geometry
-
-The Spherical path evaluates the transformed field along
-
-$$
-G(s)=F\!\left(T\gamma(s)\right),
-\qquad
-\gamma(s)=o\cos s+v\sin s,
-$$
-
-using the shared scan-and-bisection scalar solver. Unlike the current `ImplicitEquation` Spherical path, this implementation applies its world-to-local transform before evaluating $F$. It remains subject to the shared scanner's tangent-root and even-multiplicity limitations.
 
 ## Implicit Equation
 
@@ -473,44 +285,19 @@ The implemented scalar-field families are:
 
 The expression environment provides `x`, `y`, `z`, `pi`, `e`, and the functions `abs`, `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `exp`, `log`, `log10`, `floor`, `ceil`, `round`, `pow`, `min`, `max`, `clamp`, and `sign`. Constants cannot override reserved names. When an explicit gradient is absent, the factory first attempts symbolic differentiation. If that is unavailable, the Shape falls back to a centered finite-difference normal.
 
-### Ray Intersection
-
-Affine intersection proceeds as follows:
-
-1. If bounds exist, clip the query interval with a box slab test.
-2. Scan the resulting interval with `step`. Without an explicit step, a bounded field derives it from the bounds diagonal divided by approximately 512 samples. An unbounded query with an infinite maximum uses 0.02.
-3. Scan at most 2048 steps. A value within `value_tol` is accepted immediately; a sign change is refined by bisection with an internal root tolerance of `1e-6`.
-4. Compute the normal from the analytic or automatically differentiated gradient when available, otherwise use centered differences with epsilon `1e-5`. Transform the local gradient back to world space with the transpose of the world-to-local linear part.
-
-This scan can miss two crossings inside one step, an even-multiplicity root, or a tangent root whose sampled values never become sufficiently small. High-frequency fields should use tighter bounds and a smaller `step`.
-
-The Spherical implementation has two current limitations. It passes world points directly to `Function` without applying the world-to-local transform. It also finds the first root on the entire arc before checking bounds; if that root lies outside the bounds, it does not continue to search for later roots inside the bounds.
-
-### Schema
-
 - $F:\mathbb{R}^3\to\mathbb{R}$ is selected by `field.type`.
 - $T\in\mathbb{R}^{4\times4}$ is a world-to-local homogeneous transform. Explicit `transform` takes precedence over `center`, `scale`, and `basis`.
 - Bounds are a world-space AABB and are strongly recommended.
 - `step` is a positive scan increment; `value_tol` is a positive near-root threshold with default $10^{-7}$.
 
-```jsonc
+```json
 {
-  "shape": "implicit equation",
+  "type": "implicit equation",
   "field": { "type": "expr | gyroid | lp_power_sum | metaballs" },
-
-  // Alternative world-to-local placement forms; transform takes precedence.
-  "transform": [[/* 4 */], [/* 4 */], [/* 4 */], [/* 4 */]], // optional
-  "center": [/* D; optional, default zero */],
-  "scale": "positive number | D positive numbers",             // optional, default one
-  "basis": [[/* 3 */], [/* 3 */], [/* 3 */]],                  // optional orthonormal rows
-
-  "bounds": { "pmin": [/* D */], "pmax": [/* D */] },       // optional, recommended
-  "step": "positive number",                                  // optional
-  "value_tol": "positive number"                              // optional, default 1e-7
 }
 ```
 
-```jsonc
+```json
 // expr
 {
   "type": "expr",
@@ -561,25 +348,7 @@ $$
 \varepsilon=10^{-5}.
 $$
 
-### Deterministic Field Sampling
-
-The root search samples $F(o+td)$ on a one-dimensional interval rather than sampling the geometric surface. For bounded fields, the default step is derived from the AABB diagonal to target approximately 512 samples; the hard scan limit is 2048 steps. A smaller explicit `step` improves high-frequency coverage but increases field evaluations. Sign-change sampling does not guarantee detection of tangent roots, roots of even multiplicity, or two crossings contained in one step.
-
-### Spherical Great-Circle Geometry
-
-The Spherical path searches roots of
-
-$$
-G(s)=F(\gamma(s)),
-\qquad
-\gamma(s)=o\cos s+v\sin s.
-$$
-
-Current code passes $\gamma(s)$ directly to `Function`; it does not apply the configured world-to-local transform. Moreover, it obtains the first root before applying bounds. If that root lies outside the bounds, later roots inside the bounds are not considered.
-
 ## Parametric Surface
-
-### Mathematical Definition
 
 A parametric surface is the image of a two-dimensional parameter domain under a map
 
@@ -593,69 +362,12 @@ $$
 n(u,v)=\frac{P_u\times P_v}{\|P_u\times P_v\|}.
 $$
 
-Expression mode supplies the three coordinate functions directly. When explicit derivatives are absent, the factory first attempts symbolic differentiation and then falls back to finite differences. Placement produces
-
-$$
-P_{\mathrm{world}}(u,v)=c+\operatorname{diag}(s)P(u,v).
-$$
-
-Spherical harmonic mode evaluates a real harmonic sum
-
-$$
-\psi(u,v)=\sum\limits_j w_jY_{l_jm_j}(u,v),
-\qquad
-r(u,v)=|\psi(u,v)|,
-$$
-
-and returns:
-
-$$
-P(u,v)
-=
-r(u,v)
-\begin{pmatrix}
-\sin u\cos v\\
-\sin u\sin v\\
-\cos u
-\end{pmatrix}.
-$$
-
-Spherical-harmonic mode is a radial parameterization. Zeros and critical points of $\psi$ can produce geometric singularities or orientation changes because the radius is $|\psi|$.
-
-### Ray Intersection
-
-Intersection proceeds as follows:
-
-1. Split the parameter domain into $\mathtt{samples\_u}\times\mathtt{samples\_v}$ patches.
-2. Estimate each patch AABB from nine evaluations: four corners, the center, and four edge midpoints. Add padding and build a patch BVH.
-3. When a ray hits a patch AABB, seed a solve with $(t_{\mathrm{near}},u_{\mathrm{center}},v_{\mathrm{center}})$ for the three-equation system $o+td-P(u,v)=0$.
-4. Use a Newton Jacobian with columns $[d,-P_u,-P_v]$, plus backtracking line search. Validate $t$, the parameter ranges, and the final residual.
-5. Return $(P_u\times P_v)/\|P_u\times P_v\|$ as the normal and normalized parameter-range coordinates as UV.
-
-The factory accepts any positive integer for the sample counts, while the runtime accessors replace values below 2 with the default 32. The effective minimum is therefore 2. The sampled AABB is not an analytic bound; a high-frequency or high-curvature surface may extend outside it. Increase sample counts or padding when necessary. The type has no Spherical great-circle intersection and no area sampler.
-
-### Schema
-
-- $U=[u_{\min},u_{\max}]$ and $V=[v_{\min},v_{\max}]$ must be increasing intervals.
-- $P$, $P_u$, and $P_v$ map into $\mathbb{R}^3$.
-- `samples_u` and `samples_v` control the patch discretization; Newton and residual fields control numerical acceptance.
-- `center` and positive scalar/vector `scale` define world placement.
-
 ```json
 {
-  "shape": "parametric equation",
-  "surface": { "type": "expr | spherical_harmonic" },
-  "u_range": ["min", "max"],                        // optional, default [0,1]
-  "v_range": ["min", "max"],                        // optional, default [0,1]
-  "center": [/* exactly 3 */],                        // optional
-  "scale": "positive number | 3 positive numbers",   // optional
-  "samples_u": "positive integer; default 32",
-  "samples_v": "positive integer; default 32",
-  "newton_max_iter": "positive integer; default 32",
-  "newton_tol": "positive number; default 1e-6",
-  "derivative_eps": "positive number; default 1e-5",
-  "bounds_padding": "non-negative number; default 1e-6",
-  "residual_tol": "positive number; default 1e-5"
+  "type": "parametric equation",
+  "surface": { "type": "expr" },
+  "u_range": ["min", "max"],                       // optional, default [0,1]
+  "v_range": ["min", "max"],                       // optional, default [0,1]
 }
 ```
 
@@ -673,47 +385,7 @@ The factory accepts any positive integer for the sample counts, while the runtim
   }
 }
 
-// Spherical-harmonic surface
-{
-  "type": "spherical_harmonic",
-  "terms": [{
-    "l": "integer >= 0",
-    "m": "integer in [0,l]",
-    "weight": "finite number; default 1",
-    "basis": "cos | sin; default cos"
-  }]
-}
 ```
-
-### Parameter-Domain Sampling and Patch BVH
-
-The implementation performs deterministic parameter-domain sampling, not stochastic surface-area sampling. It divides $U\times V$ into a regular patch grid. Each patch AABB is estimated from nine evaluations: four corners, four edge midpoints, and the center. After `bounds_padding` is applied, the patch boxes form an internal BVH.
-
-This construction is conservative only when those samples capture the extrema of $P$ on each patch. High curvature or frequency can place the true surface outside the estimated AABB, producing a missed intersection. Increasing `samples_u`, `samples_v`, or `bounds_padding` reduces this risk. The Shape does not implement `SurfaceSampler`, so these patch samples do not make it a sampleable area light.
-
-### Newton Geometry
-
-For each candidate patch, the unknown vector is $y=(t,u,v)^T$ and the residual is
-
-$$
-R(y)=o+td-P(u,v).
-$$
-
-The Newton Jacobian is
-
-$$
-J(y)=\begin{bmatrix}d&-P_u&-P_v\end{bmatrix}.
-$$
-
-An iteration solves
-
-$$
-J(y_k)\,\Delta y_k=-R(y_k),
-\qquad
-y_{k+1}=y_k+\alpha_k\Delta y_k,
-$$
-
-where a backtracking line search selects $\alpha_k$. The result is accepted only when $t$, $(u,v)$, and the final residual satisfy their configured ranges and tolerances. A singular or ill-conditioned $J$ corresponds geometrically to a degenerate tangent frame or a ray configuration that does not locally determine a stable intersection.
 
 ## Parametric Curve
 
@@ -729,24 +401,15 @@ $$
 n(p,t^*)=\frac{p-C(t^*)}{\|p-C(t^*)\|}.
 $$
 
-Top-level scale affects both $C$ and the radius, so non-uniform scale is rejected. Depending on the curvature of $C$ and the variation of $r$, the swept union can overlap itself or develop envelope singularities.
-
-### Ray Intersection
-
-The implementation takes $\mathtt{samples}+1$ uniform curve samples. Adjacent samples form a segment whose AABB uses both endpoints, the midpoint, the maximum sampled radius, the chord sagitta, and padding. It builds a segment BVH, performs a capsule overlap test for candidate segments, and uses golden-section refinement to minimize the earliest ray-entry distance over the spheres along that interval. The globally nearest hit is returned.
-
-The normal is the hit point minus its corresponding sphere center. Tangents prefer explicit or symbolic derivatives and fall back to finite differences. As with parametric surfaces, sample counts below 2 are replaced by the runtime default. A dynamic radius expression is validated as finite and positive only when it is evaluated. The type has neither Spherical great-circle intersection nor area sampling.
-
-### Schema
+Depending on the curvature of $C$ and the variation of $r$, the swept union can overlap itself or develop envelope singularities.
 
 - $I=[t_{\min},t_{\max}]$ is an increasing interval.
 - $C(t)=(x(t),y(t),z(t))\in\mathbb{R}^3$ is the spine.
 - $r(t)>0$ is either constant or expression-defined; `r` is a compatibility alias for `radius`.
-- Scale is a positive uniform scalar, optionally written as `[s,s,s]`.
 
 ```json
 {
-  "shape": "parametric curve",
+  "type": "parametric curve",
   "curve": {
     "type": "expr",
     "x": "x(t)",
@@ -756,44 +419,9 @@ The normal is the hit point minus its corresponding sphere center. Tangents pref
     "constants": { "name": 1.0 },
     "derivative": { "x": "dx/dt", "y": "dy/dt", "z": "dz/dt" }
   },
-  "t_range": ["min", "max"],                    // optional, default [0,1]
-  "center": [/* exactly 3 */],                    // optional
-  "scale": "positive scalar or [s,s,s]",         // optional, must be uniform
-  "samples": "positive integer; default 256",
-  "refine_iter": "positive integer; default 40",
-  "derivative_eps": "positive number; default 1e-5"
+  "t_range": ["min", "max"],             // optional, default [0,1]
 }
 ```
-
-### Spine Sampling and Segment Bounds
-
-The implementation takes `samples + 1` uniformly spaced parameter samples
-
-$$
-t_i=t_{\min}+\frac{i}{N}(t_{\max}-t_{\min}),
-\qquad
-i=0,\ldots,N.
-$$
-
-Each interval $[t_i,t_{i+1}]$ receives an AABB derived from its endpoints, midpoint, sampled maximum radius, chord sagitta, and padding. These boxes form an internal segment BVH. As with parametric surfaces, this is a discrete bound estimate rather than an analytic enclosure; insufficient sampling can miss high-curvature or rapidly varying-radius portions of the canal surface.
-
-### One-Dimensional Envelope Optimization
-
-For a fixed spine parameter $q$, intersection with the corresponding sphere solves
-
-$$
-\|o+td-C(q)\|^2-r(q)^2=0.
-$$
-
-Writing $m(q)=o-C(q)$ and $a=d\cdot d$, its earliest real root is
-
-$$
-t_-(q)=
-\frac{-d\cdot m(q)-
-\sqrt{[d\cdot m(q)]^2-a(\|m(q)\|^2-r(q)^2)}}{a}.
-$$
-
-After a capsule overlap test rejects impossible intervals, golden-section refinement searches the parameter interval for the minimum admissible $t_-(q)$. The nearest result over all candidate segments is retained. This optimization approximates the swept-sphere envelope; its accuracy depends on segment sampling and `refine_iter`.
 
 ## Triangulated Surface Mesh
 
@@ -807,143 +435,127 @@ where each $T_j$ is a Euclidean 2-simplex in $\mathbb{R}^3$. The union is only a
 
 STL is an importer rather than an independent runtime Shape. Every facet becomes a `shape.Triangle`, and file normals are ignored. Normals are recomputed from the transformed vertices.
 
-### Ray Intersection
-
-After import and transformation, each facet uses the triangle's Moller-Trumbore intersection, barycentric domain test, gradient data, AABB, and surface sampling. The ObjectTree handles the resulting triangle collection through its normal BVH path. There is no separate STL intersection equation at runtime.
-
-### Schema
-
-The parser treats a file as ASCII when its first line begins with the literal `solid`. It scans every `vertex` line and creates one Triangle for every group of three vertices. Otherwise it reads binary STL: an 80-byte header, the facet count, and each 50-byte facet record.
-
-The transform columns are $x_{\mathrm{dir}}$, $(z_{\mathrm{dir}}\times x_{\mathrm{dir}})/\|z_{\mathrm{dir}}\times x_{\mathrm{dir}}\|$, and $z_{\mathrm{dir}}$, each multiplied by its corresponding scale and followed by center translation. The x and z directions are individually normalized, but the factory does not validate non-zero input, mutual orthogonality, handedness, or positive/non-zero scale. Callers should provide a valid orthonormal frame explicitly.
-
-Although input vector lengths are checked against $D$, the transformation matrix and output vertices are fixed at 3D, and Triangle itself is safe only in 3D. STL must therefore be used with $D=3$. The simple `solid` detection can misclassify a binary STL whose header starts with that word.
-
 ```json
+// 方式 1：内联索引网格
 {
-  "shape": "stl",
-  "file": "path string",
-  "center": [/* exactly 3 finite numbers */],
-  "z_dir": [/* exactly 3 finite numbers */],
-  "x_dir": [/* exactly 3 finite numbers */],
-  "scale": [/* exactly 3 finite numbers */]
+  "type": "triangle_mesh",
+  "vertices": [
+    [/* D; vertex 0 */],
+    [/* D; vertex 1 */]
+  ],
+  "faces": [
+    [0, 1, 2] // 3 distinct vertex indices; CCW winding defines front face
+  ],
+  "vertex_normals": [/* optional; len == len(vertices), each D-dim unit vector */],
+  "uvs": [/* optional; len == len(vertices), each [u, v] */]
+}
+
+// 方式 2：外部网格资产
+{
+  "type": "triangle_mesh",
+  "source": {
+    "format": "stl", // "stl" | "obj" | "ply" | "gltf"
+    "uri": "path/to/model.stl"
+  }
 }
 ```
 
-### Inherited Triangle Sampling and Acceleration
+## Group
 
-STL import does not create a single mesh-level Shape or a global mesh-area distribution. It expands the file into independent triangles. Each non-degenerate 3D facet therefore inherits
+group 可以无限嵌套. 存在父对象的不作为孤独对象体.
 
-$$
-A_j=\frac12\|(p_{2,j}-p_{1,j})\times(p_{3,j}-p_{1,j})\|
-$$
 
-and the triangle sampler's constant conditional area density
-
-$$
-p_A(x\mid T_j)=\frac{1}{A_j}.
-$$
-
-The ObjectTree BVH accelerates the resulting facet objects. Any selection distribution across multiple emissive facets belongs to the light/object layer rather than to an STL Shape, because no runtime STL Shape remains after parsing.
-
-## Finite Cylinder
-
-### Mathematical Definition
-
-Let $c\in\mathbb{R}^D$ be the center, let $a$ be a unit axis, and let $r,h>0$. The closed finite cylinder is the boundary of
-
-$$
-V=\left\{x\in\mathbb{R}^D\mid
-\left\|(x-c)-[(x-c)\cdot a]a\right\|\le r,
-\ |(x-c)\cdot a|\le\frac{h}{2}\right\}.
-$$
-
-Its boundary consists of a lateral surface and two disk caps. It is compact and convex. The lateral normal is radial and orthogonal to $a$; the cap normals are $\pm a$.
-
-### Ray Intersection
-
-Construction normalizes the axis $a$. Let $q=o-c$ and decompose the ray into components perpendicular to the axis:
-
-$$
-d_\perp=d-(d\cdot a)a,
-\qquad
-q_\perp=q-(q\cdot a)a.
-$$
-
-Side roots satisfy
-
-$$
-\|q_\perp+td_\perp\|^2-r^2=0,
-\qquad
-|(q+td)\cdot a|\le\frac{h}{2}.
-$$
-
-The two caps are disks centered at $c\pm(h/2)a$ with normals $+a$ and $-a$. The smallest valid candidate from the side and both caps is returned.
-
-The side normal is the radial vector after removing its axis component. Cap normals are $+a$ and $-a$. The AABB extent on axis $i$ is:
-
-$$
-e_i=\frac{h}{2}|a_i|+r\sqrt{1-a_i^2}.
-$$
-
-The type has no `IntersectGeodesic`, so it is not available on Spherical paths.
-
-### Surface-Area Sampling
-
-Surface sampling is defined for the complete closed 3D cylinder. Its lateral
-and single-cap areas are
-
-$$
-A_s=2\pi rh,
-\qquad
-A_c=\pi r^2,
-\qquad
-A=A_s+2A_c=2\pi r(h+r).
-$$
-
-The sampler chooses the side, top cap, or bottom cap with probabilities
-$A_s/A$, $A_c/A$, and $A_c/A$. The unused residual of that choice is remapped
-to a uniform variable on the selected component.
-
-For the side, with orthonormal radial basis $(t,b)$ perpendicular to $a$,
-
-$$
-x=c+h(u-1/2)a+r(\cos\phi\,t+\sin\phi\,b),
-\qquad \phi=2\pi v.
-$$
-
-Because the area element is $rh\,du\,d\phi$, the conditional density is
-$1/A_s$. For either cap,
-
-$$
-x=c\pm\frac{h}{2}a+r\sqrt{u}(\cos\phi\,t+\sin\phi\,b),
-$$
-
-whose polar Jacobian gives conditional density $1/A_c$. Multiplying each
-conditional density by its component-selection probability produces the same
-global area density everywhere:
-
-$$
-p_A(x)=\frac{1}{A}.
-$$
-
-Consequently a native finite cylinder can be used directly as a finite-area
-emitter by BDPT and light tracing.
-
-### Schema
-
-- $c,a\in\mathbb{R}^D$, with $a\ne0$ before normalization.
-- $r,h\in\mathbb{R}_{>0}$.
-- Engine's canonical discriminator is `cylinder`; Studio normalizes the
-  authoring name `finite cylinder` to it.
-- `position` is accepted as a compatibility alias for `center`.
 
 ```json
 {
-  "shape": "cylinder",
-  "center": [/* D; position may be used instead */],
-  "axis": [/* D finite numbers, non-zero */],
-  "r": "positive number",
-  "height": "positive number"
+  "type": "group",
+  "items": [
+    {
+      "ref_id": "geometric_objects_id_1",
+      "transform": [[], [], ..., [], []],                 // (D+1)×(D+1) optional;
+      "bounds": { "pmin": [/* D */], "pmax": [/* D */] }  // optional;
+    } // Geometric Objects, 不内嵌,采用 ID 引用方式
+  ]
 }
 ```
+
+- transform 变换矩阵
+- bounds 几何边界
+
+### Array
+
+整列是带内部排序的几何.
+
+```json
+{
+  "type": "array",
+
+  // 可选：定义 K 个索引轴的逻辑尺寸、周期性与空间映射（省略则退化为纯稀疏逻辑索引）
+  "axes": [
+    {
+      "name": "x",                      // optional; 语义标签，如 "floor" / "row" / "ring"
+      "range": [0, 9],                  // optional; [min, max] 闭区间整数（支持负索引）
+      "periodic": false,                // optional; true 表示首尾循环邻接（如环形/环面阵列）
+      "step_transform": [[/* D+1 */]]   // optional; 单步 (D+1)×(D+1) 变换矩阵 M_a
+    }
+  ],
+
+  // 可选：稠密/半稠密场景的默认模板（需配合 axes[*].range 使用）
+  "default": {
+    "ref_id": "unit_standard",
+    "transform": [[/* D+1 */]]          // optional; 默认格内局部变换 T_0
+  },
+
+  // 稀疏元素列表（或对 default 的局部覆写）
+  "items": [
+    {
+      "index": [1, 2, 3],               // K 维整数索引
+      "ref_id": "seg_1",                // 若为 null，表示将该格从 default 中挖空
+      "transform": [[/* D+1 */]],       // optional; 格内局部变换 T_item
+      "bounds": { "pmin": [/* D */], "pmax": [/* D */] } // optional
+    },
+    {
+      "index": [1, 2, 4],
+      "ref_id": "arc_1"
+    }
+  ]
+}
+```
+
+- **单射唯一**——同一个 `index` 至多出现一次（同格放多个对象应先包成 `group` 再引用）。这样 `array[i, j, k]` 可以 $O(1)$ 唯一寻址，且覆写 `default` 和 `"ref_id": null` 挖空语义清晰无冲突；
+- **索引同维约束**：同一 `array` 内所有 `items[*].index` 长度必须相同（均为 $K \ge 1$ 个整数）；若定义了 `axes`，必须满足 `len(axes) == K`。
+- **乘法顺序公式写死**：对索引 $i=(i_0,\dots,i_{K-1})$，世界变换统一为 $T(i) = M_0^{i_0} M_1^{i_1} \cdots M_{K-1}^{i_{K-1}} \cdot T_{\text{item}}$（明确左乘顺序，解决多轴旋转+平移不交换的问题）。
+- **负索引约束**：若某轴存在负索引且有 `step_transform`，则 $M_a$ 必须可逆。
+- **`default` 与 `items` 覆写规则**：
+  - 使用 `default` 时，所有轴必须声明有限 `range`；
+  - `items[*]` 按字段级覆写：省略 `ref_id` 表示复用 `default.ref_id`，显式 `"ref_id": null` 表示挖空；省略 `transform` 表示沿用 `default.transform`；
+  - 当某轴声明了 `range` 时，`items[*].index` 越界直接判错。
+- **`periodic: true` 语义**：仅定义拓扑邻接与索引查询取模回绕，不隐式强制 $M_a^N = I$。
+
+### 布尔运算
+
+```json
+{
+  "type": "csg",
+  "op": "union", // "union" | "difference" | "intersection"
+  "operands": [
+    { "ref_id": "wall_1", "transform": /* optional */ },
+    { "ref_id": "opening_1", "transform": /* optional */ }
+  ]
+}
+```
+
+### 复合曲线
+
+```json
+{
+  "type": "path",
+  "segments": [
+    { "ref_id": "seg_1", "reverse": false },
+    { "ref_id": "arc_1", "reverse": false }
+  ],
+  "closed": true,
+  "join_tol": 1e-6 // optional; 首尾衔接容差
+}
+```
+

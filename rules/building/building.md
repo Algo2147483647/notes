@@ -7,7 +7,7 @@
 ```json
 {
   "geometries": { 
-    "geometry_id_1": {} // 几何形状, 参考 geometric_objects.md
+    "geometry_id_1": {} // 几何形状, 参考 ../geometry/geometric_objects.md
   },
 
   "materials": {
@@ -45,14 +45,26 @@ type 不限制集合范围, 可参考,
 "physics_elements": {
 	"e_id_1": {
         "type": , // 
-    	"position": {}, // 相对参考系原点位置
+    	"position": {}, // 绝对参考系原点位置, 不继承父节点坐标系. 只作为 geometry 的相对参考基准.
         "geometry": {}, // 既可内联也可写 geometry_id 引用
         "related_spaces": [
             {"id": "sapce_elements_id", "value": ""}
+        ],
+        "related_building": [
+            {"id": "building_elements_id", "value": ""}
         ]
 	}
 }
 ```
+
+related_spaces 的 value 语义:
+- 连通通道 connects ：门、洞口、楼梯、电梯连接空间 A 与空间 B。或者幕墙、核心筒、中庭柱跨越多个楼层，
+- bounds: 分割空间 A 与空间 B 作为边界
+- contains 位于 空间 A 作为空间的一部分
+
+related_building 的 value 语义:
+- void: 挖在哪个（或哪些）Building 构件上
+- fill: 填入的是哪个 Opening. Building ↔ Opening 的 void / fill 依赖图也必须是 DAG（防止内嵌迭代成环）
 
 ### Building
 
@@ -76,6 +88,8 @@ Wall, Beam, Column, Slab, Roof, Stair, Ramp, Window, Door, Covering
 ```
 
 “洞口”专用元素。它本身是物理上存在的“空洞”, “挖除体”，用来在墙上开洞，再通过 Rel Fills Element 让门或窗填入其中。
+
+
 
 ### Transport
 
